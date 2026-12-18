@@ -7,9 +7,12 @@ import '../theme/app_theme.dart';
 import '../trips/logger_repo.dart';
 import '../trips/logger_service.dart';
 import '../trips/segmenter.dart';
+import '../learn/learned.dart';
+import '../learn/places.dart';
 import '../trips/store.dart';
 import '../widgets/buttons.dart';
 import '../widgets/common.dart';
+import 'learned_screen.dart';
 
 /// First real screen: records trips in the background and shows today's
 /// stops and drives, with export and delete.
@@ -31,6 +34,7 @@ class _LoggerScreenState extends State<LoggerScreen> with WidgetsBindingObserver
   String _state = 'waiting';
   DaySummary _summary = const DaySummary();
   List<TimelineItem> _items = const [];
+  Learned _learned = Learned.empty;
   _Problem? _problem;
   Timer? _tick;
   DateTime _lastLoad = DateTime(0);
@@ -71,11 +75,13 @@ class _LoggerScreenState extends State<LoggerScreen> with WidgetsBindingObserver
     final running = await widget.repo.isRunning();
     final summary = await widget.repo.summary();
     final items = await widget.repo.timeline();
+    final learned = await widget.repo.learned();
     if (!mounted) return;
     setState(() {
       _running = running;
       _summary = summary;
       _items = items;
+      _learned = learned;
     });
   }
 
@@ -181,8 +187,31 @@ class _LoggerScreenState extends State<LoggerScreen> with WidgetsBindingObserver
               else
                 ListGroup(
                   dividerIndent: Gap.l + 30 + Gap.m,
-                  children: [for (final item in _items) _TimelineRow(item: item)],
+                  children: [
+                    for (final item in _items) _TimelineRow(item: item, learned: _learned),
+                  ],
                 ),
+              const SizedBox(height: Gap.xxl),
+              SectionLabel(context.tr(S.learnedTitle)),
+              ListGroup(
+                children: [
+                  ListRow(
+                    leading: const RowIcon(AppIcons.learned),
+                    title: context.tr(S.routinesAndPlaces),
+                    subtitle: context.tr(
+                      _learned.places.isEmpty
+                          ? S.learnedEmpty
+                          : S.learnedCount(_learned.places.length, _learned.routines.length),
+                    ),
+                    onTap: () async {
+                      await Navigator.of(context).push(
+                        MaterialPageRoute<void>(builder: (_) => LearnedScreen(repo: widget.repo)),
+                      );
+                      _load(); // a place may have been renamed
+                    },
+                  ),
+                ],
+              ),
               const SizedBox(height: Gap.xxl),
               SectionLabel(context.tr(S.yourData)),
               ListGroup(
@@ -305,23 +334,26 @@ class _ProblemNote extends StatelessWidget {
 }
 
 class _TimelineRow extends StatelessWidget {
-  const _TimelineRow({required this.item});
+  const _TimelineRow({required this.item, required this.learned});
 
   final TimelineItem item;
+  final Learned learned;
 
   @override
   Widget build(BuildContext context) {
     final now = DateTime.now();
     switch (item) {
-      case StopItem(:final start, :final end, :final lat, :final lng):
+      case StopItem(:final start, :final end, :final placeId):
         final until = end == null ? context.tr(S.stillHere) : _time(context, end);
         final length = context.tr(S.duration((end ?? now).difference(start)));
         return ListRow(
-          leading: const RowIcon(AppIcons.pin),
-          title: context.tr(S.stop),
-          subtitle:
-              '${_time(context, start)} – $until · $length\n'
-              '${lat.toStringAsFixed(4)}, ${lng.toStringAsFixed(4)}',
+          leading: RowIcon(switch (placeId == null ? PlaceKind.other : learned.kindOf(placeId)) {
+            PlaceKind.home => AppIcons.home,
+            PlaceKind.campus => AppIcons.campus,
+            PlaceKind.other => AppIcons.pin,
+          }),
+          title: context.tr(learned.label(placeId)),
+          subtitle: '${_time(context, start)} – $until · $length',
         );
       case MoveItem(:final start, :final end, :final distanceM, :final mode):
         final km = (distanceM / 1000).toStringAsFixed(1);

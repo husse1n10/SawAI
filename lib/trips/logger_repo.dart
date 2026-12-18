@@ -2,6 +2,7 @@ import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../learn/learned.dart';
 import 'logger_service.dart';
 import 'store.dart';
 
@@ -14,6 +15,13 @@ class LoggerRepo {
   Future<DaySummary> summary() async => (await TripStore.open()).summary(_midnight());
 
   Future<List<TimelineItem>> timeline() async => (await TripStore.open()).timeline(_midnight());
+
+  /// Places and routines from everything recorded so far.
+  Future<Learned> learned() async =>
+      Learned.from(await (await TripStore.open()).learnData(), DateTime.now());
+
+  Future<void> renamePlace(int id, String? name) async =>
+      (await TripStore.open()).renamePlace(id, name);
 
   /// Checks location and permissions, then starts the recording service.
   Future<StartResult> start({required bool arabic}) async {

@@ -19,8 +19,8 @@ Dates are targets, to be confirmed against the faculty's FYP calendar.
 
 | # | What | Done when | Target |
 |---|------|-----------|--------|
-| 1 | **Trip logger** (started): records location in a foreground service and turns it into stops and drives. Data is stored encrypted on the phone, with export and delete. | It runs 3 weeks on my phone. Gaps and battery use are measured. Detected stops are checked by hand against a diary. | early Jan |
-| 2 | **Places and routines**: group stops into places, label home and campus from time of day, and find repeated trips (weekday, time window). | Offline on the logged data, it finds my real routines with few false ones. | late Jan |
+| 1 | **Trip logger** (built, to test on a phone): records location in a foreground service and turns it into stops and drives. Data is stored encrypted on the phone, with export and delete. | It runs 3 weeks on my phone. Gaps and battery use are measured. Detected stops are checked by hand against a diary. | early Jan |
+| 2 | **Places and routines** (built, waiting on real data): group stops into places, label home and campus from time of day, and find repeated trips (weekday, time window). | Offline on the logged data, it finds my real routines with few false ones. | late Jan |
 | 3 | **Drive times**: compare OpenStreetMap (OSRM) and Google Routes on my logged drives, e.g. Hadath to Zahle. Pick one on accuracy and cost. | The error of each provider against my real arrival times is known. | Feb |
 | 4 | **Suggestions**: rule-based check of "stop at X and still be home by Y". It speaks only when parked, stays quiet when unsure, and asks once for feedback. | Replaying logged days gives sensible suggestions and few useless ones. | Mar |
 | 5 | **Real UI**: the prototype screens wired to real data, in English and Arabic (RTL), with privacy controls. | All of the prototype's main flows work on real data. | Apr |

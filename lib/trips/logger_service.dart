@@ -139,22 +139,7 @@ class LoggerTaskHandler extends TaskHandler {
     _sendState();
   }
 
-  Future<void> _apply(List<SegmentEvent> events) async {
-    final store = _store;
-    if (store == null || events.isEmpty) return;
-    // A stay that ends a real trip is a new visit, never a continuation.
-    final hasTrip = events.any((e) => e is TripEnded);
-    for (final e in events) {
-      switch (e) {
-        case StayStarted(:final stay):
-          stay.id = await store.openStay(stay, mergeIfClose: !hasTrip);
-        case StayEnded(:final stay):
-          await store.closeStay(stay, stay.leave ?? DateTime.now());
-        case TripEnded(:final trip):
-          await store.addTrip(trip);
-      }
-    }
-  }
+  Future<void> _apply(List<SegmentEvent> events) async => _store?.apply(events);
 
   @override
   void onRepeatEvent(DateTime timestamp) {
