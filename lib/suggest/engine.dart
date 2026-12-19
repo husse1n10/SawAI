@@ -1,0 +1,303 @@
+import 'dart:math' as math;
+
+import '../drive/compare.dart';
+import '../drive/history.dart';
+import '../drive/route_time.dart';
+import '../learn/places.dart';
+import '../learn/routines.dart';
+
+/// How long one drive should take, and how far off that may be.
+class Leg {
+  const Leg(this.duration, this.margin, this.source);
+
+  final Duration duration;
+  final Duration margin;
+  final DriveSource source;
+}
+
+/// Margin for an estimate whose error on this driver's drives isn't known
+/// yet.
+const unmeasuredMargin = Duration(minutes: 10);
+
+/// No estimate is trusted closer than this.
+const minMargin = Duration(minutes: 3);
+
+/// Beyond this, a drive time is too uncertain to promise anything on.
+const maxMargin = Duration(minutes: 15);
+
+/// The driver's own past drives first. An online estimate is used only once
+/// its error on this driver's drives is known (3+ compared drives), and is
+/// corrected by its usual lean: OSRM, for one, tends to be optimistic.
+Leg? legTime(
+  int from,
+  int to,
+  DateTime depart, {
+  required List<TripRecord> trips,
+  required List<Estimate> estimates,
+  required DriveComparison comparison,
+}) {
+  Duration atLeast(Duration d) => d < minMargin ? minMargin : d;
+  final h = historyTime(trips, from, to, depart);
+  if (h != null && h.samples >= 2) {
+    final acc = comparison.accuracy[DriveSource.history];
+    final margin = acc != null && acc.drives >= 3 ? acc.typicalError : unmeasuredMargin;
+    return Leg(h.duration, atLeast(margin), DriveSource.history);
+  }
+  Leg? best;
+  for (final s in const [DriveSource.google, DriveSource.osrm]) {
+    final acc = comparison.accuracy[s];
+    if (acc == null || acc.drives < 3) continue;
+    Estimate? latest;
+    for (final e in estimates) {
+      if (e.source != s || e.fromPlace != from || e.toPlace != to) continue;
+      if (latest == null || e.askedAt.isAfter(latest.askedAt)) latest = e;
+    }
+    if (latest == null) continue;
+    final leg = Leg(latest.duration - acc.bias, atLeast(acc.typicalError), s);
+    if (best == null || leg.margin < best.margin) best = leg;
+  }
+  return best;
+}
+
+/// "You can stop at [stop] and still be home by [promised]."
+class Suggestion {
+  const Suggestion({
+    required this.at,
+    required this.stop,
+    required this.dest,
+    required this.departAt,
+    required this.arriveAt,
+    required this.promised,
+    required this.dwell,
+    required this.weekdays,
+    this.extra,
+  });
+
+  /// Where the driver is parked now.
+  final int at;
+
+  /// The errand on the way.
+  final int stop;
+
+  /// Where they are heading after it.
+  final int dest;
+
+  /// When they usually leave (or now, if that time has passed).
+  final DateTime departAt;
+
+  /// Best estimate of the arrival at [dest], stop included.
+  final DateTime arriveAt;
+
+  /// The time SawAI says out loud: [arriveAt] plus the margin, rounded up
+  /// to five minutes.
+  final DateTime promised;
+
+  /// Usual length of the stop.
+  final Duration dwell;
+
+  /// The days the stop usually happens on.
+  final Set<int> weekdays;
+
+  /// Extra time compared with driving straight there, when known.
+  final Duration? extra;
+}
+
+/// Why SawAI said nothing. In the order the checks run.
+enum QuietReason {
+  /// No usual departure from here at about this time: nothing to decide.
+  noPlan,
+
+  /// No usual stop on the way today.
+  noErrand,
+
+  /// The user asked not to be told about this stop.
+  turnedOff,
+
+  /// Already suggested today.
+  alreadySuggested,
+
+  /// Already stopped there today.
+  alreadyStopped,
+
+  /// A drive time isn't known well enough.
+  unsure,
+
+  /// The stop would make the driver later than their goal.
+  wouldBeLate,
+}
+
+sealed class Decision {}
+
+class Speak extends Decision {
+  Speak(this.suggestion);
+  final Suggestion suggestion;
+}
+
+class Quiet extends Decision {
+  Quiet(this.reason);
+  final QuietReason reason;
+}
+
+/// Everything a decision is made from.
+class SuggestInput {
+  const SuggestInput({
+    required this.at,
+    required this.now,
+    required this.routines,
+    required this.kinds,
+    required this.trips,
+    required this.visits,
+    required this.estimates,
+    required this.comparison,
+    this.homeBy,
+    this.turnedOff = const {},
+    this.suggestedToday = const {},
+  });
+
+  /// The place the driver is parked at.
+  final int at;
+  final DateTime now;
+  final List<Routine> routines;
+  final Map<int, PlaceKind> kinds;
+  final List<TripRecord> trips;
+  final List<Visit> visits;
+  final List<Estimate> estimates;
+  final DriveComparison comparison;
+
+  /// The user's goal, in minutes after midnight: be home by then.
+  final int? homeBy;
+
+  /// Stops the user asked not to be told about.
+  final Set<int> turnedOff;
+
+  /// Stops already suggested today.
+  final Set<int> suggestedToday;
+}
+
+/// Speaking starts this long before the usual departure...
+const speakBefore = Duration(minutes: 30);
+
+/// ...and ends this long after it, if the driver is still parked.
+const speakAfter = Duration(minutes: 20);
+
+/// Decides whether to suggest a stop now. Only called while parked.
+///
+/// SawAI speaks when all of these hold:
+/// 1. The driver usually leaves here at about this time today (a trip
+///    routine), and it is between 30 minutes before and 20 after that time.
+/// 2. They usually make a short stop on the way on this weekday (a stop
+///    routine whose next place is where they're heading).
+/// 3. They haven't stopped there yet today, it hasn't been suggested today,
+///    and they didn't turn it off.
+/// 4. Both drives, to the stop and on from it, have a trusted time.
+/// 5. With the stop, the arrival plus the margin is still before their
+///    goal, if they set one.
+Decision decide(SuggestInput i) {
+  final now = i.now;
+  final today = DateTime(now.year, now.month, now.day);
+
+  // 1. Where they usually go from here at about this time.
+  Routine? plan;
+  DateTime? usual;
+  for (final r in i.routines) {
+    if (r.type != RoutineType.trip || r.fromPlace != i.at) continue;
+    if (!r.weekdays.contains(now.weekday)) continue;
+    final t = today.add(Duration(minutes: r.minuteOfDay));
+    if (now.isBefore(t.subtract(speakBefore)) || now.isAfter(t.add(speakAfter))) continue;
+    if (usual == null || t.difference(now).abs() < usual.difference(now).abs()) {
+      plan = r;
+      usual = t;
+    }
+  }
+  if (plan == null || usual == null) return Quiet(QuietReason.noPlan);
+  final departAt = now.isAfter(usual) ? now : usual;
+
+  // 2. Short stops usually made on this way, today's weekday.
+  final errands = [
+    for (final r in i.routines)
+      if (r.type == RoutineType.stop &&
+          r.weekdays.contains(now.weekday) &&
+          r.place != i.at &&
+          r.nextPlace != null &&
+          r.nextPlace != i.at &&
+          (plan.place == r.place || plan.place == r.nextPlace))
+        r,
+  ]..sort((a, b) => b.count.compareTo(a.count));
+  if (errands.isEmpty) return Quiet(QuietReason.noErrand);
+
+  QuietReason? why;
+  for (final s in errands) {
+    final dest = s.nextPlace!;
+    QuietReason? skip;
+    if (i.turnedOff.contains(s.place)) {
+      skip = QuietReason.turnedOff;
+    } else if (i.suggestedToday.contains(s.place)) {
+      skip = QuietReason.alreadySuggested;
+    } else if (i.visits.any(
+      (v) => v.placeId == s.place && !v.arrive.isBefore(today) && v.arrive.isBefore(now),
+    )) {
+      skip = QuietReason.alreadyStopped;
+    }
+    if (skip != null) {
+      why ??= skip;
+      continue;
+    }
+
+    // 4. Drive times.
+    Leg? leg(int from, int to, DateTime at) =>
+        legTime(from, to, at, trips: i.trips, estimates: i.estimates, comparison: i.comparison);
+    final toStop = leg(i.at, s.place, departAt);
+    final onward = toStop == null
+        ? null
+        : leg(s.place, dest, departAt.add(toStop.duration + s.typical));
+    if (toStop == null ||
+        onward == null ||
+        toStop.margin > maxMargin ||
+        onward.margin > maxMargin) {
+      why ??= QuietReason.unsure;
+      continue;
+    }
+    final total = toStop.duration + s.typical + onward.duration;
+    final arriveAt = departAt.add(total);
+    // Independent errors add up as a root sum of squares.
+    final margin = Duration(
+      seconds: math
+          .sqrt(math.pow(toStop.margin.inSeconds, 2) + math.pow(onward.margin.inSeconds, 2))
+          .ceil(),
+    );
+    final promised = _ceilTo5(arriveAt.add(margin));
+
+    // 5. The goal.
+    final goal = i.homeBy;
+    if (goal != null && (i.kinds[dest] ?? PlaceKind.other) == PlaceKind.home) {
+      if (promised.isAfter(today.add(Duration(minutes: goal)))) {
+        why ??= QuietReason.wouldBeLate;
+        continue;
+      }
+    }
+
+    final direct = leg(i.at, dest, departAt);
+    return Speak(
+      Suggestion(
+        at: i.at,
+        stop: s.place,
+        dest: dest,
+        departAt: departAt,
+        arriveAt: arriveAt,
+        promised: promised,
+        dwell: s.typical,
+        weekdays: s.weekdays,
+        extra: direct == null ? null : total - direct.duration,
+      ),
+    );
+  }
+  return Quiet(why ?? QuietReason.noErrand);
+}
+
+/// Rounds up to the next five minutes: 5:51 → 5:55, 5:55 → 5:55.
+DateTime _ceilTo5(DateTime t) {
+  final base = DateTime(t.year, t.month, t.day, t.hour, t.minute);
+  final up = base.isBefore(t) ? base.add(const Duration(minutes: 1)) : base;
+  final over = up.minute % 5;
+  return over == 0 ? up : up.add(Duration(minutes: 5 - over));
+}

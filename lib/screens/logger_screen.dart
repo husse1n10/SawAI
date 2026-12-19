@@ -12,8 +12,12 @@ import '../learn/places.dart';
 import '../trips/store.dart';
 import '../widgets/buttons.dart';
 import '../widgets/common.dart';
+import '../suggest/record.dart';
+import '../suggest/views.dart';
 import 'drive_times_screen.dart';
 import 'learned_screen.dart';
+import 'suggestion_cards.dart';
+import 'suggestions_screen.dart';
 
 /// First real screen: records trips in the background and shows today's
 /// stops and drives, with export and delete.
@@ -36,6 +40,7 @@ class _LoggerScreenState extends State<LoggerScreen> with WidgetsBindingObserver
   DaySummary _summary = const DaySummary();
   List<TimelineItem> _items = const [];
   Learned _learned = Learned.empty;
+  SuggestionCards _cards = SuggestionCards.none;
   _Problem? _problem;
   Timer? _tick;
   DateTime _lastLoad = DateTime(0);
@@ -67,6 +72,11 @@ class _LoggerScreenState extends State<LoggerScreen> with WidgetsBindingObserver
     if (data is! Map) return;
     final s = data[LoggerMsg.state];
     if (s is String && s != _state && mounted) setState(() => _state = s);
+    // A suggestion was made or answered from the notification.
+    if (data.containsKey(LoggerMsg.suggestion)) {
+      _load();
+      return;
+    }
     // A fix arrives every 10 s while moving; reload at most every 5 s.
     if (DateTime.now().difference(_lastLoad) > const Duration(seconds: 5)) _load();
   }
@@ -77,13 +87,36 @@ class _LoggerScreenState extends State<LoggerScreen> with WidgetsBindingObserver
     final summary = await widget.repo.summary();
     final items = await widget.repo.timeline();
     final learned = await widget.repo.learned();
+    final cards = await widget.repo.suggestionCards();
     if (!mounted) return;
     setState(() {
       _running = running;
       _summary = summary;
       _items = items;
       _learned = learned;
+      _cards = cards;
     });
+  }
+
+  Future<void> _answer(SuggestionRecord s, SuggestionResponse r) async {
+    await widget.repo.respondSuggestion(s.id, r);
+    await _load();
+    if (!mounted) return;
+    switch (r) {
+      case SuggestionResponse.add:
+        final time = clockBi(s.promised.hour * 60 + s.promised.minute);
+        showAppSnack(context, context.tr(S.stopAdded(time)));
+      case SuggestionResponse.never:
+        showAppSnack(context, context.tr(S.wontSuggest));
+      case SuggestionResponse.straight:
+        break;
+    }
+  }
+
+  Future<void> _rate(SuggestionRecord s, bool useful) async {
+    await widget.repo.rateSuggestion(s.id, useful: useful);
+    await _load();
+    if (mounted) showAppSnack(context, context.tr(S.thanks));
   }
 
   Future<void> _toggle() async {
@@ -159,6 +192,14 @@ class _LoggerScreenState extends State<LoggerScreen> with WidgetsBindingObserver
               const SizedBox(height: Gap.xs),
               Text(context.tr(S.loggerSub), style: AppText.of(context, 15, color: AppColors.ink2)),
               const SizedBox(height: Gap.xl),
+              if (_cards.active case final active?) ...[
+                SuggestionCard(
+                  suggestion: active,
+                  learned: _learned,
+                  onAnswer: (r) => _answer(active, r),
+                ),
+                const SizedBox(height: Gap.m),
+              ],
               _StatusCard(
                 running: _running,
                 state: _state,
@@ -173,6 +214,14 @@ class _LoggerScreenState extends State<LoggerScreen> with WidgetsBindingObserver
                   onOpen: _problem == _Problem.locationOff
                       ? widget.repo.openLocationSettings
                       : widget.repo.openAppSettings,
+                ),
+              ],
+              if (_cards.ask case final ask?) ...[
+                const SizedBox(height: Gap.m),
+                FeedbackCard(
+                  suggestion: ask,
+                  learned: _learned,
+                  onAnswer: (useful) => _rate(ask, useful),
                 ),
               ],
               const SizedBox(height: Gap.xxl),
@@ -219,6 +268,19 @@ class _LoggerScreenState extends State<LoggerScreen> with WidgetsBindingObserver
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute<void>(builder: (_) => DriveTimesScreen(repo: widget.repo)),
                     ),
+                  ),
+                  ListRow(
+                    leading: const RowIcon(AppIcons.speak),
+                    title: context.tr(S.suggestions),
+                    subtitle: context.tr(S.suggestionsRow),
+                    onTap: () async {
+                      await Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => SuggestionsScreen(repo: widget.repo),
+                        ),
+                      );
+                      _load(); // a place may have been allowed again
+                    },
                   ),
                 ],
               ),

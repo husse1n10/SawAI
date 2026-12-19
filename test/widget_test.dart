@@ -10,10 +10,48 @@ import 'package:sawai/learn/learned.dart';
 import 'package:sawai/learn/places.dart';
 import 'package:sawai/learn/routines.dart';
 import 'package:sawai/main.dart';
+import 'package:sawai/suggest/engine.dart';
+import 'package:sawai/suggest/record.dart';
+import 'package:sawai/suggest/replay.dart';
+import 'package:sawai/suggest/views.dart';
 import 'package:sawai/trips/logger_repo.dart';
 import 'package:sawai/trips/segmenter.dart';
 import 'package:sawai/trips/store.dart';
 import 'package:sawai/widgets/common.dart';
+
+/// Friday: parked on campus at 3:10, the pharmacy (place 3) on the way home.
+SuggestionRecord fridayPharmacy({SuggestionResponse? response, bool? useful}) => SuggestionRecord(
+  id: 7,
+  madeAt: DateTime(2026, 12, 18, 15, 10),
+  at: 2,
+  stop: 3,
+  dest: 1,
+  departAt: DateTime(2026, 12, 18, 15, 35),
+  arriveAt: DateTime(2026, 12, 18, 17, 1),
+  promised: DateTime(2026, 12, 18, 17, 10),
+  dwell: const Duration(minutes: 8),
+  weekdays: const {DateTime.friday},
+  extra: const Duration(minutes: 16),
+  response: response,
+  useful: useful,
+);
+
+ReplayCase replayed(DateTime left, DateTime arrived) => ReplayCase(
+  suggestion: Suggestion(
+    at: 2,
+    stop: 3,
+    dest: 1,
+    departAt: DateTime(left.year, left.month, left.day, 15, 35),
+    arriveAt: DateTime(left.year, left.month, left.day, 17, 1),
+    promised: DateTime(left.year, left.month, left.day, 17, 10),
+    dwell: const Duration(minutes: 8),
+    weekdays: const {DateTime.friday},
+  ),
+  madeAt: DateTime(left.year, left.month, left.day, 15, 5),
+  stopped: true,
+  leftAt: left,
+  arrived: arrived,
+);
 
 class FakeRepo extends LoggerRepo {
   FakeRepo({this.items = const []});
@@ -59,6 +97,52 @@ class FakeRepo extends LoggerRepo {
 
   bool online = false;
   int fetches = 0;
+
+  SuggestionCards cards = SuggestionCards.none;
+  final answered = <(int, SuggestionResponse)>[];
+  final rated = <(int, bool)>[];
+  int? goal;
+
+  @override
+  Future<SuggestionCards> suggestionCards() async => cards;
+
+  @override
+  Future<void> respondSuggestion(int id, SuggestionResponse response) async {
+    answered.add((id, response));
+    cards = SuggestionCards.none;
+  }
+
+  @override
+  Future<void> rateSuggestion(int id, {required bool useful}) async {
+    rated.add((id, useful));
+    cards = SuggestionCards.none;
+  }
+
+  @override
+  Future<void> allowSuggestions(int placeId) async =>
+      places.firstWhere((p) => p.id == placeId).noSuggest = false;
+
+  @override
+  Future<int?> homeBy() async => goal;
+
+  @override
+  Future<void> setHomeBy(int? minutes) async => goal = minutes;
+
+  /// Two Fridays replayed: +2 and +4 minutes on the trip with the stop.
+  @override
+  Future<SuggestionsView> suggestionsView() async => SuggestionsView(
+    learned: await learned(),
+    homeBy: goal,
+    recent: [fridayPharmacy(response: SuggestionResponse.add, useful: true)],
+    replay: ReplayReport(
+      days: 35,
+      cases: [
+        replayed(DateTime(2026, 12, 25, 15, 40), DateTime(2026, 12, 25, 17, 8)),
+        replayed(DateTime(2027, 1, 1, 15, 30), DateTime(2027, 1, 1, 17, 0)),
+      ],
+      quiet: const {QuietReason.unsure: 3, QuietReason.wouldBeLate: 1},
+    ),
+  );
 
   /// Three morning drives home → campus; OSRM answers once online is on.
   @override
@@ -318,6 +402,83 @@ void main() {
     );
     await tester.scrollUntilVisible(find.text('آخر الرحلات'), 200);
     expect(find.text('البيت ← الجامعة'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('A suggestion while parked: stop and still be home by 5:10', (tester) async {
+    final repo = FakeRepo(items: day)..cards = SuggestionCards(active: fridayPharmacy());
+    await pump(tester, 'en', repo);
+    expect(find.text('Place 3 on your way'), findsOneWidget);
+    expect(find.text('You can stop at Place 3 and still be home by 5:10 PM.'), findsOneWidget);
+    expect(
+      find.text('A usual stop: Fridays. Adds about 16\u00A0min if you leave around 3:35 PM.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Add stop'));
+    await tester.pumpAndSettle();
+    expect(repo.answered, [(7, SuggestionResponse.add)]);
+    expect(find.text('Stop added. Arriving by 5:10 PM.'), findsOneWidget);
+    expect(find.text('Place 3 on your way'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Afterwards, one question: was it useful?', (tester) async {
+    final repo = FakeRepo(items: day)
+      ..cards = SuggestionCards(ask: fridayPharmacy(response: SuggestionResponse.add));
+    await pump(tester, 'en', repo);
+    expect(find.text('Was the suggestion to stop at Place 3 useful?'), findsOneWidget);
+    await tester.tap(find.text('Yes'));
+    await tester.pumpAndSettle();
+    expect(repo.rated, [(7, true)]);
+    expect(find.text('Was the suggestion to stop at Place 3 useful?'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('The suggestion in Arabic', (tester) async {
+    final repo = FakeRepo(items: day)..cards = SuggestionCards(active: fridayPharmacy());
+    await pump(tester, 'ar', repo);
+    expect(find.text('مكان 3 على طريقك'), findsOneWidget);
+    expect(find.text('يمكنك التوقف عند مكان 3 والوصول إلى البيت قبل 5:10 م.'), findsOneWidget);
+    expect(find.text('إلى البيت مباشرةً'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Suggestions: goal, rules, replay, recent, and places turned off', (tester) async {
+    final repo = FakeRepo(items: day);
+    repo.places.last.noSuggest = true;
+    await pump(tester, 'en', repo);
+    await openDriveTimes(tester, 'Suggestions');
+
+    expect(find.text('No goal'), findsOneWidget);
+    expect(find.text('Otherwise it says nothing.'), findsOneWidget);
+    expect(find.text('Replayed on 35 days: 2 suggestions.'), findsOneWidget);
+    expect(
+      find.text('You made the stop 2 times and arrived by the promised time 2 times.'),
+      findsOneWidget,
+    );
+    expect(find.text('Trip time with the stop was typically off by 3\u00A0min.'), findsOneWidget);
+    expect(find.text('Stayed quiet, unsure of a drive time: 3'), findsOneWidget);
+
+    final recent = find.text('Promised by 5:10 PM · Added · Useful');
+    await tester.scrollUntilVisible(recent, 200);
+    expect(find.text('Place 3 · Fri 18/12 · 3:10 PM'), findsOneWidget);
+
+    final allow = find.text('Tap to allow suggestions again');
+    await tester.scrollUntilVisible(allow, 200);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -300));
+    await tester.pumpAndSettle();
+    await tester.tap(allow);
+    await tester.pumpAndSettle();
+    expect(repo.places.last.noSuggest, isFalse);
+    expect(find.text('Tap to allow suggestions again'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Suggestions in Arabic', (tester) async {
+    await pump(tester, 'ar', FakeRepo(items: day));
+    await openDriveTimes(tester, 'الاقتراحات');
+    expect(find.text('أُعيد على 35 يومًا: اقتراحان.'), findsOneWidget);
+    expect(find.text('توقفت مرتين، ووصلت قبل الوقت الموعود مرتين.'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

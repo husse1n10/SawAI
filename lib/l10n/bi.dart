@@ -33,11 +33,18 @@ String clock(int minutes) {
 }
 
 /// "4:35 PM" / "4:35 م".
-String clockWithPeriod(BuildContext context, int minutes) {
+String clockWithPeriod(BuildContext context, int minutes) =>
+    clockFor(minutes, arabic: context.isAr);
+
+/// [clockWithPeriod] without a context, for the recording notification.
+String clockFor(int minutes, {required bool arabic}) {
   final pm = (minutes ~/ 60) % 24 >= 12;
-  final period = context.isAr ? (pm ? 'م' : 'ص') : (pm ? 'PM' : 'AM');
+  final period = arabic ? (pm ? 'م' : 'ص') : (pm ? 'PM' : 'AM');
   return '${clock(minutes)} $period';
 }
+
+/// The same clock time in both languages.
+Bi clockBi(int minutes) => Bi(clockFor(minutes, arabic: false), clockFor(minutes, arabic: true));
 
 /// Quotes a phrase: “like this” in English, «هكذا» in Arabic.
 String quoted(BuildContext context, String text) => context.isAr ? '«$text»' : '“$text”';

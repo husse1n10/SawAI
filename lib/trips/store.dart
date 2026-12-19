@@ -12,6 +12,8 @@ import '../drive/compare.dart';
 import '../drive/route_time.dart';
 import '../learn/places.dart';
 import '../learn/routines.dart';
+import '../suggest/engine.dart';
+import '../suggest/record.dart';
 import 'geo.dart';
 import 'segmenter.dart';
 
@@ -119,8 +121,9 @@ class TripStore {
   // ── Schema ──────────────────────────────────────────────────────────
 
   /// 1: fixes, stays, trips. 2: places, and each stay's place.
-  /// 3: online drive-time estimates.
-  static const schemaVersion = 3;
+  /// 3: online drive-time estimates. 4: suggestions, and places the user
+  /// turned suggestions off for.
+  static const schemaVersion = 4;
 
   @visibleForTesting
   static Future<void> createV1(Database db) async {
@@ -171,6 +174,17 @@ class TripStore {
       );
       await db.execute('CREATE INDEX estimates_pair ON estimates(from_place, to_place)');
     }
+    if (from < 4 && to >= 4) {
+      await db.execute(
+        'CREATE TABLE suggestions(id INTEGER PRIMARY KEY AUTOINCREMENT, made_at INTEGER NOT NULL, '
+        'at_place INTEGER NOT NULL, stop_place INTEGER NOT NULL, dest_place INTEGER NOT NULL, '
+        'depart_at INTEGER NOT NULL, arrive_at INTEGER NOT NULL, promised_at INTEGER NOT NULL, '
+        'dwell_s INTEGER NOT NULL, extra_s INTEGER, weekdays TEXT NOT NULL, response TEXT, '
+        'useful INTEGER)',
+      );
+      await db.execute('CREATE INDEX suggestions_made ON suggestions(made_at)');
+      await db.execute('ALTER TABLE places ADD COLUMN no_suggest INTEGER NOT NULL DEFAULT 0');
+    }
   }
 
   /// The place a new stay belongs to: the nearest one, moved slightly
@@ -197,6 +211,8 @@ class TripStore {
     lng: r['lng']! as double,
     visits: r['visits']! as int,
     name: r['name'] as String?,
+    // Absent while upgrading from before version 4.
+    noSuggest: (r['no_suggest'] as int? ?? 0) == 1,
   );
 
   static Future<String> _key() async {
@@ -291,6 +307,42 @@ class TripStore {
     'duration_s': e.duration.inMilliseconds / 1000,
     'distance_m': e.distanceM,
   });
+
+  Future<int> addSuggestion(Suggestion s, DateTime madeAt) {
+    int ms(DateTime t) => t.millisecondsSinceEpoch;
+    return _db.insert('suggestions', {
+      'made_at': ms(madeAt),
+      'at_place': s.at,
+      'stop_place': s.stop,
+      'dest_place': s.dest,
+      'depart_at': ms(s.departAt),
+      'arrive_at': ms(s.arriveAt),
+      'promised_at': ms(s.promised),
+      'dwell_s': s.dwell.inSeconds,
+      'extra_s': s.extra?.inSeconds,
+      'weekdays': (s.weekdays.toList()..sort()).join(' '),
+    });
+  }
+
+  /// "Don't suggest this place" also turns the place off for suggestions.
+  Future<void> respondSuggestion(int id, SuggestionResponse response) => _db.transaction((
+    tx,
+  ) async {
+    await tx.update('suggestions', {'response': response.name}, where: 'id = ?', whereArgs: [id]);
+    if (response == SuggestionResponse.never) {
+      await tx.rawUpdate(
+        'UPDATE places SET no_suggest = 1 WHERE id = '
+        '(SELECT stop_place FROM suggestions WHERE id = ?)',
+        [id],
+      );
+    }
+  });
+
+  Future<void> rateSuggestion(int id, {required bool useful}) =>
+      _db.update('suggestions', {'useful': useful ? 1 : 0}, where: 'id = ?', whereArgs: [id]);
+
+  Future<void> allowSuggestions(int placeId) =>
+      _db.update('places', {'no_suggest': 0}, where: 'id = ?', whereArgs: [placeId]);
 
   // ── Reads (UI) ──────────────────────────────────────────────────────
 
@@ -396,6 +448,37 @@ class TripStore {
       ),
   ];
 
+  /// Newest first.
+  Future<List<SuggestionRecord>> suggestions({DateTime? since}) async {
+    DateTime at(Object? v) => DateTime.fromMillisecondsSinceEpoch(v! as int);
+    final rows = await _db.query(
+      'suggestions',
+      where: since == null ? null : 'made_at >= ?',
+      whereArgs: since == null ? null : [since.millisecondsSinceEpoch],
+      orderBy: 'made_at DESC',
+    );
+    return [
+      for (final r in rows)
+        SuggestionRecord(
+          id: r['id']! as int,
+          madeAt: at(r['made_at']),
+          at: r['at_place']! as int,
+          stop: r['stop_place']! as int,
+          dest: r['dest_place']! as int,
+          departAt: at(r['depart_at']),
+          arriveAt: at(r['arrive_at']),
+          promised: at(r['promised_at']),
+          dwell: Duration(seconds: r['dwell_s']! as int),
+          extra: r['extra_s'] == null ? null : Duration(seconds: r['extra_s']! as int),
+          weekdays: {for (final d in (r['weekdays']! as String).split(' ')) int.parse(d)},
+          response: r['response'] == null
+              ? null
+              : SuggestionResponse.values.byName(r['response']! as String),
+          useful: r['useful'] == null ? null : r['useful'] == 1,
+        ),
+    ];
+  }
+
   /// The place a stored stay belongs to.
   Future<int?> placeOfStay(int stayId) async {
     final r = await _db.query('stays', columns: ['place_id'], where: 'id = ?', whereArgs: [stayId]);
@@ -417,12 +500,27 @@ class TripStore {
     if (dir.existsSync()) dir.deleteSync(recursive: true);
     dir.createSync(recursive: true);
     final files = <File>[];
-    for (final table in const ['fixes', 'stays', 'trips', 'places', 'estimates']) {
+    for (final table in const ['fixes', 'stays', 'trips', 'places', 'estimates', 'suggestions']) {
       final rows = await _db.query(table);
       final cols = switch (table) {
         'fixes' => const ['t', 'lat', 'lng', 'acc', 'speed'],
         'stays' => const ['id', 'arrive', 'leave', 'lat', 'lng', 'place_id'],
-        'places' => const ['id', 'lat', 'lng', 'visits', 'name'],
+        'places' => const ['id', 'lat', 'lng', 'visits', 'name', 'no_suggest'],
+        'suggestions' => const [
+          'id',
+          'made_at',
+          'at_place',
+          'stop_place',
+          'dest_place',
+          'depart_at',
+          'arrive_at',
+          'promised_at',
+          'dwell_s',
+          'extra_s',
+          'weekdays',
+          'response',
+          'useful',
+        ],
         'estimates' => const [
           'id',
           'source',
@@ -451,6 +549,7 @@ class TripStore {
     await tx.delete('trips');
     await tx.delete('places');
     await tx.delete('estimates');
+    await tx.delete('suggestions');
   });
 }
 

@@ -5,9 +5,14 @@ import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 
+import '../drive/compare.dart';
 import '../drive/estimator.dart';
 import '../drive/google_routes.dart';
 import '../l10n/strings.dart';
+import '../learn/learned.dart';
+import '../learn/places.dart';
+import '../suggest/engine.dart';
+import '../suggest/record.dart';
 import 'geo.dart';
 import 'segmenter.dart';
 import 'store.dart';
@@ -25,6 +30,15 @@ abstract final class LoggerMsg {
 
   /// Saved setting: true when the user allowed online drive-time estimates.
   static const onlineKey = 'online_estimates';
+
+  /// Saved setting: the user's "be home by" goal, minutes after midnight.
+  static const homeByKey = 'home_by';
+
+  /// Service → UI: {'suggestion': id}, a new suggestion was made.
+  static const suggestion = 'suggestion';
+
+  /// UI → service: the suggestion was answered in the app.
+  static const suggestionHandled = 'suggestion_handled';
 }
 
 /// Starts and stops the recording service from the UI.
@@ -67,6 +81,9 @@ abstract final class LoggerControl {
   static Future<ServiceRequestResult> stop() => FlutterForegroundTask.stopService();
 
   static void reset() => FlutterForegroundTask.sendDataToTask(LoggerMsg.reset);
+
+  static void suggestionHandled() =>
+      FlutterForegroundTask.sendDataToTask(LoggerMsg.suggestionHandled);
 }
 
 @pragma('vm:entry-point')
@@ -84,6 +101,12 @@ class LoggerTaskHandler extends TaskHandler {
   DateTime? _subscribedAt;
   DateTime? _lastFixAt;
   bool _arabic = false;
+
+  // Suggestions: checked every few minutes while parked.
+  static const _checkEvery = Duration(minutes: 5);
+  DateTime? _lastCheck;
+  bool _checking = false;
+  int? _shownSuggestion;
 
   // Fixes are handled one at a time: each one awaits database writes.
   // A failed job is logged and the queue carries on.
@@ -187,6 +210,7 @@ class LoggerTaskHandler extends TaskHandler {
         _subscribe(still: _seg.isStill);
         _updateNotification();
       }
+      _maybeSuggest(now);
       // Watchdog: some phones drop the location stream without an error.
       final quietSince = _lastFixAt ?? _subscribedAt ?? now;
       final subscribedFor = now.difference(_subscribedAt ?? now);
@@ -200,10 +224,94 @@ class LoggerTaskHandler extends TaskHandler {
 
   void _updateNotification() {
     String t(Bi b) => _arabic ? b.ar : b.en;
+    _shownSuggestion = null;
     FlutterForegroundTask.updateService(
       notificationTitle: t(S.notifTitle),
       notificationText: t(_seg.isStill ? S.notifStill : S.notifMoving),
+      // An empty list removes a suggestion's buttons; null would keep them.
+      notificationButtons: const [],
     );
+  }
+
+  /// Suggestions are only ever made while parked.
+  void _maybeSuggest(DateTime now) {
+    final stayId = _seg.currentStay?.id;
+    if (!_seg.isStill || stayId == null || _checking) return;
+    final last = _lastCheck;
+    if (last != null && now.difference(last) < _checkEvery) return;
+    _lastCheck = now;
+    _checking = true;
+    unawaited(
+      _checkSuggestion(stayId, now)
+          .catchError((Object e) => debugPrint('SawAI suggestions: $e'))
+          .whenComplete(() => _checking = false),
+    );
+  }
+
+  Future<void> _checkSuggestion(int stayId, DateTime now) async {
+    final store = _store;
+    if (store == null) return;
+    final at = await store.placeOfStay(stayId);
+    if (at == null) return;
+    final data = await store.learnData();
+    final learned = Learned.from(data, now);
+    final estimates = await store.estimates();
+    final today = await store.suggestions(since: DateTime(now.year, now.month, now.day));
+    final decision = decide(
+      SuggestInput(
+        at: at,
+        now: now,
+        routines: learned.routines,
+        kinds: learned.kinds,
+        trips: data.trips,
+        visits: data.visits,
+        estimates: estimates,
+        comparison: DriveComparison.from(data.trips, estimates),
+        homeBy: await FlutterForegroundTask.getData<int>(key: LoggerMsg.homeByKey),
+        turnedOff: {
+          for (final p in data.places)
+            if (p.noSuggest) p.id,
+        },
+        suggestedToday: {for (final s in today) s.stop},
+      ),
+    );
+    if (decision is! Speak) return;
+    // Left while this was being worked out: too late to say it.
+    if (_seg.currentStay?.id != stayId) return;
+    final s = decision.suggestion;
+    final id = await store.addSuggestion(s, now);
+    _showSuggestion(id, s, learned);
+    FlutterForegroundTask.sendDataToMain({LoggerMsg.suggestion: id});
+  }
+
+  void _showSuggestion(int id, Suggestion s, Learned l) {
+    String t(Bi b) => _arabic ? b.ar : b.en;
+    final home = l.kindOf(s.dest) == PlaceKind.home;
+    final time = clockBi(s.promised.hour * 60 + s.promised.minute);
+    _shownSuggestion = id;
+    FlutterForegroundTask.updateService(
+      notificationTitle: t(S.suggestTitle(l.label(s.stop))),
+      notificationText: t(S.suggestShort(home ? null : l.label(s.dest), time)),
+      notificationButtons: [
+        NotificationButton(id: SuggestionResponse.add.name, text: t(S.addStop)),
+        NotificationButton(
+          id: SuggestionResponse.straight.name,
+          text: t(home ? S.goStraightHome : S.goStraight),
+        ),
+      ],
+    );
+  }
+
+  @override
+  void onNotificationButtonPressed(String id) {
+    final shown = _shownSuggestion;
+    final response = SuggestionResponse.values.asNameMap()[id];
+    if (shown == null || response == null) return;
+    _enqueue(() async {
+      await _store?.respondSuggestion(shown, response);
+      _updateNotification();
+      FlutterForegroundTask.sendDataToMain({LoggerMsg.suggestion: shown});
+    });
   }
 
   void _sendState() {
@@ -216,6 +324,10 @@ class LoggerTaskHandler extends TaskHandler {
 
   @override
   void onReceiveData(Object data) {
+    if (data == LoggerMsg.suggestionHandled) {
+      if (_shownSuggestion != null) _updateNotification();
+      return;
+    }
     if (data == LoggerMsg.reset) {
       _enqueue(() {
         _seg = Segmenter();

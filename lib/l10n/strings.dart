@@ -234,6 +234,135 @@ abstract final class S {
         'المسارات © مساهمو OpenStreetMap، عبر OSRM.',
   );
 
+  // ── Suggestions ─────────────────────────────────────────────────────
+  static Bi suggestTitle(Bi stop) => Bi('${stop.en} on your way', '${stop.ar} على طريقك');
+
+  /// [dest] is null when it's home.
+  static Bi suggestMessage(Bi stop, Bi? dest, Bi time) => dest == null
+      ? Bi(
+          'You can stop at ${stop.en} and still be home by ${time.en}.',
+          'يمكنك التوقف عند ${stop.ar} والوصول إلى البيت قبل ${time.ar}.',
+        )
+      : Bi(
+          'You can stop at ${stop.en} and still reach ${dest.en} by ${time.en}.',
+          'يمكنك التوقف عند ${stop.ar} والوصول إلى ${dest.ar} قبل ${time.ar}.',
+        );
+
+  /// Shorter, for the notification, whose title already names the stop.
+  static Bi suggestShort(Bi? dest, Bi time) => dest == null
+      ? Bi(
+          'You can stop and still be home by ${time.en}.',
+          'يمكنك التوقف والوصول إلى البيت قبل ${time.ar}.',
+        )
+      : Bi(
+          'You can stop and still reach ${dest.en} by ${time.en}.',
+          'يمكنك التوقف والوصول إلى ${dest.ar} قبل ${time.ar}.',
+        );
+
+  static Bi suggestWhy(Bi days, Duration? extra, Bi leave) {
+    final usual = Bi('A usual stop: ${days.en}.', 'توقف معتاد: ${days.ar}.');
+    if (extra == null || extra.inMinutes < 1) {
+      return Bi(
+        '${usual.en} Assumes you leave around ${leave.en}.',
+        '${usual.ar} على أساس الانطلاق نحو ${leave.ar}.',
+      );
+    }
+    final d = duration(extra);
+    return Bi(
+      '${usual.en} Adds about ${d.en} if you leave around ${leave.en}.',
+      '${usual.ar} يضيف حوالى ${d.ar} إذا انطلقت نحو ${leave.ar}.',
+    );
+  }
+
+  static const addStop = Bi('Add stop', 'إضافة التوقف');
+  static const goStraightHome = Bi('Go straight home', 'إلى البيت مباشرةً');
+  static const goStraight = Bi('Go straight', 'مباشرةً');
+  static const dontSuggest = Bi('Don’t suggest this place', 'عدم اقتراح هذا المكان');
+  static Bi stopAdded(Bi time) =>
+      Bi('Stop added. Arriving by ${time.en}.', 'أُضيف التوقف. الوصول قبل ${time.ar}.');
+  static const wontSuggest = Bi(
+    'SawAI won’t suggest this place again.',
+    'لن يقترح SawAI هذا المكان مجددًا.',
+  );
+  static Bi usefulQuestion(Bi stop) => Bi(
+    'Was the suggestion to stop at ${stop.en} useful?',
+    'هل كان اقتراح التوقف عند ${stop.ar} مفيدًا؟',
+  );
+  static const yes = Bi('Yes', 'نعم');
+  static const no = Bi('No', 'لا');
+  static const thanks = Bi('Thanks, noted.', 'شكرًا، سُجّل ذلك.');
+
+  static const suggestions = Bi('Suggestions', 'الاقتراحات');
+  static const suggestionsRow = Bi('When SawAI speaks, and why', 'متى يتكلّم SawAI ولماذا');
+  static const suggestionsSub = Bi(
+    'SawAI suggests a stop only while you’re parked, and only when it’s sure of the time.',
+    'يقترح SawAI توقفًا فقط وأنت مركون، وفقط عندما يكون متأكدًا من الوقت.',
+  );
+  static const homeBy = Bi('Be home by', 'الوصول إلى البيت قبل');
+  static const noGoal = Bi('No goal', 'بلا هدف');
+  static const homeByHelp = Bi(
+    'SawAI won’t suggest a stop that gets you home later than this.',
+    'لن يقترح SawAI توقفًا يوصلك إلى البيت بعد هذا الوقت.',
+  );
+  static const removeGoal = Bi('Remove goal', 'إزالة الهدف');
+  static const howItDecides = Bi('How SawAI decides', 'كيف يقرّر SawAI');
+  static const rules = [
+    Bi(
+      'You usually leave here at about this time on this day.',
+      'تغادر عادةً من هنا في مثل هذا الوقت في هذا اليوم.',
+    ),
+    Bi(
+      'You usually make a short stop on this way on this day.',
+      'تتوقف عادةً توقفًا قصيرًا على هذا الطريق في هذا اليوم.',
+    ),
+    Bi(
+      'Both drives have a known time, plus room for their usual error.',
+      'لكلتا الرحلتين مدة معروفة، مع هامش لخطئها المعتاد.',
+    ),
+    Bi('With the stop, you still arrive before your goal.', 'مع التوقف، تصل قبل هدفك.'),
+  ];
+  static const otherwiseQuiet = Bi('Otherwise it says nothing.', 'وإلا فلا يقول شيئًا.');
+  static const onRecordedDays = Bi('On your recorded days', 'على أيامك المسجّلة');
+  static Bi replayed(int days, int suggestions) => Bi(
+    'Replayed on ${_en(days, 'day')}: ${_en(suggestions, 'suggestion')}.',
+    'أُعيد على ${_ar(days, 'يوم واحد', 'يومين', 'أيام', 'يومًا')}: '
+        '${_ar(suggestions, 'اقتراح واحد', 'اقتراحان', 'اقتراحات', 'اقتراحًا')}.',
+  );
+  static Bi replayKept(int stopped, int kept) => Bi(
+    'You made the stop ${_en(stopped, 'time')} and arrived by the promised time '
+        '${_en(kept, 'time')}.',
+    'توقفت ${_ar(stopped, 'مرة واحدة', 'مرتين', 'مرات', 'مرة')}، ووصلت قبل الوقت الموعود '
+        '${_ar(kept, 'مرة واحدة', 'مرتين', 'مرات', 'مرة')}.',
+  );
+  static Bi replayError(Duration d) => Bi(
+    'Trip time with the stop was typically off by ${duration(d).en}.',
+    'الفرق المعتاد في مدة الرحلة مع التوقف ${duration(d).ar}.',
+  );
+  static Bi quietUnsure(int n) =>
+      Bi('Stayed quiet, unsure of a drive time: $n', 'بقي صامتًا لعدم التأكد من مدة قيادة: $n');
+  static Bi quietLate(int n) => Bi(
+    'Stayed quiet, a stop would have made you late: $n',
+    'بقي صامتًا لأن التوقف كان سيؤخّرك: $n',
+  );
+  static const noSuggestionsYet = Bi(
+    'No suggestions yet. SawAI needs the same stop on the same day for about three weeks.',
+    'لا اقتراحات بعد. يحتاج SawAI إلى التوقف نفسه في اليوم نفسه لنحو ثلاثة أسابيع.',
+  );
+  static const recent = Bi('Recent', 'الأخيرة');
+  static Bi promisedBy(Bi time) => Bi('Promised by ${time.en}', 'موعود قبل ${time.ar}');
+  static const added = Bi('Added', 'أُضيف');
+  static const wentStraight = Bi('Went straight', 'مباشرةً');
+  static const turnedOff = Bi('Turned off', 'أُوقف');
+  static const noAnswer = Bi('No answer', 'بلا إجابة');
+  static const useful = Bi('Useful', 'مفيد');
+  static const notUseful = Bi('Not useful', 'غير مفيد');
+  static const notSuggested = Bi('Not suggested', 'لا يُقترح');
+  static const allowAgain = Bi('Tap to allow suggestions again', 'اضغط للسماح بالاقتراح مجددًا');
+  static const suggestionsFoot = Bi(
+    'Suggestions are worked out on this phone from your own routines. Nothing is sent.',
+    'تُحسب الاقتراحات على هذا الهاتف من عاداتك. لا يُرسل شيء.',
+  );
+
   /// "1 visit", "3 visits".
   static String _en(int n, String noun) => n == 1 ? '1 $noun' : '$n ${noun}s';
 

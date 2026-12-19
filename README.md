@@ -8,6 +8,9 @@ encrypted on the phone. From that, SawAI finds your places (home, campus) and yo
 routines, such as a stop at the pharmacy on Friday afternoons on the way home.
 It also checks how close drive-time estimates come to your real drives: your
 own past drives, OpenStreetMap, and Google with and without traffic.
+When you're parked and about to leave, it can suggest a usual stop, such as
+"You can stop at the pharmacy and still be home by 5:55", and stays quiet when
+it isn't sure of the time.
 
 ## Run
 
@@ -51,6 +54,10 @@ flutter test
 - `lib/drive/`: drive-time estimates (past drives, OSRM, Google Routes) and
   the comparison with real drives. Pure Dart apart from the HTTP calls,
   unit-tested with canned responses.
+- `lib/suggest/`: the suggestion rules, and a replay of them over the recorded
+  days. Pure Dart, unit-tested on a simulated month of drives.
+- `lib/screens/suggestions_screen.dart`: the "be home by" goal, the rules, the
+  replay results, recent suggestions and places turned off.
 - `lib/screens/learned_screen.dart`: routines and places, with renaming.
 - `lib/screens/drive_times_screen.dart`: accuracy per source, recent drives,
   and the switch for online estimates.

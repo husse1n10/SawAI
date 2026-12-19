@@ -22,7 +22,7 @@ Dates are targets, to be confirmed against the faculty's FYP calendar.
 | 1 | **Trip logger** (built, to test on a phone): records location in a foreground service and turns it into stops and drives. Data is stored encrypted on the phone, with export and delete. | It runs 3 weeks on my phone. Gaps and battery use are measured. Detected stops are checked by hand against a diary. | early Jan |
 | 2 | **Places and routines** (built, waiting on real data): group stops into places, label home and campus from time of day, and find repeated trips (weekday, time window). | Offline on the logged data, it finds my real routines with few false ones. | late Jan |
 | 3 | **Drive times** (built, waiting on real drives): compare four estimates with each logged drive: my own past drives, OpenStreetMap (OSRM), Google without traffic, Google with live traffic. Pick on accuracy and cost. | The error of each source against my real drive times is known. | Feb |
-| 4 | **Suggestions**: rule-based check of "stop at X and still be home by Y". It speaks only when parked, stays quiet when unsure, and asks once for feedback. | Replaying logged days gives sensible suggestions and few useless ones. | Mar |
+| 4 | **Suggestions** (built, waiting on real data): rule-based check of "stop at X and still be home by Y". It speaks only when parked, stays quiet when unsure, and asks once for feedback. | Replaying logged days gives sensible suggestions and few useless ones. | Mar |
 | 5 | **Real UI**: the prototype screens wired to real data, in English and Arabic (RTL), with privacy controls. | All of the prototype's main flows work on real data. | Apr |
 | 6 | **Ask SawAI** (stretch): chat through Groq/Llama, sending only a redacted summary, never raw location. Offers come from a small backend. | Works without leaking places or times. | Apr–May |
 | 7 | **Evaluation**: a 2–3 week field study with 5–10 drivers, then the report. | Results and the report are written. | May–Jun |
@@ -50,6 +50,24 @@ Dates are targets, to be confirmed against the faculty's FYP calendar.
     two place centres rounded to about 100 m, and nothing else.
   - The Google key is given at build time (`--dart-define`) and never
     committed. Without it, only past drives and OSRM are compared.
+- **Suggestions:**
+  - SawAI speaks only while parked, from 30 min before to 20 min after the
+    usual departure from that place on that weekday.
+  - The stop must be a usual short stop on that weekday on the way to the
+    usual next place. Not today if it was already suggested, already visited,
+    or turned off by the user.
+  - Each leg uses past drives (2+), with a 10 min margin until 3 drives have
+    been compared, then their typical error. Otherwise an online estimate
+    corrected by its measured bias, only once 3 drives have been compared.
+    A margin over 15 min means unsure, and SawAI stays quiet.
+  - The promised time is departure + both legs + the usual stop length +
+    the combined margin, rounded up to 5 min. It must not pass the user's
+    "be home by" goal.
+  - Answers ("Add stop", "Go straight home", "Don't suggest this place")
+    and the one "was it useful?" question are stored for the evaluation.
+  - A replay runs the same rules over every recorded day, using only what
+    was known before each moment. It reports how often the stop was made and
+    whether the promised time held.
 
 ## Risks and how they get tested
 
@@ -60,6 +78,7 @@ Dates are targets, to be confirmed against the faculty's FYP calendar.
 | Bad GPS indoors or in tunnels gives fake stops or misses stops | Stop detection checked against a written diary for one week. |
 | The drive-time API is wrong or expensive for Lebanese roads | Milestone 3 compares providers on real drives before committing. First sign: OSRM gives Beirut to Zahle as 41 min, well under a usual real drive. |
 | OSRM's public server is best-effort, one request a second, and can be withdrawn | Fine for one driver's comparison. A deployment would run its own OSRM with the Lebanon map. |
+| Suggestions come too late or too often to help | Replay on the logged days before the field study: how many suggestions, how many were acted on, and how often the promised time held. |
 | Privacy and ethics approval for the study | Ask the supervisor early. Participants consent, and data stays on their phones. |
 
 ## Questions for the supervisor

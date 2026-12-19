@@ -1,0 +1,198 @@
+import '../drive/compare.dart';
+import '../learn/places.dart';
+import '../learn/routines.dart';
+import '../trips/store.dart';
+import 'engine.dart';
+
+/// One suggestion the replay made, next to what the driver really did.
+class ReplayCase {
+  const ReplayCase({
+    required this.suggestion,
+    required this.madeAt,
+    this.stopped = false,
+    this.arrived,
+    this.leftAt,
+  });
+
+  final Suggestion suggestion;
+  final DateTime madeAt;
+
+  /// They did drive to the stop when they left.
+  final bool stopped;
+
+  /// When they reached the destination after leaving, if they did.
+  final DateTime? arrived;
+
+  /// When they really left.
+  final DateTime? leftAt;
+
+  /// The promise assumed the usual departure; a later one moves it.
+  Duration get lateBy {
+    final left = leftAt;
+    if (left == null || !left.isAfter(suggestion.departAt)) return Duration.zero;
+    return left.difference(suggestion.departAt);
+  }
+
+  /// Stopped and still arrived by the promised time (moved by any late
+  /// departure).
+  bool get keptPromise {
+    final a = arrived;
+    return stopped && a != null && !a.isAfter(suggestion.promised.add(lateBy));
+  }
+
+  /// How long the trip with the stop really took, minus the estimate: the
+  /// departure time is taken as it really was, early or late.
+  Duration? get arrivalError {
+    final a = arrived;
+    final left = leftAt;
+    if (!stopped || a == null || left == null) return null;
+    return a.difference(left) - suggestion.arriveAt.difference(suggestion.departAt);
+  }
+}
+
+class ReplayReport {
+  const ReplayReport({required this.days, required this.cases, required this.quiet});
+
+  final int days;
+  final List<ReplayCase> cases;
+
+  /// How often SawAI held back, by reason, counted once per departure.
+  /// Departures with nothing to decide (no usual plan) aren't counted.
+  final Map<QuietReason, int> quiet;
+
+  int get stopped => cases.where((c) => c.stopped).length;
+  int get kept => cases.where((c) => c.keptPromise).length;
+
+  /// Median |real − estimated| trip time over the drives with the stop.
+  Duration? get typicalArrivalError {
+    final e = [
+      for (final c in cases)
+        if (c.arrivalError case final d?) d.abs(),
+    ]..sort();
+    if (e.isEmpty) return null;
+    final mid = e.length ~/ 2;
+    return e.length.isOdd ? e[mid] : (e[mid - 1] + e[mid]) ~/ 2;
+  }
+}
+
+/// Replays the recorded days as if SawAI had been running: on each day it
+/// knows only what was recorded before that day, plus that day's drives
+/// so far, and checks every [step] while parked.
+ReplayReport replay(
+  LearnData data,
+  List<Estimate> estimates, {
+  int? homeBy,
+  Duration step = const Duration(minutes: 5),
+}) {
+  DateTime dayOf(DateTime t) => DateTime(t.year, t.month, t.day);
+  final days = {for (final v in data.visits) dayOf(v.arrive)}.toList()..sort();
+  final cases = <ReplayCase>[];
+  final quiet = <QuietReason, int>{};
+
+  for (final day in days) {
+    final next = day.add(const Duration(days: 1));
+    // Learned from everything before this day.
+    final pastVisits = [
+      for (final v in data.visits)
+        if (v.arrive.isBefore(day))
+          Visit(
+            placeId: v.placeId,
+            arrive: v.arrive,
+            leave: v.leave == null || v.leave!.isAfter(day) ? day : v.leave,
+            byCar: v.byCar,
+          ),
+    ];
+    final pastTrips = [
+      for (final t in data.trips)
+        if (!t.end.isAfter(day)) t,
+    ];
+    final pastEstimates = [
+      for (final e in estimates)
+        if (e.askedAt.isBefore(day)) e,
+    ];
+    final kinds = inferKinds(pastVisits, day);
+    final routines = findRoutines(trips: pastTrips, visits: pastVisits, kinds: kinds, now: day);
+    final comparison = DriveComparison.from(pastTrips, pastEstimates);
+    final suggested = <int>{};
+
+    // Each stay that overlaps this day.
+    final stays = [
+      for (final v in data.visits)
+        if (v.arrive.isBefore(next) && (v.leave == null || v.leave!.isAfter(day))) v,
+    ];
+    for (final stay in stays) {
+      final from = stay.arrive.isAfter(day) ? stay.arrive : day;
+      final until = stay.leave == null || stay.leave!.isAfter(next) ? next : stay.leave!;
+      QuietReason? last;
+      for (var t = from; t.isBefore(until); t = t.add(step)) {
+        final decision = decide(
+          SuggestInput(
+            at: stay.placeId,
+            now: t,
+            routines: routines,
+            kinds: kinds,
+            // Today's drives count once they have ended.
+            trips: [
+              ...pastTrips,
+              for (final d in data.trips)
+                if (d.end.isAfter(day) && !d.end.isAfter(t)) d,
+            ],
+            visits: [
+              ...pastVisits,
+              for (final v in data.visits)
+                if (!v.arrive.isBefore(day) && v.arrive.isBefore(t)) v,
+            ],
+            estimates: pastEstimates,
+            comparison: comparison,
+            homeBy: homeBy,
+            suggestedToday: suggested,
+          ),
+        );
+        switch (decision) {
+          case Speak(:final suggestion):
+            suggested.add(suggestion.stop);
+            cases.add(_outcome(suggestion, t, stay, data.trips));
+            last = null;
+          case Quiet(:final reason):
+            if (reason != QuietReason.noPlan && reason != QuietReason.alreadySuggested) {
+              last = reason;
+            }
+        }
+        if (decision is Speak) break;
+      }
+      if (last != null) quiet[last] = (quiet[last] ?? 0) + 1;
+    }
+  }
+  return ReplayReport(days: days.length, cases: cases, quiet: quiet);
+}
+
+/// What the driver did after leaving [stay].
+ReplayCase _outcome(Suggestion s, DateTime madeAt, Visit stay, List<TripRecord> trips) {
+  final left = stay.leave;
+  if (left == null) return ReplayCase(suggestion: s, madeAt: madeAt);
+  TripRecord? nextFrom(int place, DateTime after) {
+    TripRecord? best;
+    for (final t in trips) {
+      if (t.fromPlace != place || t.start.isBefore(after.subtract(const Duration(minutes: 1)))) {
+        continue;
+      }
+      if (best == null || t.start.isBefore(best.start)) best = t;
+    }
+    return best;
+  }
+
+  final first = nextFrom(s.at, left);
+  if (first == null) return ReplayCase(suggestion: s, madeAt: madeAt, leftAt: left);
+  if (first.toPlace == s.dest) {
+    return ReplayCase(suggestion: s, madeAt: madeAt, leftAt: left, arrived: first.end);
+  }
+  if (first.toPlace != s.stop) return ReplayCase(suggestion: s, madeAt: madeAt, leftAt: left);
+  final second = nextFrom(s.stop, first.end);
+  return ReplayCase(
+    suggestion: s,
+    madeAt: madeAt,
+    leftAt: left,
+    stopped: true,
+    arrived: second != null && second.toPlace == s.dest ? second.end : null,
+  );
+}

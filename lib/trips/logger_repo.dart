@@ -7,6 +7,9 @@ import '../drive/compare.dart';
 import '../drive/estimator.dart';
 import '../drive/google_routes.dart';
 import '../learn/learned.dart';
+import '../suggest/record.dart';
+import '../suggest/replay.dart';
+import '../suggest/views.dart';
 import 'logger_service.dart';
 import 'store.dart';
 
@@ -57,6 +60,52 @@ class LoggerRepo {
       client.close();
     }
   }
+
+  /// The suggestion to show now, and one to ask about, if any.
+  Future<SuggestionCards> suggestionCards() async {
+    final now = DateTime.now();
+    final store = await TripStore.open();
+    final list = await store.suggestions(since: now.subtract(const Duration(hours: 24)));
+    return SuggestionCards(
+      active: list.where((s) => s.activeAt(now)).firstOrNull,
+      ask: list.where((s) => s.askFeedbackAt(now)).firstOrNull,
+    );
+  }
+
+  Future<void> respondSuggestion(int id, SuggestionResponse response) async {
+    await (await TripStore.open()).respondSuggestion(id, response);
+    // Take it off the notification too.
+    if (await isRunning()) LoggerControl.suggestionHandled();
+  }
+
+  Future<void> rateSuggestion(int id, {required bool useful}) async =>
+      (await TripStore.open()).rateSuggestion(id, useful: useful);
+
+  Future<void> allowSuggestions(int placeId) async =>
+      (await TripStore.open()).allowSuggestions(placeId);
+
+  /// The goal, the last month of suggestions, and a replay of every
+  /// recorded day.
+  Future<SuggestionsView> suggestionsView() async {
+    final store = await TripStore.open();
+    final data = await store.learnData();
+    final estimates = await store.estimates();
+    final goal = await homeBy();
+    final now = DateTime.now();
+    return SuggestionsView(
+      learned: Learned.from(data, now),
+      homeBy: goal,
+      recent: await store.suggestions(since: now.subtract(const Duration(days: 30))),
+      replay: replay(data, estimates, homeBy: goal),
+    );
+  }
+
+  /// The "be home by" goal, minutes after midnight; null when not set.
+  Future<int?> homeBy() => FlutterForegroundTask.getData<int>(key: LoggerMsg.homeByKey);
+
+  Future<void> setHomeBy(int? minutes) => minutes == null
+      ? FlutterForegroundTask.removeData(key: LoggerMsg.homeByKey)
+      : FlutterForegroundTask.saveData(key: LoggerMsg.homeByKey, value: minutes);
 
   /// Checks location and permissions, then starts the recording service.
   Future<StartResult> start({required bool arabic}) async {

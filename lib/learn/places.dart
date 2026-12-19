@@ -4,7 +4,14 @@ import '../trips/geo.dart';
 
 /// A place the driver keeps coming back to. Every stop belongs to one.
 class Place {
-  Place({required this.id, required this.lat, required this.lng, this.visits = 1, this.name});
+  Place({
+    required this.id,
+    required this.lat,
+    required this.lng,
+    this.visits = 1,
+    this.name,
+    this.noSuggest = false,
+  });
 
   final int id;
   double lat;
@@ -13,6 +20,9 @@ class Place {
 
   /// Set by the user; null means SawAI names it.
   String? name;
+
+  /// The user asked SawAI not to suggest stopping here.
+  bool noSuggest;
 }
 
 enum PlaceKind { home, campus, other }

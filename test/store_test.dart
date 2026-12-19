@@ -14,6 +14,8 @@ import 'package:sawai/drive/google_routes.dart';
 import 'package:sawai/drive/route_time.dart';
 import 'package:sawai/learn/places.dart';
 import 'package:sawai/learn/routines.dart';
+import 'package:sawai/suggest/engine.dart';
+import 'package:sawai/suggest/record.dart';
 import 'package:sawai/trips/geo.dart';
 import 'package:sawai/trips/segmenter.dart';
 import 'package:sawai/trips/store.dart';
@@ -225,6 +227,65 @@ void main() {
       expect(c.accuracy[DriveSource.history]!.drives, 8);
     },
   );
+
+  test('suggestions: stored, answered once, and a place can be turned off and on', () async {
+    final path = p.join(tmp.path, 'v3.db');
+    final v3 = await databaseFactoryFfiNoIsolate.openDatabase(
+      path,
+      options: OpenDatabaseOptions(version: 3, onCreate: TripStore.onCreate),
+    );
+    for (final at in [campus, pharmacy, home]) {
+      await v3.insert('places', {'lat': at.$1, 'lng': at.$2, 'visits': 3});
+    }
+    await v3.close();
+
+    final db = await openCurrent(path);
+    addTearDown(db.close);
+    final store = TripStore.forDatabase(db);
+    expect((await store.learnData()).places.map((pl) => pl.noSuggest), [false, false, false]);
+
+    final made = DateTime(2026, 12, 25, 15, 10);
+    final id = await store.addSuggestion(
+      Suggestion(
+        at: 1,
+        stop: 2,
+        dest: 3,
+        departAt: DateTime(2026, 12, 25, 15, 35),
+        arriveAt: DateTime(2026, 12, 25, 17, 1),
+        promised: DateTime(2026, 12, 25, 17, 10),
+        dwell: const Duration(minutes: 8),
+        weekdays: const {DateTime.friday},
+        extra: const Duration(minutes: 16),
+      ),
+      made,
+    );
+    var r = (await store.suggestions(since: DateTime(2026, 12, 25))).single;
+    expect(r.id, id);
+    expect(r.promised, DateTime(2026, 12, 25, 17, 10));
+    expect(r.weekdays, {DateTime.friday});
+    expect(r.extra, const Duration(minutes: 16));
+    expect(r.activeAt(DateTime(2026, 12, 25, 15, 20)), isTrue);
+    expect(r.activeAt(DateTime(2026, 12, 25, 16, 0)), isFalse, reason: 'past the departure');
+    expect(r.askFeedbackAt(DateTime(2026, 12, 25, 17, 0)), isFalse, reason: 'not arrived yet');
+    expect(r.askFeedbackAt(DateTime(2026, 12, 25, 18, 0)), isTrue);
+    expect(await store.suggestions(since: DateTime(2026, 12, 26)), isEmpty);
+
+    await store.respondSuggestion(id, SuggestionResponse.never);
+    await store.rateSuggestion(id, useful: false);
+    r = (await store.suggestions()).single;
+    expect(r.response, SuggestionResponse.never);
+    expect(r.useful, isFalse);
+    expect(r.activeAt(DateTime(2026, 12, 25, 15, 20)), isFalse, reason: 'answered');
+    var places = (await store.learnData()).places;
+    expect(places.map((pl) => pl.noSuggest), [false, true, false]);
+
+    await store.allowSuggestions(2);
+    places = (await store.learnData()).places;
+    expect(places.every((pl) => !pl.noSuggest), isTrue);
+
+    await store.deleteAll();
+    expect(await store.suggestions(), isEmpty);
+  });
 
   test('renaming, export quoting and delete all', () async {
     final db = await openCurrent(p.join(tmp.path, 'names.db'));
