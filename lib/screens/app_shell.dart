@@ -6,12 +6,14 @@ import '../l10n/strings.dart';
 import '../theme/app_theme.dart';
 import '../trips/logger_repo.dart';
 import '../trips/logger_service.dart';
+import 'ask_screen.dart';
 import 'home_screen.dart';
 import 'learned_screen.dart';
+import 'offers_screen.dart';
 import 'parts.dart';
 import 'privacy_screen.dart';
 
-/// The three tabs, and the recording state they share.
+/// The five tabs, and the recording state they share.
 ///
 /// The shell listens to the recording service and bumps [Live.version]
 /// whenever data may have changed; each tab reloads its own data then.
@@ -138,6 +140,8 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
             onToggleLanguage: widget.onToggleLanguage,
           ),
           LearnedScreen(repo: widget.repo, version: _live.version, onChanged: _refresh),
+          AskScreen(repo: widget.repo),
+          OffersScreen(repo: widget.repo, version: _live.version, onChanged: _refresh),
           PrivacyScreen(
             repo: widget.repo,
             live: _live,
@@ -182,7 +186,9 @@ class _TabBar extends StatelessWidget {
             // Outline when idle, filled when selected.
             item(0, AppIcons.tabHome, AppIcons.tabHomeFill, S.navHome),
             item(1, AppIcons.learned, AppIcons.learnedFill, S.navLearned),
-            item(2, AppIcons.privacy, AppIcons.privacyFill, S.navPrivacy),
+            item(2, AppIcons.ask, AppIcons.askFill, S.navAsk),
+            item(3, AppIcons.offer, AppIcons.offerFill, S.navOffers),
+            item(4, AppIcons.privacy, AppIcons.privacyFill, S.navPrivacy),
           ],
         ),
       ),

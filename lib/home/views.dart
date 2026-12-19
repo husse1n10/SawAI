@@ -1,5 +1,7 @@
+import '../ask/answer.dart';
 import '../learn/learned.dart';
 import '../privacy/sent.dart';
+import '../stops/offers.dart';
 import '../suggest/views.dart';
 import '../trips/store.dart';
 import 'now.dart';
@@ -36,6 +38,9 @@ class PrivacyView {
     required this.sentTotal,
     required this.online,
     required this.learned,
+    this.askOnline = false,
+    this.downloads = false,
+    this.hasServer = false,
   });
 
   static final empty = PrivacyView(
@@ -57,6 +62,60 @@ class PrivacyView {
 
   /// For place names.
   final Learned learned;
+
+  /// Ask SawAI may send redacted questions to the server.
+  final bool askOnline;
+
+  /// The offers and shop lists may be downloaded.
+  final bool downloads;
+
+  /// This build has a SawAI server to talk to.
+  final bool hasServer;
+}
+
+/// One question and SawAI's answer.
+class AskReply {
+  const AskReply(this.answer, {required this.learned, this.sent});
+
+  final Answer answer;
+
+  /// For place names in the answer's stops and offers.
+  final Learned learned;
+
+  /// The redacted question, when it was sent to the server to understand.
+  final String? sent;
+}
+
+/// Everything the Offers tab shows.
+class OffersView {
+  const OffersView({
+    required this.on,
+    required this.hasServer,
+    required this.learned,
+    this.matches = const [],
+    this.elsewhere = 0,
+    this.loaded = false,
+    this.sample = false,
+  });
+
+  static final empty = OffersView(on: false, hasServer: false, learned: Learned.empty);
+
+  /// Downloading the lists is allowed.
+  final bool on;
+  final bool hasServer;
+  final Learned learned;
+
+  /// Offers near the driver's places and drives, on the way first.
+  final List<OfferMatch> matches;
+
+  /// Offers that are valid but nowhere near.
+  final int elsewhere;
+
+  /// The list has been downloaded at least once.
+  final bool loaded;
+
+  /// Some of the offers are test data.
+  final bool sample;
 }
 
 enum Perm { location, notifications, battery }

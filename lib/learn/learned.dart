@@ -43,6 +43,9 @@ class Learned {
 
   PlaceKind kindOf(int id) => kinds[id] ?? PlaceKind.other;
 
+  /// The number in "Place 3".
+  int numberOf(int id) => _numbers[id] ?? id;
+
   /// The user's name, else Home / Campus, else "Place 3".
   Bi label(int? placeId) {
     if (placeId == null) return S.stop;
@@ -51,7 +54,7 @@ class Learned {
     return switch (kindOf(placeId)) {
       PlaceKind.home => S.home,
       PlaceKind.campus => S.campus,
-      PlaceKind.other => S.placeN(_numbers[placeId] ?? placeId),
+      PlaceKind.other => S.placeN(numberOf(placeId)),
     };
   }
 

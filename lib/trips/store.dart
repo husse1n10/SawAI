@@ -62,6 +62,15 @@ class DaySummary {
 }
 
 /// Everything the place and routine finders read.
+/// A list downloaded from the SawAI server.
+class Pack {
+  const Pack(this.body, {required this.fetched, this.etag});
+
+  final String body;
+  final DateTime fetched;
+  final String? etag;
+}
+
 class LearnData {
   const LearnData({
     required this.places,
@@ -125,7 +134,7 @@ class TripStore {
   /// 1: fixes, stays, trips. 2: places, and each stay's place.
   /// 3: online drive-time estimates. 4: suggestions, and places the user
   /// turned suggestions off for. 5: a log of every request sent.
-  static const schemaVersion = 5;
+  static const schemaVersion = 6;
 
   @visibleForTesting
   static Future<void> createV1(Database db) async {
@@ -194,6 +203,13 @@ class TripStore {
         'from_place INTEGER, to_place INTEGER)',
       );
       await db.execute('CREATE INDEX sent_at ON sent(at)');
+    }
+    if (from < 6 && to >= 6) {
+      // Lists downloaded from the SawAI server: the same for everyone.
+      await db.execute(
+        'CREATE TABLE packs(name TEXT PRIMARY KEY, fetched INTEGER NOT NULL, etag TEXT, '
+        'body TEXT NOT NULL)',
+      );
     }
   }
 
@@ -479,6 +495,45 @@ class TripStore {
         fromPlace: r['from_place'] as int?,
         toPlace: r['to_place'] as int?,
       ),
+  ];
+
+  /// Keeps a list downloaded from the SawAI server, as it came.
+  Future<void> savePack(String name, String body, {String? etag, required DateTime at}) =>
+      _db.insert('packs', {
+        'name': name,
+        'fetched': at.millisecondsSinceEpoch,
+        'etag': etag,
+        'body': body,
+      }, conflictAlgorithm: ConflictAlgorithm.replace);
+
+  /// The server said the list hasn't changed.
+  Future<void> touchPack(String name, DateTime at) => _db.update(
+    'packs',
+    {'fetched': at.millisecondsSinceEpoch},
+    where: 'name = ?',
+    whereArgs: [name],
+  );
+
+  Future<Pack?> pack(String name) async {
+    final rows = await _db.query('packs', where: 'name = ?', whereArgs: [name]);
+    if (rows.isEmpty) return null;
+    final r = rows.single;
+    return Pack(
+      r['body']! as String,
+      fetched: DateTime.fromMillisecondsSinceEpoch(r['fetched']! as int),
+      etag: r['etag'] as String?,
+    );
+  }
+
+  /// The fixes recorded between [start] and [end]: one drive's path.
+  Future<List<Fix>> fixesBetween(DateTime start, DateTime end) async => [
+    for (final r in await _db.query(
+      'fixes',
+      where: 't >= ? AND t <= ?',
+      whereArgs: [start.millisecondsSinceEpoch, end.millisecondsSinceEpoch],
+      orderBy: 't',
+    ))
+      Fix.fromRow(r),
   ];
 
   /// How many requests left the phone since [since] (ever, if null).

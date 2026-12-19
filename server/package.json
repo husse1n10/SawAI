@@ -1,0 +1,13 @@
+{
+  "name": "sawai-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SawAI's small server: question parsing, offers and shop lists. No dependencies, keeps nothing.",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test",
+    "pois": "node scripts/fetch-pois.mjs"
+  }
+}

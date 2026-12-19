@@ -305,18 +305,7 @@ class _QuietCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final why = switch (hush) {
-      Hush.moving => S.hushMoving,
-      Hush.suggestionsOff => S.hushOff,
-      Hush.learning => S.hushLearning,
-      Hush.noPlan => S.hushNoPlan,
-      Hush.noErrand => S.hushNoErrand,
-      Hush.turnedOff => S.hushTurnedOff,
-      Hush.alreadySuggested => S.hushSuggested,
-      Hush.alreadyStopped => S.hushStopped,
-      Hush.unsure => S.hushUnsure,
-      Hush.wouldBeLate => S.hushLate,
-    };
+    final why = hush.why;
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

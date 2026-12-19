@@ -12,9 +12,14 @@ When you're parked and about to leave, it can suggest a usual stop, such as
 "You can stop at the pharmacy and still be home by 5:55", and stays quiet when
 it isn't sure of the time.
 
-The app has three tabs: Home (today, the next drive and any suggestion),
-Learned (routines and places) and Privacy (recording, every request that left
-the phone, export and delete), in English and Arabic.
+You can also ask it about your drives ("Will I be home by 6?", "Fuel on the
+way?", "When do I usually leave on Fridays?"). The answer is worked out on the
+phone from your own data. Offers and shops on the way come from lists downloaded
+for all of Lebanon and matched on the phone against the roads you drove.
+
+The app has five tabs: Home (today, the next drive and any suggestion),
+Learned (routines and places), Ask, Offers, and Privacy (recording, every
+request that left the phone, export and delete), in English and Arabic.
 
 ## Run
 
@@ -39,10 +44,20 @@ console. Without a key, drive times are compared with your past drives and
 OpenStreetMap only. Online estimates stay off until you turn them on in
 **Privacy** or **Drive times**.
 
+Ask works offline with a built-in question parser. Online question parsing,
+offers and shop lists need the SawAI server ([server/](server/README.md)):
+
+```
+flutter run --release --dart-define=SAWAI_SERVER=https://your-server
+```
+
+Without it, those switches stay off and say why.
+
 ## Test
 
 ```
 flutter test
+cd server && npm test
 ```
 
 ## Layout
@@ -63,11 +78,19 @@ flutter test
 - `lib/home/now.dart`: what Home shows right now (parked, driving, just
   arrived, the next drive, why SawAI is quiet). Pure Dart, unit-tested.
 - `lib/privacy/sent.dart`: the log of every request that left the phone.
-- `lib/screens/app_shell.dart`: the three tabs and the recording state they
+- `lib/ask/`: Ask SawAI. `redact.dart` swaps place names and times for tokens
+  (P1, T1), `local_parser.dart` reads English, Arabic and Arabizi questions
+  offline, `question.dart` checks what came back, `answer.dart` works out the
+  answer from the driver's own data, and `server.dart` talks to the SawAI
+  server. Pure Dart apart from the HTTP calls, unit-tested.
+- `lib/stops/`: shops and offers on the way. `corridor.dart` finds shops within
+  300 m of a recorded drive, `offers.dart` matches offers to places and drives.
+  Pure Dart, unit-tested.
+- `lib/screens/app_shell.dart`: the five tabs and the recording state they
   share.
-- `lib/screens/home_screen.dart`, `privacy_screen.dart`,
-  `settings_screen.dart`, `onboarding_screen.dart`: the tabs, Settings and
-  the first-run guide.
+- `lib/screens/home_screen.dart`, `ask_screen.dart`, `offers_screen.dart`,
+  `privacy_screen.dart`, `settings_screen.dart`, `onboarding_screen.dart`:
+  the tabs, Settings and the first-run guide.
 - `lib/screens/suggestions_screen.dart`: the "be home by" goal, the rules, the
   replay results, recent suggestions and places turned off.
 - `lib/screens/learned_screen.dart`: routines and places, with renaming.
@@ -75,3 +98,6 @@ flutter test
   and the switch for online estimates.
 - `lib/theme`, `lib/widgets`, `lib/l10n`: the design system, ported from the
   prototype.
+- `server/`: the SawAI server. Node, no dependencies. It names the type of a
+  redacted question (Groq/Llama) and serves the offer and shop lists. It
+  stores nothing.

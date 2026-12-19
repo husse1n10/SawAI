@@ -1,14 +1,26 @@
+import 'dart:convert';
+
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 import 'package:share_plus/share_plus.dart';
 
+import '../ask/answer.dart';
+import '../ask/local_parser.dart';
+import '../ask/question.dart';
+import '../ask/redact.dart';
+import '../ask/server.dart';
 import '../drive/compare.dart';
 import '../drive/estimator.dart';
 import '../drive/google_routes.dart';
+import '../drive/route_time.dart';
 import '../home/now.dart' as home;
 import '../home/views.dart';
 import '../learn/learned.dart';
+import '../learn/routines.dart';
+import '../stops/corridor.dart';
+import '../stops/offers.dart';
+import '../stops/poi.dart';
 import '../suggest/record.dart';
 import '../suggest/replay.dart';
 import '../suggest/views.dart';
@@ -25,32 +37,212 @@ class LoggerRepo {
   /// any suggestion, and today's stops.
   Future<HomeView> homeView() async {
     final now = DateTime.now();
-    final midnight = _midnight();
     final store = await TripStore.open();
     final data = await store.learnData();
     final learned = Learned.from(data, now);
     final recent = await store.suggestions(since: now.subtract(const Duration(hours: 24)));
     return HomeView(
-      now: home.homeNow(
-        now: now,
-        running: await isRunning(),
-        data: data,
-        learned: learned,
-        estimates: await store.estimates(),
-        homeBy: await homeBy(),
-        today: [
-          for (final s in recent)
-            if (!s.madeAt.isBefore(midnight)) s,
-        ],
-        suggestionsOn: await suggestionsOn(),
-      ),
+      now: await _homeNow(store, data, learned, recent, now),
       learned: learned,
       cards: SuggestionCards(
         active: recent.where((s) => s.activeAt(now)).firstOrNull,
         ask: recent.where((s) => s.askFeedbackAt(now)).firstOrNull,
       ),
-      timeline: await store.timeline(midnight),
+      timeline: await store.timeline(_midnight()),
     );
+  }
+
+  Future<home.HomeNow> _homeNow(
+    TripStore store,
+    LearnData data,
+    Learned learned,
+    List<SuggestionRecord> recent,
+    DateTime now,
+  ) async {
+    final midnight = _midnight();
+    return home.homeNow(
+      now: now,
+      running: await isRunning(),
+      data: data,
+      learned: learned,
+      estimates: await store.estimates(),
+      homeBy: await homeBy(),
+      today: [
+        for (final s in recent)
+          if (!s.madeAt.isBefore(midnight)) s,
+      ],
+      suggestionsOn: await suggestionsOn(),
+    );
+  }
+
+  /// Answers a question from the data on the phone. With online
+  /// understanding on, only the redacted question goes to the server, which
+  /// says what kind of question it is; the answer is still worked out here.
+  Future<AskReply> ask(String text, {required bool arabic}) async {
+    final now = DateTime.now();
+    final midnight = _midnight();
+    final store = await TripStore.open();
+    final data = await store.learnData();
+    final learned = Learned.from(data, now);
+    final recent = await store.suggestions(since: now.subtract(const Duration(hours: 24)));
+    final homeNow = await _homeNow(store, data, learned, recent, now);
+
+    final r = redact(text, learned, now);
+    Map<String, Object?>? parsed;
+    String? sent;
+    final server = _server;
+    if (server != null && await askOnline()) {
+      parsed = await server.parse(r, lang: arabic ? 'ar' : 'en');
+      sent = r.text;
+    }
+    parsed ??= parseLocally(r, now: now);
+
+    final here = homeNow.place;
+    return AskReply(
+      answer(
+        resolve(parsed, r, learned),
+        AskContext(
+          now: now,
+          home: homeNow,
+          learned: learned,
+          data: data,
+          estimates: await store.estimates(),
+          homeBy: await homeBy(),
+          timeline: await store.timeline(midnight),
+          sentToday: await store.sentCount(since: midnight),
+          sentTotal: await store.sentCount(),
+          pois: await _pois(store),
+          paths: await _paths(store, data, learned, here),
+          offers: await _offers(store),
+          downloads: await downloadsOn(),
+        ),
+      ),
+      learned: learned,
+      sent: sent,
+    );
+  }
+
+  /// Offers near the driver's places and drives, from the downloaded list.
+  Future<OffersView> offersView() async {
+    final now = DateTime.now();
+    final store = await TripStore.open();
+    final data = await store.learnData();
+    final learned = Learned.from(data, now);
+    final offers = await _offers(store);
+    final today = DateTime(now.year, now.month, now.day);
+    final valid = offers.where((o) => o.until == null || !o.until!.isBefore(today)).length;
+    final matches = matchOffers(
+      offers,
+      places: data.places,
+      paths: await _paths(store, data, learned, null),
+      now: now,
+    );
+    return OffersView(
+      on: await downloadsOn(),
+      hasServer: hasServer,
+      learned: learned,
+      matches: matches,
+      elsewhere: valid - matches.length,
+      loaded: await store.pack(_offersPack) != null,
+      sample: offers.any((o) => o.sample),
+    );
+  }
+
+  static const _offersPack = 'offers';
+  static String _poiPack(Category c) => 'pois/${c.name}';
+
+  bool get hasServer => serverUrl.isNotEmpty;
+
+  SawaiServer? get _server => hasServer
+      ? SawaiServer(serverUrl, log: (r) async => (await TripStore.open()).logSent(r))
+      : null;
+
+  /// Off until the user turns it on.
+  Future<bool> askOnline() async =>
+      await FlutterForegroundTask.getData<bool>(key: LoggerMsg.askOnlineKey) ?? false;
+
+  Future<void> setAskOnline(bool on) =>
+      FlutterForegroundTask.saveData(key: LoggerMsg.askOnlineKey, value: on);
+
+  /// Off until the user turns it on.
+  Future<bool> downloadsOn() async =>
+      await FlutterForegroundTask.getData<bool>(key: LoggerMsg.downloadsKey) ?? false;
+
+  Future<void> setDownloadsOn(bool on) =>
+      FlutterForegroundTask.saveData(key: LoggerMsg.downloadsKey, value: on);
+
+  /// Downloads the offers and shop lists that are over a day old. They are
+  /// the same for everyone, so nothing about the driver is sent. Returns how
+  /// many lists changed.
+  Future<int> downloadLists() async {
+    final server = _server;
+    if (server == null || !await downloadsOn()) return 0;
+    final store = await TripStore.open();
+    final now = DateTime.now();
+    var changed = 0;
+    for (final name in [_offersPack, for (final c in Category.values) _poiPack(c)]) {
+      final old = await store.pack(name);
+      if (old != null && now.difference(old.fetched) < const Duration(days: 1)) continue;
+      final got = await server.download(name, etag: old?.etag);
+      if (got == null) continue;
+      if (got.body == null) {
+        await store.touchPack(name, now);
+      } else {
+        await store.savePack(name, got.body!, etag: got.etag, at: now);
+        changed++;
+      }
+    }
+    return changed;
+  }
+
+  Future<List<Offer>> _offers(TripStore store) async {
+    final p = await store.pack(_offersPack);
+    if (p == null) return const [];
+    try {
+      final list = (jsonDecode(p.body) as Map<String, Object?>)['offers']! as List<Object?>;
+      return [for (final o in list) Offer.fromJson(o! as Map<String, Object?>)];
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  /// The downloaded shop lists. A category that isn't there is left out.
+  Future<Map<Category, List<Poi>>> _pois(TripStore store) async {
+    final out = <Category, List<Poi>>{};
+    for (final c in Category.values) {
+      final p = await store.pack(_poiPack(c));
+      if (p == null) continue;
+      try {
+        final list = (jsonDecode(p.body) as Map<String, Object?>)['pois']! as List<Object?>;
+        out[c] = [for (final j in list) Poi.fromJson(c, j! as Map<String, Object?>)];
+      } catch (_) {}
+    }
+    return out;
+  }
+
+  /// The latest recorded path of each usual drive, and of each drive ever
+  /// made from [here]. Read from the phone's own fixes.
+  Future<Map<(int, int), List<LatLng>>> _paths(
+    TripStore store,
+    LearnData data,
+    Learned learned,
+    int? here,
+  ) async {
+    final pairs = <(int, int)>{
+      for (final r in learned.routines)
+        if (r.type == RoutineType.trip && r.fromPlace != null) (r.fromPlace!, r.place),
+      if (here != null)
+        for (final t in data.trips)
+          if (t.fromPlace == here) (here, t.toPlace),
+    };
+    final out = <(int, int), List<LatLng>>{};
+    for (final (from, to) in pairs) {
+      final t = latestTrip(data.trips, from, to);
+      if (t == null) continue;
+      final path = thinPath(await store.fixesBetween(t.start, t.end));
+      if (path.length >= 2) out[(from, to)] = path;
+    }
+    return out;
   }
 
   /// Today's recording, what left the phone, and the online switch.
@@ -62,6 +254,9 @@ class LoggerRepo {
       sentTotal: await store.sentCount(),
       online: await onlineEstimates(),
       learned: Learned.from(await store.learnData(), DateTime.now()),
+      askOnline: await askOnline(),
+      downloads: await downloadsOn(),
+      hasServer: hasServer,
     );
   }
 

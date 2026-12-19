@@ -24,7 +24,7 @@ Dates are targets, to be confirmed against the faculty's FYP calendar.
 | 3 | **Drive times** (built, waiting on real drives): compare four estimates with each logged drive: my own past drives, OpenStreetMap (OSRM), Google without traffic, Google with live traffic. Pick on accuracy and cost. | The error of each source against my real drive times is known. | Feb |
 | 4 | **Suggestions** (built, waiting on real data): rule-based check of "stop at X and still be home by Y". It speaks only when parked, stays quiet when unsure, and asks once for feedback. | Replaying logged days gives sensible suggestions and few useless ones. | Mar |
 | 5 | **Real UI** (built, waiting on real data): Home, Learned and Privacy tabs on real data, plus Settings and a first-run guide, in English and Arabic (RTL). Privacy lists every request that left the phone. | The main flows work on my own recorded days on the phone. | Apr |
-| 6 | **Ask SawAI** (stretch): chat through Groq/Llama, sending only a redacted summary, never raw location. Offers, stops by category and voice come from a small backend. | Works without leaking places or times. | Apr–May |
+| 6 | **Ask SawAI, offers, stops by category** (built, waiting on real data): questions about the driver's own drives, answered on the phone. At most the question leaves the phone, with places and times replaced by tokens, so a small server can name its type with Groq/Llama. Offers and shop lists are downloaded whole and matched on the phone. Voice is not built yet. | Works without leaking places or times. The offline parser and the LLM are compared on a set of real questions. | Apr–May |
 | 7 | **Evaluation**: a 2–3 week field study with 5–10 drivers, then the report. | Results and the report are written. | May–Jun |
 
 ## Decisions so far
@@ -68,17 +68,39 @@ Dates are targets, to be confirmed against the faculty's FYP calendar.
   - A replay runs the same rules over every recorded day, using only what
     was known before each moment. It reports how often the stop was made and
     whether the promised time held.
+- **Ask SawAI:**
+  - The language model only names the question type ("can I stop", "when
+    should I leave", "fuel on the way", about 11 in all). The phone works out
+    the answer from its own data with the same rules as the suggestions. This
+    is stricter than sending a redacted summary: no place, time or drive
+    leaves the phone.
+  - Before a question leaves, place names become P1, P2, clock times T1, and
+    other numbers #. The server refuses anything that still looks like
+    coordinates. What was sent is shown under the question and in Privacy.
+  - A built-in parser reads English, Arabic and Lebanese Arabizi questions
+    offline. Online parsing is off until the user turns it on. Comparing the
+    two on real questions is part of the evaluation.
+  - Questions and answers are kept only while the app is open.
+- **Offers and stops by category:**
+  - The phone downloads the whole list for Lebanon (offers, and shops by kind
+    from OpenStreetMap) and matches it itself, so the server never learns
+    where the driver goes. Downloads are off until the user turns them on.
+  - A shop is on the way if it is within 300 m of the road last driven between
+    the two places, away from the first and last 200 m. The extra time is the
+    detour at 25 km/h plus a usual stop for that kind of shop.
+  - The offers are samples for now, and the app says so.
 - **App layout:**
-  - Three tabs: Home (today's status, the next or current drive, a
+  - Five tabs: Home (today's status, the next or current drive, a
     suggestion or why SawAI is quiet, today's timeline), Learned (routines,
-    places, how SawAI decides) and Privacy (recording, what left the phone,
-    export and delete). Settings opens from Home.
+    places, how SawAI decides), Ask, Offers, and Privacy (recording, what left
+    the phone, export and delete). Settings opens from Home.
   - Driving and arrival are states of Home, not separate screens.
   - When SawAI is quiet, Home says why in plain words (no usual stop on this
     drive, not sure of the time, would be late), so the rules can be checked
     by eye on real days.
-  - Every request to an online map is logged on the phone, sent or failed,
-    with exactly what it carried. Privacy shows the log and the total.
+  - Every request that leaves the phone (online maps, the SawAI server) is
+    logged on the phone, sent or failed, with exactly what it carried.
+    Privacy shows the log and the total.
 - **Map:** Home uses cards for now. Google's terms forbid showing Routes API
   results on a non-Google map, so the map follows from the drive-time source
   chosen in milestone 3: an offline OpenStreetMap map if past drives and OSRM
@@ -95,6 +117,8 @@ Dates are targets, to be confirmed against the faculty's FYP calendar.
 | The drive-time API is wrong or expensive for Lebanese roads | Milestone 3 compares providers on real drives before committing. First sign: OSRM gives Beirut to Zahle as 41 min, well under a usual real drive. |
 | OSRM's public server is best-effort, one request a second, and can be withdrawn | Fine for one driver's comparison. A deployment would run its own OSRM with the Lebanon map. |
 | Suggestions come too late or too often to help | Replay on the logged days before the field study: how many suggestions, how many were acted on, and how often the promised time held. |
+| The language model misreads Lebanese Arabic or Arabizi | Collect real questions from the study and score the offline parser and the LLM on them. Wrong types must give a harmless answer, never a wrong promise. |
+| OpenStreetMap misses shops in Lebanon | Check the shop lists on the roads I drive against the shops I know. |
 | Privacy and ethics approval for the study | Ask the supervisor early. Participants consent, and data stays on their phones. |
 
 ## Questions for the supervisor
@@ -102,3 +126,5 @@ Dates are targets, to be confirmed against the faculty's FYP calendar.
 1. What are the FYP deadlines and deliverables (proposal, midterm, final, defense)?
 2. Does the field study need ethics approval or consent forms?
 3. Is there a budget for a paid maps API, or should it stay on OpenStreetMap?
+4. Are real offers from businesses expected, or are labelled sample offers
+   enough for the demo?

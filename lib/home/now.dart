@@ -1,5 +1,6 @@
 import '../drive/compare.dart';
 import '../drive/history.dart';
+import '../l10n/strings.dart';
 import '../learn/learned.dart';
 import '../learn/places.dart';
 import '../learn/routines.dart';
@@ -38,6 +39,22 @@ enum Hush {
   wouldBeLate;
 
   static Hush of(QuietReason r) => Hush.values.byName(r.name);
+}
+
+/// Why SawAI is quiet, in one plain sentence.
+extension HushWhy on Hush {
+  Bi get why => switch (this) {
+    Hush.moving => S.hushMoving,
+    Hush.suggestionsOff => S.hushOff,
+    Hush.learning => S.hushLearning,
+    Hush.noPlan => S.hushNoPlan,
+    Hush.noErrand => S.hushNoErrand,
+    Hush.turnedOff => S.hushTurnedOff,
+    Hush.alreadySuggested => S.hushSuggested,
+    Hush.alreadyStopped => S.hushStopped,
+    Hush.unsure => S.hushUnsure,
+    Hush.wouldBeLate => S.hushLate,
+  };
 }
 
 /// The usual next drive from where the driver is parked.

@@ -40,6 +40,12 @@ abstract final class LoggerMsg {
   /// Saved setting: true once the first-run screens are done.
   static const onboardedKey = 'onboarded';
 
+  /// Ask SawAI may send redacted questions to the server.
+  static const askOnlineKey = 'ask_online';
+
+  /// The offers and shop lists may be downloaded.
+  static const downloadsKey = 'downloads_on';
+
   /// Service → UI: {'suggestion': id}, a new suggestion was made.
   static const suggestion = 'suggestion';
 

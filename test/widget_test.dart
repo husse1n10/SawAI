@@ -5,15 +5,21 @@ import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sawai/ask/answer.dart';
+import 'package:sawai/ask/server.dart';
 import 'package:sawai/drive/compare.dart';
 import 'package:sawai/drive/route_time.dart';
 import 'package:sawai/home/now.dart';
 import 'package:sawai/home/views.dart';
+import 'package:sawai/l10n/strings.dart';
 import 'package:sawai/learn/learned.dart';
 import 'package:sawai/learn/places.dart';
 import 'package:sawai/learn/routines.dart';
 import 'package:sawai/main.dart';
 import 'package:sawai/privacy/sent.dart';
+import 'package:sawai/stops/corridor.dart';
+import 'package:sawai/stops/offers.dart';
+import 'package:sawai/stops/poi.dart';
 import 'package:sawai/suggest/engine.dart';
 import 'package:sawai/suggest/record.dart';
 import 'package:sawai/suggest/replay.dart';
@@ -87,6 +93,9 @@ class FakeRepo extends LoggerRepo {
     sentTotal: sentLog.length,
     online: online,
     learned: await learned(),
+    askOnline: askOnlineFlag,
+    downloads: downloads,
+    hasServer: server,
   );
 
   @override
@@ -110,6 +119,56 @@ class FakeRepo extends LoggerRepo {
 
   @override
   Future<void> deleteAll() async => deletedAll = true;
+
+  // Ask and offers.
+  final asked = <String>[];
+  bool askOnlineFlag = false, downloads = false, server = true;
+  int downloadsRun = 0;
+  Answer Function(String) answerFor = (_) => const Answer(Bi('Yes.', 'نعم.'));
+  List<OfferMatch> offerMatches = const [];
+
+  @override
+  Future<AskReply> ask(String text, {required bool arabic}) async {
+    asked.add(text);
+    return AskReply(
+      answerFor(text),
+      learned: await learned(),
+      sent: askOnlineFlag ? 'redacted: $text' : null,
+    );
+  }
+
+  @override
+  Future<OffersView> offersView() async => OffersView(
+    on: downloads,
+    hasServer: server,
+    learned: await learned(),
+    loaded: downloads && downloadsRun > 0,
+    matches: downloads && downloadsRun > 0 ? offerMatches : const [],
+    elsewhere: downloads && downloadsRun > 0 ? 3 : 0,
+    sample: true,
+  );
+
+  @override
+  bool get hasServer => server;
+
+  @override
+  Future<bool> askOnline() async => askOnlineFlag;
+
+  @override
+  Future<void> setAskOnline(bool on) async => askOnlineFlag = on;
+
+  @override
+  Future<bool> downloadsOn() async => downloads;
+
+  @override
+  Future<void> setDownloadsOn(bool on) async => downloads = on;
+
+  @override
+  Future<int> downloadLists() async {
+    if (!downloads) return 0;
+    downloadsRun++;
+    return downloadsRun == 1 ? 7 : 0;
+  }
 
   final places = [
     Place(id: 1, lat: 33.8463, lng: 35.9020, visits: 20),
@@ -463,9 +522,12 @@ void main() {
     expect(find.text('What left your phone'), findsOneWidget);
     final osm = find.text('OpenStreetMap · Campus → Home');
     await tester.scrollUntilVisible(osm, 200);
-    expect(find.text('Fri 18/12 · 3:35 PM · sent 33.837,35.541 → 33.846,35.902'), findsOneWidget);
     expect(
-      find.text('Fri 18/12 · 3:36 PM · sent 33.837,35.541 → 33.846,35.902 · failed'),
+      find.text('Fri 18/12 · 3:35 PM · sent \u206833.837,35.541 → 33.846,35.902\u2069'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Fri 18/12 · 3:36 PM · sent \u206833.837,35.541 → 33.846,35.902\u2069 · failed'),
       findsOneWidget,
     );
     expect(find.textContaining('2 requests in all.'), findsOneWidget);
@@ -560,6 +622,157 @@ void main() {
     expect(repo.running, isFalse);
     expect(repo.onboardedFlag, isTrue);
     expect(find.text('التسجيل متوقف'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Ask: examples first, then answers with how SawAI knows and what was sent', (
+    tester,
+  ) async {
+    final repo = FakeRepo(items: day)
+      ..answerFor = (q) => q.startsWith('Fuel')
+          ? Answer(
+              const Bi(
+                'One fuel station on your usual road to Home.',
+                'على طريقك المعتاد إلى البيت، عدد محطات الوقود: 1.',
+              ),
+              detail: S.askCatDetail,
+              to: 1,
+              ways: [
+                WayOption(
+                  const OnTheWay(
+                    Poi(id: 9, category: Category.fuel, lat: 0, lng: 0, name: 'Total'),
+                    offM: 90,
+                    alongM: 20000,
+                    added: Duration(minutes: 6),
+                  ),
+                  DateTime(2026, 12, 18, 17, 25),
+                ),
+              ],
+            )
+          : Answer(Hush.noPlan.why, detail: S.askQuietRule);
+    await pump(tester, 'en', repo);
+    await tab(tester, 'Ask');
+    expect(find.text('Ask SawAI'), findsOneWidget);
+    expect(find.text('How long to campus?'), findsOneWidget);
+
+    await tester.tap(find.text('Why are you quiet?').first);
+    await tester.pumpAndSettle();
+    expect(repo.asked, ['Why are you quiet?']);
+    expect(find.text('You don’t usually leave here around now.'), findsOneWidget);
+    expect(find.text('Understood on this phone'), findsOneWidget);
+
+    repo.askOnlineFlag = true;
+    await tester.enterText(find.byType(TextField), 'Fuel on the way?');
+    await tester.testTextInput.receiveAction(TextInputAction.send);
+    await tester.pumpAndSettle();
+    expect(find.text('One fuel station on your usual road to Home.'), findsOneWidget);
+    expect(find.text('Total'), findsOneWidget);
+    expect(find.text('adds about 6\u00A0min · Home by 5:25 PM'), findsOneWidget);
+    expect(find.text('Sent as: \u2068redacted: Fuel on the way?\u2069'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Ask in Arabic reads right to left', (tester) async {
+    await pump(tester, 'ar', FakeRepo(items: day));
+    await tab(tester, 'اسأل');
+    expect(find.text('اسأل SawAI'), findsOneWidget);
+    await tester.tap(find.text('لماذا أنت صامت؟').first);
+    await tester.pumpAndSettle();
+    expect(find.text('نعم.'), findsOneWidget);
+    expect(find.text('فُهم على هذا الهاتف'), findsOneWidget);
+    expect(Directionality.of(tester.element(find.text('نعم.'))), TextDirection.rtl);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Offers: off until allowed, then the ones near the driver', (tester) async {
+    final repo = FakeRepo(items: day)
+      ..offerMatches = [
+        OfferMatch(
+          const Offer(
+            id: 'a',
+            business: Bi('Furn Layla', 'فرن ليلى'),
+            headline: Bi('Free tea with any manousheh', 'شاي مجاني مع كل منقوشة'),
+            lat: 0,
+            lng: 0,
+            category: Category.bakery,
+            sample: true,
+          ),
+          way: const OnTheWay(
+            Poi(id: 1, category: Category.bakery, lat: 0, lng: 0),
+            offM: 80,
+            alongM: 30000,
+            added: Duration(minutes: 6),
+          ),
+          toPlace: 1,
+        ),
+        OfferMatch(
+          Offer(
+            id: 'b',
+            business: const Bi('Bean Corner', 'بين كورنر'),
+            headline: const Bi('15% off any coffee', 'خصم 15% على كل أنواع القهوة'),
+            lat: 0,
+            lng: 0,
+            category: Category.cafe,
+            eligibility: Eligibility.students,
+            until: DateTime(2027, 6, 30),
+            verified: true,
+            sample: true,
+          ),
+          atPlace: 2,
+        ),
+      ];
+    await pump(tester, 'en', repo);
+    await tab(tester, 'Offers');
+    expect(find.text('Offers are off'), findsOneWidget);
+    await tester.tap(find.text('Turn on'));
+    await tester.pumpAndSettle();
+    expect(repo.downloads, isTrue);
+    expect(repo.downloadsRun, 1);
+    expect(find.text('Sample offers for testing, not real deals.'), findsOneWidget);
+    expect(find.text('Furn Layla'), findsOneWidget);
+    expect(find.text('On your way to Home · adds about 6\u00A0min'), findsOneWidget);
+    expect(find.text('Not verified yet'), findsOneWidget);
+    expect(find.text('Near Campus'), findsOneWidget);
+    expect(find.text('Students · until 30/6'), findsOneWidget);
+    expect(find.text('3 more elsewhere in Lebanon.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Offers without a server say so, and Privacy shows server requests', (tester) async {
+    final repo = FakeRepo(items: day)
+      ..server = false
+      ..sentLog = [
+        SentRecord(
+          at: DateTime(2026, 12, 18, 15, 40),
+          service: SawaiServer.askService,
+          payload: 'Can I stop at P1 and still be home by T1?',
+          ok: true,
+        ),
+        SentRecord(
+          at: DateTime(2026, 12, 18, 9),
+          service: SawaiServer.listService,
+          payload: 'pois/pharmacy',
+          ok: true,
+        ),
+      ];
+    await pump(tester, 'en', repo);
+    await tab(tester, 'Offers');
+    expect(find.text('This build has no SawAI server set, so these stay off.'), findsOneWidget);
+    expect(find.text('Turn on'), findsNothing);
+
+    await tab(tester, 'Privacy');
+    expect(find.text('Understand questions online'), findsOneWidget);
+    expect(find.text('Download offers and places'), findsOneWidget);
+    final ask = find.text('SawAI server · question');
+    await tester.scrollUntilVisible(ask, 200);
+    expect(
+      find.text('Fri 18/12 · 3:40 PM · sent \u2068Can I stop at P1 and still be home by T1?\u2069'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Fri 18/12 · 9:00 AM · sent nothing about you · downloaded pharmacies'),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 

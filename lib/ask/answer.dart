@@ -1,0 +1,430 @@
+import 'dart:math' as math;
+
+import '../drive/compare.dart';
+import '../drive/route_time.dart';
+import '../home/now.dart';
+import '../l10n/strings.dart';
+import '../learn/learned.dart';
+import '../learn/places.dart';
+import '../learn/routines.dart';
+import '../stops/corridor.dart';
+import '../stops/offers.dart';
+import '../stops/poi.dart';
+import '../suggest/engine.dart';
+import '../trips/segmenter.dart' show TripMode;
+import '../trips/store.dart';
+import 'question.dart';
+
+/// Everything on the phone that an answer can draw on.
+class AskContext {
+  const AskContext({
+    required this.now,
+    required this.home,
+    required this.learned,
+    required this.data,
+    this.estimates = const [],
+    this.homeBy,
+    this.timeline = const [],
+    this.sentToday = 0,
+    this.sentTotal = 0,
+    this.pois = const {},
+    this.paths = const {},
+    this.offers = const [],
+    this.downloads = false,
+  });
+
+  final DateTime now;
+
+  /// Where the driver is, the next drive, and why SawAI is quiet.
+  final HomeNow home;
+  final Learned learned;
+  final LearnData data;
+  final List<Estimate> estimates;
+  final int? homeBy;
+  final List<TimelineItem> timeline;
+  final int sentToday;
+  final int sentTotal;
+
+  /// The downloaded lists. A missing category hasn't been downloaded.
+  final Map<Category, List<Poi>> pois;
+
+  /// The latest recorded path for each (from, to) pair.
+  final Map<(int, int), List<LatLng>> paths;
+  final List<Offer> offers;
+
+  /// The driver allowed downloading the lists.
+  final bool downloads;
+}
+
+/// A stop on the way, and when the driver would arrive with it.
+class WayOption {
+  const WayOption(this.way, this.arriveBy);
+
+  final OnTheWay way;
+
+  /// Null when SawAI can't time the drive.
+  final DateTime? arriveBy;
+}
+
+/// What SawAI says back. Every time and place in it comes from the phone.
+class Answer {
+  const Answer(
+    this.text, {
+    this.detail,
+    this.ways = const [],
+    this.to,
+    this.offers = const [],
+    this.examples = const [],
+  });
+
+  final Bi text;
+
+  /// How SawAI knows: which drive times, what it counted.
+  final Bi? detail;
+  final List<WayOption> ways;
+
+  /// Where [ways] lead.
+  final int? to;
+  final List<OfferMatch> offers;
+  final List<Bi> examples;
+}
+
+/// Answers [q] from [c]. Pure: the same question on the same data gives the
+/// same answer, which is what makes it testable and explainable.
+Answer answer(Question q, AskContext c) => _Answerer(q, c).run();
+
+class _Answerer {
+  _Answerer(this.q, this.c) : comparison = DriveComparison.from(c.data.trips, c.estimates);
+
+  final Question q;
+  final AskContext c;
+  final DriveComparison comparison;
+
+  DateTime get now => c.now;
+  DateTime get today => DateTime(now.year, now.month, now.day);
+  DateTime at(int minutes) => today.add(Duration(minutes: minutes));
+  Bi name(int? id) => c.learned.label(id);
+
+  int? kind(PlaceKind k) {
+    for (final e in c.learned.kinds.entries) {
+      if (e.value == k) return e.key;
+    }
+    return null;
+  }
+
+  Leg? leg(int from, int to, DateTime depart) => legTime(
+    from,
+    to,
+    depart,
+    trips: c.data.trips,
+    estimates: c.estimates,
+    comparison: comparison,
+  );
+
+  bool get parked => c.home.activity == Activity.parked;
+  bool get moving => c.home.activity == Activity.moving;
+  int? get here => parked ? c.home.place : null;
+
+  /// Where to: the place asked about, else the next usual drive, else home.
+  int? get dest => q.to ?? c.home.next?.to ?? kind(PlaceKind.home);
+
+  /// The usual departure if it is still to come and heads to [to] (or to
+  /// [via], a stop on the way), else now.
+  DateTime departFor(int to, {int? via}) {
+    final n = c.home.next;
+    if (parked && n != null && (n.to == to || n.to == via) && n.leaveAt.isAfter(now)) {
+      return n.leaveAt;
+    }
+    return now;
+  }
+
+  /// The time asked about, else the "be home by" goal when going home.
+  int? goalFor(int to) => q.by ?? (c.learned.kindOf(to) == PlaceKind.home ? c.homeBy : null);
+
+  Bi source(Leg l) => switch (l.source) {
+    DriveSource.history => S.askFromHistory,
+    DriveSource.google || DriveSource.googleTraffic => S.askFromGoogle,
+    DriveSource.osrm => S.askFromOsrm,
+  };
+
+  Answer unknown(int from, int to) => Answer(S.askUnknownDrive(name(from), name(to)));
+
+  Answer run() => switch (q.ask) {
+    Ask.onTime => onTime(),
+    Ask.whenLeave => whenLeave(),
+    Ask.driveTime => driveTime(),
+    Ask.canStop => canStop(),
+    Ask.findStop => onTheWayFor(q.category!, checkGoal: false),
+    Ask.usual => usual(),
+    Ask.today => todaySoFar(),
+    Ask.whyQuiet => whyQuiet(),
+    Ask.offers => offers(),
+    Ask.sent => sent(),
+    Ask.help => const Answer(S.askHelp, examples: S.askExamples),
+  };
+
+  Answer onTime() {
+    final to = dest;
+    if (to == null) return const Answer(S.askNoDest);
+    final goal = goalFor(to);
+    final d = c.home.drive;
+    if (moving && d != null && d.to == to && d.leg != null) {
+      return verdict(d.since.add(d.leg!.duration), d.leg!, to, goal, S.askOnThisDrive);
+    }
+    final from = here;
+    if (from == null) return const Answer(S.askWhereAreYou);
+    if (from == to) return Answer(S.askAlreadyThere(name(to)));
+    final depart = departFor(to);
+    final l = leg(from, to, depart);
+    if (l == null) return unknown(from, to);
+    return verdict(depart.add(l.duration), l, to, goal, S.askLeavingAt(clockOf(depart)));
+  }
+
+  Answer verdict(DateTime arrive, Leg l, int to, int? goal, Bi lead) {
+    final t = clockOf(arrive);
+    if (goal == null) return Answer(S.askArriveAround(lead, name(to), t), detail: source(l));
+    final spare = at(goal).difference(arrive);
+    final text = spare >= l.margin
+        ? S.askYes(lead, name(to), t, spare, clockBi(goal))
+        : !spare.isNegative
+        ? S.askClose(lead, name(to), t, l.margin, clockBi(goal))
+        : S.askNo(lead, name(to), t, -spare, clockBi(goal));
+    return Answer(text, detail: source(l));
+  }
+
+  Answer whenLeave() {
+    if (moving) return onTime();
+    final to = dest;
+    if (to == null) return const Answer(S.askNoDest);
+    final goal = goalFor(to);
+    if (goal == null) return const Answer(S.askByWhen);
+    final from = here;
+    if (from == null) return const Answer(S.askWhereAreYou);
+    if (from == to) return Answer(S.askAlreadyThere(name(to)));
+    final l = leg(from, to, departFor(to));
+    if (l == null) return unknown(from, to);
+    final latest = _floor5(at(goal).subtract(l.duration + l.margin));
+    if (latest.isBefore(now)) {
+      return Answer(
+        S.askLeftAlready(clockOf(latest), name(to), clockOf(now.add(l.duration))),
+        detail: source(l),
+      );
+    }
+    return Answer(
+      S.askLeaveBy(clockOf(latest), name(to), clockBi(goal), l.duration, l.margin),
+      detail: source(l),
+    );
+  }
+
+  Answer driveTime() {
+    final to = dest;
+    if (to == null) return const Answer(S.askNoDest);
+    final d = c.home.drive;
+    if (q.place == null && moving && d != null && d.to == to && d.leg != null) {
+      final left = d.since.add(d.leg!.duration).difference(now);
+      return Answer(
+        S.askTimeLeft(left.isNegative ? Duration.zero : left, name(to)),
+        detail: source(d.leg!),
+      );
+    }
+    final from = q.place ?? here;
+    if (from == null) return const Answer(S.askWhereAreYou);
+    if (from == to) return Answer(S.askAlreadyThere(name(to)));
+    final l = leg(from, to, now);
+    if (l == null) return unknown(from, to);
+    return Answer(S.askDriveTime(name(from), name(to), l.duration, l.margin), detail: source(l));
+  }
+
+  Answer canStop() {
+    final stop = q.place;
+    if (stop == null) {
+      final cat = q.category;
+      return cat == null ? const Answer(S.askStopWhere) : onTheWayFor(cat, checkGoal: true);
+    }
+    final to = dest;
+    if (to == null) return const Answer(S.askNoDest);
+    final from = here;
+    if (from == null) return const Answer(S.askWhereAreYou);
+    if (from == stop || stop == to) return Answer(S.askAlreadyThere(name(stop)));
+    final depart = departFor(to, via: stop);
+    // How long they usually stay there, else ten minutes.
+    final usualStay = c.learned.routines
+        .where((r) => r.type == RoutineType.stop && r.place == stop)
+        .fold<Routine?>(null, (best, r) => best == null || r.count > best.count ? r : best);
+    final dwell = usualStay?.typical ?? const Duration(minutes: 10);
+    final toStop = leg(from, stop, depart);
+    if (toStop == null) return unknown(from, stop);
+    final onward = leg(stop, to, depart.add(toStop.duration + dwell));
+    if (onward == null) return unknown(stop, to);
+    final total = toStop.duration + dwell + onward.duration;
+    final margin = Duration(
+      seconds: math
+          .sqrt(math.pow(toStop.margin.inSeconds, 2) + math.pow(onward.margin.inSeconds, 2))
+          .ceil(),
+    );
+    final promised = _ceil5(depart.add(total + margin));
+    final goal = goalFor(to);
+    final direct = leg(from, to, depart);
+    var detail = S.askStopCounts(dwell, name(stop));
+    if (direct != null && total > direct.duration) {
+      detail = _join(detail, S.askStopAdds(total - direct.duration));
+    }
+    if (goal != null && promised.isAfter(at(goal))) {
+      return Answer(
+        S.askStopNo(name(stop), name(to), clockOf(promised), clockBi(goal)),
+        detail: detail,
+      );
+    }
+    return Answer(
+      S.askStopYes(S.askLeavingAt(clockOf(depart)), name(stop), name(to), clockOf(promised)),
+      detail: detail,
+    );
+  }
+
+  /// Shops of one kind on the road the driver drove last time.
+  Answer onTheWayFor(Category cat, {required bool checkGoal}) {
+    final to = dest;
+    if (to == null) return const Answer(S.askNoDest);
+    final from = here ?? (moving ? c.home.drive?.from : null);
+    if (from == null) return const Answer(S.askWhereAreYou);
+    if (from == to) return Answer(S.askAlreadyThere(name(to)));
+    final pois = c.pois[cat];
+    if (pois == null) return Answer(c.downloads ? S.askNoList(cat) : S.askTurnOnLists(cat));
+    final path = c.paths[(from, to)];
+    if (path == null) return Answer(S.askNoPath(name(from), name(to)));
+    final found = onTheWay(path, pois);
+    if (found.isEmpty) return Answer(S.askNoneOnWay(cat, name(to)));
+
+    // Times only when parked: while driving, part of the road is behind.
+    final depart = departFor(to);
+    final direct = parked ? leg(from, to, depart) : null;
+    final options = [
+      for (final w in found.take(3))
+        WayOption(
+          w,
+          direct == null ? null : _ceil5(depart.add(direct.duration + w.added + direct.margin)),
+        ),
+    ];
+    final goal = goalFor(to);
+    if (checkGoal && goal != null && direct != null) {
+      final fit = options.where((o) => !o.arriveBy!.isAfter(at(goal))).firstOrNull;
+      final text = fit == null
+          ? S.askCatNo(cat, name(to), clockBi(goal))
+          : S.askCatYes(poiName(fit.way.poi), name(to), clockOf(fit.arriveBy!));
+      return Answer(text, detail: S.askCatDetail, ways: options, to: to);
+    }
+    final quickest = found.map((w) => w.added).reduce((a, b) => a < b ? a : b);
+    return Answer(
+      S.askCatFound(found.length, cat, name(to), quickest),
+      detail: S.askCatDetail,
+      ways: options,
+      to: to,
+    );
+  }
+
+  Answer usual() {
+    final from = q.place ?? here ?? kind(PlaceKind.home);
+    if (from == null) return const Answer(S.askWhereAreYou);
+    final weekday = q.weekday ?? now.weekday;
+    final days = S.days({weekday});
+    final drives =
+        c.learned.routines
+            .where(
+              (r) =>
+                  r.type == RoutineType.trip &&
+                  r.fromPlace == from &&
+                  r.weekdays.contains(weekday) &&
+                  (q.to == null || r.place == q.to),
+            )
+            .toList()
+          ..sort((a, b) => a.minuteOfDay.compareTo(b.minuteOfDay));
+    if (drives.isEmpty) return Answer(S.askNoUsual(name(from), days));
+    // Today: the next one still to come. Another day: the first.
+    final nowMin = minuteOf(now);
+    final r = weekday == now.weekday
+        ? drives.where((r) => r.minuteOfDay >= nowMin - 30).firstOrNull ?? drives.first
+        : drives.first;
+    var text = S.askUsual(days, name(from), clockBi(r.minuteOfDay), name(r.place), r.typical);
+    for (final s in c.learned.routines) {
+      if (s.type == RoutineType.stop &&
+          s.weekdays.contains(weekday) &&
+          s.nextPlace == r.place &&
+          s.place != from) {
+        text = _join(text, S.askUsualStop(name(s.place), clockBi(s.minuteOfDay)));
+        break;
+      }
+    }
+    return Answer(text);
+  }
+
+  Answer todaySoFar() {
+    if (c.timeline.isEmpty) return const Answer(S.askNothingToday);
+    var stops = 0, drives = 0;
+    var road = Duration.zero;
+    for (final item in c.timeline) {
+      switch (item) {
+        case StopItem():
+          stops++;
+        case MoveItem(mode: TripMode.drive):
+          drives++;
+          road += item.end.difference(item.start);
+        case MoveItem():
+          break;
+      }
+    }
+    var text = S.askToday(stops, drives, road);
+    final since = c.home.since;
+    if (parked && here != null && since != null) {
+      text = _join(text, S.askAtSince(name(here), clockOf(since)));
+    }
+    return Answer(text);
+  }
+
+  Answer whyQuiet() {
+    final hush = c.home.hush;
+    return switch (c.home.activity) {
+      Activity.off => const Answer(S.askRecordingOff),
+      Activity.waiting when hush == null => const Answer(S.askWaiting),
+      _ when hush == null => const Answer(S.askHasSuggestion),
+      _ => Answer(hush.why, detail: S.askQuietRule),
+    };
+  }
+
+  Answer offers() {
+    if (c.offers.isEmpty) {
+      return Answer(c.downloads ? S.askNoOffersYet : S.askTurnOnOffers);
+    }
+    final found = matchOffers(
+      c.offers,
+      places: c.learned.places.values.toList(),
+      paths: c.paths,
+      now: now,
+    );
+    if (found.isEmpty) return const Answer(S.askNoOffersNear);
+    return Answer(S.askOffers(found.length), offers: found.take(3).toList());
+  }
+
+  Answer sent() => c.sentTotal == 0
+      ? const Answer(S.askNothingSent)
+      : Answer(S.askSent(c.sentToday, c.sentTotal));
+}
+
+/// A shop's name in both languages, else its kind.
+Bi poiName(Poi p) {
+  final en = p.name, ar = p.nameAr;
+  if (en == null && ar == null) return S.category(p.category);
+  return Bi(en ?? ar!, ar ?? en!);
+}
+
+/// "4:35 PM" / "4:35 م".
+Bi clockOf(DateTime t) => clockBi(minuteOf(t));
+
+Bi _join(Bi a, Bi b) => Bi('${a.en} ${b.en}', '${a.ar} ${b.ar}');
+
+DateTime _ceil5(DateTime t) {
+  final m = DateTime(t.year, t.month, t.day, t.hour, t.minute);
+  final up = m.isBefore(t) ? m.add(const Duration(minutes: 1)) : m;
+  return up.add(Duration(minutes: (5 - up.minute % 5) % 5));
+}
+
+DateTime _floor5(DateTime t) => DateTime(t.year, t.month, t.day, t.hour, t.minute - t.minute % 5);

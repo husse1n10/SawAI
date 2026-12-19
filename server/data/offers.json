@@ -1,0 +1,41 @@
+{
+  "sample": true,
+  "note": "Sample offers for testing the app. The businesses are made up.",
+  "offers": [
+    {
+      "id": "sample-bean-corner",
+      "business": "Bean Corner", "business_ar": "بين كورنر",
+      "headline": "15% off any coffee", "headline_ar": "خصم 15% على كل أنواع القهوة",
+      "category": "cafe", "lat": 33.8352, "lng": 35.5395,
+      "eligibility": "students", "until": "2027-06-30", "verified": true, "sample": true
+    },
+    {
+      "id": "sample-nour-pharmacy",
+      "business": "Nour Pharmacy", "business_ar": "صيدلية نور",
+      "headline": "10% off for students", "headline_ar": "خصم 10% للطلاب",
+      "category": "pharmacy", "lat": 33.8150, "lng": 35.8530,
+      "eligibility": "students", "until": "2027-06-30", "verified": true, "sample": true
+    },
+    {
+      "id": "sample-furn-layla",
+      "business": "Furn Layla", "business_ar": "فرن ليلى",
+      "headline": "Free tea with any manousheh", "headline_ar": "شاي مجاني مع كل منقوشة",
+      "category": "bakery", "lat": 33.8125, "lng": 35.6985,
+      "eligibility": "everyone", "until": "2027-03-31", "verified": true, "sample": true
+    },
+    {
+      "id": "sample-zahle-fresh",
+      "business": "Zahle Fresh", "business_ar": "زحلة فريش",
+      "headline": "Student combo for $3", "headline_ar": "وجبة طلابية بـ3$",
+      "category": "cafe", "lat": 33.8470, "lng": 35.9010,
+      "eligibility": "students", "verified": true, "sample": true
+    },
+    {
+      "id": "sample-kaak-corner",
+      "business": "Kaak Corner", "business_ar": "زاوية الكعك",
+      "headline": "Buy 2 kaak, get 1 free", "headline_ar": "كعكة مجانية عند شراء اثنتين",
+      "category": "bakery", "lat": 33.8053, "lng": 35.6000,
+      "eligibility": "everyone", "verified": false, "sample": true
+    }
+  ]
+}

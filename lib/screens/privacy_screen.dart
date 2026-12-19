@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../ask/server.dart';
 import '../home/views.dart';
 import '../l10n/strings.dart';
 import '../privacy/sent.dart';
+import '../stops/poi.dart';
 import '../theme/app_theme.dart';
 import '../trips/logger_repo.dart';
 import '../widgets/common.dart';
@@ -63,6 +65,23 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
     } finally {
       if (mounted) setState(() => _checking = false);
     }
+  }
+
+  Future<void> _setAskOnline(bool on) async {
+    await widget.repo.setAskOnline(on);
+    await _load();
+  }
+
+  Future<void> _setDownloads(bool on) async {
+    await widget.repo.setDownloadsOn(on);
+    await _load();
+    if (!on) return;
+    try {
+      if (await widget.repo.downloadLists() > 0) widget.onChanged();
+    } on Object catch (e) {
+      debugPrint('SawAI lists: $e');
+    }
+    await _load();
   }
 
   Future<void> _confirmDelete() async {
@@ -147,8 +166,32 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
                           ),
                           chevron: false,
                         ),
+                        ListRow(
+                          title: context.tr(S.askOnlineTitle),
+                          subtitle: context.tr(S.askOnlineSub),
+                          trailing: AppSwitch(
+                            value: _v.askOnline,
+                            onChanged: _v.hasServer ? _setAskOnline : (_) {},
+                            semanticLabel: context.tr(S.askOnlineTitle),
+                          ),
+                          chevron: false,
+                        ),
+                        ListRow(
+                          title: context.tr(S.downloadsTitle),
+                          subtitle: context.tr(S.downloadsSub),
+                          trailing: AppSwitch(
+                            value: _v.downloads,
+                            onChanged: _v.hasServer ? _setDownloads : (_) {},
+                            semanticLabel: context.tr(S.downloadsTitle),
+                          ),
+                          chevron: false,
+                        ),
                       ],
                     ),
+                    if (!_v.hasServer) ...[
+                      const SizedBox(height: Gap.s),
+                      Text(context.tr(S.noServer), style: context.tSmall),
+                    ],
                     const SizedBox(height: Gap.m),
                     if (_v.sent.isEmpty)
                       Text(context.tr(S.nothingLeft), style: context.tBody)
@@ -201,21 +244,43 @@ class _SentRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final when = '${context.tr(S.weekdayShort(r.at.weekday))} ${r.at.day}/${r.at.month}';
+    final failed = [if (!r.ok) context.tr(S.failed)];
+    final arrow = context.isRtl ? '←' : '→';
+    switch (r.service) {
+      case SawaiServer.askService:
+        return ListRow(
+          title: context.tr(S.serviceAsk),
+          subtitle: [
+            '$when · ${timeOf(context, r.at)}',
+            context.tr(S.sentWhat(r.payload)),
+            ...failed,
+          ].join(' · '),
+        );
+      case SawaiServer.listService:
+        final cat = Category.values.asNameMap()[r.payload.replaceFirst('pois/', '')];
+        return ListRow(
+          title: context.tr(S.serviceList),
+          subtitle: [
+            '$when · ${timeOf(context, r.at)}',
+            context.tr(S.sentNothing(cat == null ? S.offersList : S.categories(cat))),
+            ...failed,
+          ].join(' · '),
+        );
+    }
     final service = switch (r.service) {
       'osrm' => S.srcOsrm,
       'google' => S.srcGoogle,
       'googleTraffic' => S.srcTraffic,
       final other => Bi.same(other),
     };
-    final arrow = context.isRtl ? '←' : '→';
     final places =
         '${context.tr(view.learned.label(r.fromPlace))} $arrow '
         '${context.tr(view.learned.label(r.toPlace))}';
-    final when = '${context.tr(S.weekdayShort(r.at.weekday))} ${r.at.day}/${r.at.month}';
     final facts = [
       '$when · ${timeOf(context, r.at)}',
       context.tr(S.sentWhat(r.payload)),
-      if (!r.ok) context.tr(S.failed),
+      ...failed,
     ];
     return ListRow(title: '${context.tr(service)} · $places', subtitle: facts.join(' · '));
   }

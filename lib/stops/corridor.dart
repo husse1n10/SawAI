@@ -1,0 +1,123 @@
+import 'dart:math' as math;
+
+import '../drive/route_time.dart';
+import '../learn/routines.dart';
+import '../trips/geo.dart';
+import 'poi.dart';
+
+/// A shop close to the road the driver actually drives.
+class OnTheWay {
+  const OnTheWay(this.poi, {required this.offM, required this.alongM, required this.added});
+
+  final Poi poi;
+
+  /// How far it is from the road.
+  final double offM;
+
+  /// How far along the drive it is, from the start.
+  final double alongM;
+
+  /// The detour there and back, plus a usual stop of its kind.
+  final Duration added;
+}
+
+/// Shops further than this from the road are not "on the way".
+const maxOffM = 300.0;
+
+/// Shops this close to where the drive starts or ends are not on the way:
+/// they are next to a place the driver is at anyway.
+const endsM = 200.0;
+
+/// Speed for the short detour off the road, in town.
+const detourSpeedMs = 25 / 3.6;
+
+/// The most recent drive from [from] to [to], whose recorded path stands for
+/// the usual way.
+TripRecord? latestTrip(List<TripRecord> trips, int from, int to) {
+  TripRecord? best;
+  for (final t in trips) {
+    if (t.fromPlace != from || t.toPlace != to) continue;
+    if (best == null || t.start.isAfter(best.start)) best = t;
+  }
+  return best;
+}
+
+/// A recorded drive's fixes, one point every [everyM] or so, so a long drive
+/// stays a few hundred points.
+List<LatLng> thinPath(List<Fix> fixes, {double everyM = 50}) {
+  final out = <LatLng>[];
+  Fix? last;
+  for (final f in fixes) {
+    if (last != null && fixDistanceM(last, f) < everyM) continue;
+    out.add(LatLng(f.lat, f.lng));
+    last = f;
+  }
+  if (fixes.isNotEmpty && last != fixes.last) out.add(LatLng(fixes.last.lat, fixes.last.lng));
+  return out;
+}
+
+/// The shops within [maxOffM] of [path], in the order the driver passes
+/// them. Everything here runs on the phone: the path never leaves it.
+List<OnTheWay> onTheWay(List<LatLng> path, List<Poi> pois) {
+  if (path.length < 2) return const [];
+  // Cumulative distance at each point.
+  final along = <double>[0];
+  for (var i = 1; i < path.length; i++) {
+    along.add(along.last + distanceM(path[i - 1].lat, path[i - 1].lng, path[i].lat, path[i].lng));
+  }
+  final total = along.last;
+
+  // A box around the path first: most of the country is far from it.
+  var minLat = 90.0, maxLat = -90.0, minLng = 180.0, maxLng = -180.0;
+  for (final p in path) {
+    minLat = math.min(minLat, p.lat);
+    maxLat = math.max(maxLat, p.lat);
+    minLng = math.min(minLng, p.lng);
+    maxLng = math.max(maxLng, p.lng);
+  }
+  const padLat = maxOffM / 111320;
+  final padLng = padLat / math.cos(minLat * math.pi / 180);
+
+  final out = <OnTheWay>[];
+  for (final poi in pois) {
+    if (poi.lat < minLat - padLat ||
+        poi.lat > maxLat + padLat ||
+        poi.lng < minLng - padLng ||
+        poi.lng > maxLng + padLng) {
+      continue;
+    }
+    var bestOff = double.infinity, bestAlong = 0.0;
+    for (var i = 1; i < path.length; i++) {
+      final (off, t) = _toSegment(poi.lat, poi.lng, path[i - 1], path[i]);
+      if (off < bestOff) {
+        bestOff = off;
+        bestAlong = along[i - 1] + t * (along[i] - along[i - 1]);
+      }
+    }
+    if (bestOff > maxOffM || bestAlong < endsM || bestAlong > total - endsM) continue;
+    out.add(
+      OnTheWay(
+        poi,
+        offM: bestOff,
+        alongM: bestAlong,
+        added: Duration(seconds: (2 * bestOff / detourSpeedMs).round()) + usualStop(poi.category),
+      ),
+    );
+  }
+  out.sort((a, b) => a.alongM.compareTo(b.alongM));
+  return out;
+}
+
+/// Distance in metres from a point to the segment a–b, and how far along
+/// the segment (0 to 1) the closest point is. Flat-earth maths is fine at
+/// this scale.
+(double, double) _toSegment(double lat, double lng, LatLng a, LatLng b) {
+  const m = 111320.0;
+  final k = math.cos(a.lat * math.pi / 180);
+  final bx = (b.lng - a.lng) * k * m, by = (b.lat - a.lat) * m;
+  final px = (lng - a.lng) * k * m, py = (lat - a.lat) * m;
+  final len2 = bx * bx + by * by;
+  final t = len2 == 0 ? 0.0 : ((px * bx + py * by) / len2).clamp(0.0, 1.0);
+  final dx = px - t * bx, dy = py - t * by;
+  return (math.sqrt(dx * dx + dy * dy), t);
+}

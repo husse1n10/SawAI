@@ -1,3 +1,4 @@
+import '../stops/poi.dart';
 import 'bi.dart';
 
 export 'bi.dart';
@@ -21,6 +22,7 @@ abstract final class S {
     // No-break spaces: "1 h 10 min" never splits across lines.
     const nb = '\u00A0';
     if (h == 0) return Bi('$m${nb}min', '$m$nbد');
+    if (m == 0) return Bi('$h${nb}h', '$h$nbس');
     return Bi('$h${nb}h$nb$m${nb}min', '$h$nbس$nb$m$nbد');
   }
 
@@ -65,10 +67,9 @@ abstract final class S {
   );
   static const deleted = Bi('Trip data deleted', 'تم حذف بيانات الرحلات');
   static const storedHere = Bi(
-    'Everything is stored encrypted on this phone. Nothing is uploaded, unless you turn on '
-        'online maps above.',
-    'كل شيء محفوظ مشفّرًا على هذا الهاتف. لا يُرفع أي شيء، إلا إذا فعّلت الخرائط على الإنترنت '
-        'أعلاه.',
+    'Everything is stored encrypted on this phone. Nothing is uploaded unless you turn on one '
+        'of the switches above.',
+    'كل شيء محفوظ مشفّرًا على هذا الهاتف. لا يُرفع أي شيء إلا إذا فعّلت أحد الخيارات أعلاه.',
   );
   static const needLocation = Bi(
     'SawAI needs location access to record trips. You can allow it in Settings.',
@@ -459,13 +460,13 @@ abstract final class S {
   static const recordingLabel = Bi('Recording', 'التسجيل');
   static const leftPhone = Bi('What left your phone', 'ما خرج من هاتفك');
   static const nothingLeft = Bi('Nothing has left your phone.', 'لم يخرج شيء من هاتفك.');
-  static Bi sentWhat(String payload) => Bi('sent $payload', 'أُرسل $payload');
+  static Bi sentWhat(String payload) => Bi('sent ${_iso(payload)}', 'أُرسل ${_iso(payload)}');
   static const failed = Bi('failed', 'فشل');
   static Bi sentTotal(int n) => Bi(
-    '${_en(n, 'request')} in all. Each carried two points rounded to about 100 m, and nothing '
-        'else: no name, account or history.',
-    '${_ar(n, 'طلب واحد', 'طلبان', 'طلبات', 'طلبًا')} في المجموع. حمل كلٌّ منها نقطتين مقرّبتين '
-        'إلى نحو 100 م، ولا شيء غير ذلك: لا اسم ولا حساب ولا سجل.',
+    '${_en(n, 'request')} in all. Each row shows everything it carried; no name, account or '
+        'history went with any of them.',
+    '${_ar(n, 'طلب واحد', 'طلبان', 'طلبات', 'طلبًا')} في المجموع. يُظهر كل سطر كل ما حمله، ولم '
+        'يُرسل مع أيٍّ منها اسم ولا حساب ولا سجل.',
   );
 
   // ── Settings ────────────────────────────────────────────────────────
@@ -498,9 +499,10 @@ abstract final class S {
   static const restricted = Bi('Restricted', 'مقيّدة');
   static const aboutTitle = Bi('About', 'حول');
   static const aboutText = Bi(
-    'SawAI · student research prototype. Drive times from OpenStreetMap use data © OpenStreetMap '
-        'contributors.',
-    'SawAI · نموذج بحثي لطالب. تستخدم مدد القيادة من OpenStreetMap بيانات © مساهمي OpenStreetMap.',
+    'SawAI · student research prototype. Drive times and shop lists from OpenStreetMap use '
+        'data © OpenStreetMap contributors.',
+    'SawAI · نموذج بحثي لطالب. تستخدم مدد القيادة ولوائح المحلات من OpenStreetMap بيانات © '
+        'مساهمي OpenStreetMap.',
   );
 
   // ── First run ───────────────────────────────────────────────────────
@@ -566,7 +568,324 @@ abstract final class S {
   static const required = Bi('Required', 'مطلوب');
   static const recommended = Bi('Recommended', 'مستحسن');
 
+  // ── Ask SawAI ───────────────────────────────────────────────────────
+  static const navAsk = Bi('Ask', 'اسأل');
+  static const askTitle = Bi('Ask SawAI', 'اسأل SawAI');
+  static const askSub = Bi(
+    'Answered from what’s on this phone.',
+    'إجابات مما هو محفوظ على هذا الهاتف.',
+  );
+  static const askHint = Bi('Ask about your drive…', 'اسأل عن رحلتك…');
+  static const askSend = Bi('Send', 'إرسال');
+  static const askThinking = Bi('Working it out…', 'أحسب الإجابة…');
+  static const understoodHere = Bi('Understood on this phone', 'فُهم على هذا الهاتف');
+  static Bi sentAs(String text) => Bi('Sent as: ${_iso(text)}', 'أُرسل هكذا: ${_iso(text)}');
+  static const askQuick = [
+    Bi('Will I be home on time?', 'هل سأصل إلى البيت في الموعد؟'),
+    Bi('When should I leave?', 'متى يجب أن أنطلق؟'),
+    Bi('Fuel on the way?', 'محطة وقود على الطريق؟'),
+    Bi('Why are you quiet?', 'لماذا أنت صامت؟'),
+  ];
+  static Bi askLeavingAt(Bi t) => Bi('Leaving at ${t.en}', 'إذا انطلقت عند ${t.ar}');
+  static const askOnThisDrive = Bi('On this drive', 'في رحلتك الحالية');
+  static Bi askArriveAround(Bi lead, Bi place, Bi t) => Bi(
+    '${lead.en}, you’d reach ${place.en} around ${t.en}.',
+    '${lead.ar}، تصل إلى ${place.ar} نحو ${t.ar}.',
+  );
+  static Bi askYes(Bi lead, Bi place, Bi t, Duration spare, Bi goal) => Bi(
+    'Yes. ${lead.en}, you’d reach ${place.en} around ${t.en}, '
+        '${duration(spare).en} before ${goal.en}.',
+    'نعم. ${lead.ar}، تصل إلى ${place.ar} نحو ${t.ar}، قبل ${goal.ar} بـ${duration(spare).ar}.',
+  );
+  static Bi askClose(Bi lead, Bi place, Bi t, Duration margin, Bi goal) => Bi(
+    'It’s close. ${lead.en}, you’d reach ${place.en} around ${t.en}, give or take '
+        '${duration(margin).en}. Your goal is ${goal.en}.',
+    'الوقت ضيّق. ${lead.ar}، تصل إلى ${place.ar} نحو ${t.ar}، بفارق '
+        '${duration(margin).ar} تقريبًا. وموعدك ${goal.ar}.',
+  );
+  static Bi askNo(Bi lead, Bi place, Bi t, Duration late, Bi goal) => Bi(
+    'Probably not. ${lead.en}, you’d reach ${place.en} around ${t.en}, '
+        '${duration(late).en} after ${goal.en}.',
+    'على الأرجح لا. ${lead.ar}، تصل إلى ${place.ar} نحو ${t.ar}، أي بعد ${goal.ar} '
+        'بـ${duration(late).ar}.',
+  );
+  static const askFromHistory = Bi(
+    'Based on your own past drives on this road.',
+    'بناءً على رحلاتك السابقة على هذا الطريق.',
+  );
+  static const askFromOsrm = Bi(
+    'Based on OpenStreetMap, corrected by how close it came on your drives.',
+    'بناءً على OpenStreetMap، مصحّحًا بحسب دقته في رحلاتك.',
+  );
+  static const askFromGoogle = Bi(
+    'Based on Google, corrected by how close it came on your drives.',
+    'بناءً على Google، مصحّحًا بحسب دقته في رحلاتك.',
+  );
+  static Bi askUnknownDrive(Bi from, Bi to) => Bi(
+    'I don’t know the drive from ${from.en} to ${to.en} well enough yet. I need at least '
+        'two recorded drives.',
+    'لا أعرف الطريق من ${from.ar} إلى ${to.ar} جيدًا بعد. أحتاج إلى رحلتين مسجّلتين على الأقل.',
+  );
+  static const askWhereAreYou = Bi(
+    'I don’t know where you are right now. Ask again once you’re parked at one of your places.',
+    'لا أعرف أين أنت الآن. اسأل مجددًا حين تكون مركونًا في أحد أماكنك.',
+  );
+  static const askNoDest = Bi(
+    'I don’t know where you’re heading. Name a place, like “How long to campus?”',
+    'لا أعرف إلى أين تتجه. اذكر مكانًا، مثل «كم يلزم إلى الجامعة؟»',
+  );
+  static Bi askAlreadyThere(Bi place) =>
+      Bi('You’re at ${place.en} now.', 'أنت في ${place.ar} الآن.');
+  static const askByWhen = Bi(
+    'By what time? Try “When should I leave to be home by 6?”',
+    'قبل أي ساعة؟ جرّب «متى أنطلق لأصل إلى البيت قبل 6؟»',
+  );
+  static Bi askLeaveBy(Bi latest, Bi place, Bi goal, Duration d, Duration margin) => Bi(
+    'Leave by ${latest.en} to reach ${place.en} by ${goal.en}. The drive usually takes '
+        '${duration(d).en}, and this leaves ${duration(margin).en} in case it’s slow.',
+    'انطلق قبل ${latest.ar} لتصل إلى ${place.ar} قبل ${goal.ar}. تستغرق القيادة عادةً '
+        '${duration(d).ar}، وهذا يترك ${duration(margin).ar} احتياطًا إن كان الطريق بطيئًا.',
+  );
+  static Bi askLeftAlready(Bi latest, Bi place, Bi t) => Bi(
+    'You’d have needed to leave by ${latest.en}. Leaving now, you’d reach ${place.en} '
+        'around ${t.en}.',
+    'كان عليك الانطلاق قبل ${latest.ar}. إذا انطلقت الآن، تصل إلى ${place.ar} نحو ${t.ar}.',
+  );
+  static Bi askDriveTime(Bi from, Bi to, Duration d, Duration margin) => Bi(
+    '${from.en} to ${to.en} usually takes ${duration(d).en}, give or take '
+        '${duration(margin).en}.',
+    'من ${from.ar} إلى ${to.ar} تستغرق القيادة عادةً ${duration(d).ar}، بفارق '
+        '${duration(margin).ar} تقريبًا.',
+  );
+  static Bi askTimeLeft(Duration d, Bi place) => Bi(
+    'About ${duration(d).en} left to ${place.en}.',
+    'بقي نحو ${duration(d).ar} للوصول إلى ${place.ar}.',
+  );
+  static const askStopWhere = Bi(
+    'Stop where? Try “Can I stop at the pharmacy?”',
+    'التوقف أين؟ جرّب «هل يمكنني التوقف عند الصيدلية؟»',
+  );
+  static Bi askStopYes(Bi lead, Bi stop, Bi place, Bi t) => Bi(
+    'Yes. ${lead.en}, you can stop at ${stop.en} and still reach ${place.en} by ${t.en}.',
+    'نعم. ${lead.ar}، يمكنك التوقف عند ${stop.ar} والوصول إلى ${place.ar} قبل ${t.ar}.',
+  );
+  static Bi askStopNo(Bi stop, Bi place, Bi t, Bi goal) => Bi(
+    'Not by ${goal.en}. With a stop at ${stop.en}, you’d reach ${place.en} by about ${t.en}.',
+    'ليس قبل ${goal.ar}. مع التوقف عند ${stop.ar}، تصل إلى ${place.ar} نحو ${t.ar}.',
+  );
+  static Bi askStopCounts(Duration dwell, Bi stop) => Bi(
+    'This counts ${duration(dwell).en} at ${stop.en}.',
+    'يشمل ذلك ${duration(dwell).ar} عند ${stop.ar}.',
+  );
+  static Bi askStopAdds(Duration extra) => Bi(
+    'It adds about ${duration(extra).en} compared with going straight.',
+    'ويضيف نحو ${duration(extra).ar} مقارنةً بالذهاب مباشرةً.',
+  );
+  static Bi askTurnOnLists(Category c) => Bi(
+    'I don’t have the list of ${categories(c).en} yet. Turn on “Download offers and places” '
+        'in Privacy.',
+    'ليست لديّ لائحة ${categories(c).ar} بعد. فعّل «تنزيل العروض والأماكن» في الخصوصية.',
+  );
+  static Bi askNoList(Category c) => Bi(
+    'I don’t have the list of ${categories(c).en} yet. It downloads when you’re online.',
+    'ليست لديّ لائحة ${categories(c).ar} بعد. تُنزَّل حين تكون متصلًا بالإنترنت.',
+  );
+  static Bi askNoPath(Bi from, Bi to) => Bi(
+    'I need one recorded drive from ${from.en} to ${to.en} to know your road.',
+    'أحتاج إلى رحلة مسجّلة واحدة من ${from.ar} إلى ${to.ar} لأعرف طريقك.',
+  );
+  static Bi askNoneOnWay(Category c, Bi place) => Bi(
+    'No ${categories(c).en} within 300 m of your usual road to ${place.en}.',
+    'لم أجد أيًّا من ${categories(c).ar} على بُعد 300 م من طريقك المعتاد إلى ${place.ar}.',
+  );
+  static Bi askCatFound(int n, Category c, Bi place, Duration quickest) => Bi(
+    n == 1
+        ? 'One ${category(c).en.toLowerCase()} on your usual road to ${place.en}. A stop there '
+              'adds about ${duration(quickest).en}.'
+        : '$n ${categories(c).en} on your usual road to ${place.en}. The quickest stop adds '
+              'about ${duration(quickest).en}.',
+    'على طريقك المعتاد إلى ${place.ar}، عدد ${categories(c).ar}: $n. '
+    '${n == 1 ? 'يضيف التوقف' : 'أسرع توقف يضيف'} نحو ${duration(quickest).ar}.',
+  );
+  static Bi askCatYes(Bi name, Bi place, Bi t) => Bi(
+    'Yes. ${name.en} is on your way, and with a stop there you’d still reach ${place.en} '
+        'by ${t.en}.',
+    'نعم. ${name.ar} على طريقك، ومع التوقف هناك تصل إلى ${place.ar} قبل ${t.ar}.',
+  );
+  static Bi askCatNo(Category c, Bi place, Bi goal) => Bi(
+    'Not by ${goal.en}. A stop at any of the ${categories(c).en} on your way would get you to '
+        '${place.en} later.',
+    'ليس قبل ${goal.ar}. التوقف عند أيٍّ من ${categories(c).ar} على طريقك يؤخّر وصولك إلى '
+        '${place.ar}.',
+  );
+  static const askCatDetail = Bi(
+    'Within 300 m of the road you drove last time. Times include a usual stop.',
+    'على بُعد 300 م أو أقل من الطريق الذي سلكته آخر مرة. الأوقات تشمل توقفًا عاديًا.',
+  );
+  static Bi askNoUsual(Bi from, Bi days) => Bi(
+    'I haven’t seen a usual drive from ${from.en} on ${days.en} yet.',
+    'لم أرَ بعد رحلة معتادة من ${from.ar} في ${days.ar}.',
+  );
+  static Bi askUsual(Bi days, Bi from, Bi t, Bi to, Duration d) => Bi(
+    'On ${days.en} you usually leave ${from.en} around ${t.en} for ${to.en}. The drive takes '
+        'about ${duration(d).en}.',
+    'في ${days.ar} تغادر ${from.ar} عادةً نحو ${t.ar} إلى ${to.ar}. تستغرق القيادة نحو '
+        '${duration(d).ar}.',
+  );
+  static Bi askUsualStop(Bi stop, Bi t) => Bi(
+    'You usually stop at ${stop.en} around ${t.en} on the way.',
+    'وعادةً تتوقف عند ${stop.ar} نحو ${t.ar} في الطريق.',
+  );
+  static const askNothingToday = Bi('Nothing recorded today yet.', 'لم يُسجَّل شيء اليوم بعد.');
+  static Bi askToday(int stops, int drives, Duration road) => Bi(
+    'Today: $stops stops and $drives drives, ${duration(road).en} on the road.',
+    'اليوم: $stops توقفات و$drives رحلات، و${duration(road).ar} على الطريق.',
+  );
+  static Bi askAtSince(Bi place, Bi t) =>
+      Bi('You’ve been at ${place.en} since ${t.en}.', 'أنت في ${place.ar} منذ ${t.ar}.');
+  static const askRecordingOff = Bi(
+    'Recording is off, so SawAI isn’t following your day. You can turn it on from Home.',
+    'التسجيل متوقف، لذا لا يتابع SawAI يومك. يمكنك تشغيله من الرئيسية.',
+  );
+  static const askHasSuggestion = Bi(
+    'SawAI has a suggestion right now. It’s on Home.',
+    'لدى SawAI اقتراح الآن، تجده في الرئيسية.',
+  );
+  static const askWaiting = Bi(
+    'SawAI is waiting for your first stop of the day.',
+    'ينتظر SawAI توقفك الأول اليوم.',
+  );
+  static const askQuietRule = Bi(
+    'SawAI speaks only when you’re parked, about to leave, and a usual stop still fits your '
+        'trip.',
+    'يتكلم SawAI فقط وأنت مركون وعلى وشك الانطلاق، وحين يناسب توقفٌ معتاد رحلتك.',
+  );
+  static const askTurnOnOffers = Bi(
+    'I don’t have the list of offers yet. Turn on “Download offers and places” in Privacy.',
+    'ليست لديّ لائحة العروض بعد. فعّل «تنزيل العروض والأماكن» في الخصوصية.',
+  );
+  static const askNoOffersYet = Bi(
+    'I don’t have the list of offers yet. It downloads when you’re online.',
+    'ليست لديّ لائحة العروض بعد. تُنزَّل حين تكون متصلًا بالإنترنت.',
+  );
+  static const askNoOffersNear = Bi(
+    'No offers near your usual places or drives right now.',
+    'لا عروض قرب أماكنك أو رحلاتك المعتادة حاليًا.',
+  );
+  static Bi askOffers(int n) => Bi(
+    n == 1
+        ? 'One offer near your usual places and drives.'
+        : '$n offers near your usual places and drives.',
+    'عدد العروض قرب أماكنك ورحلاتك المعتادة: $n.',
+  );
+  static const askNothingSent = Bi(
+    'Nothing has left your phone. Questions are understood here unless you turn on online '
+        'understanding in Privacy.',
+    'لم يخرج شيء من هاتفك. تُفهم الأسئلة هنا، إلا إذا فعّلت الفهم عبر الإنترنت في الخصوصية.',
+  );
+  static Bi askSent(int today, int total) => Bi(
+    'Requests that left your phone: $today today, $total in all. Privacy lists each one '
+        'with exactly what it carried.',
+    'الطلبات التي خرجت من هاتفك: $today اليوم، و$total في المجموع. تجد كلًّا منها في '
+        'الخصوصية مع ما حمله بالضبط.',
+  );
+  static const askHelp = Bi(
+    'I answer from what’s on this phone. You can ask:',
+    'أجيب مما هو محفوظ على هذا الهاتف. يمكنك أن تسأل:',
+  );
+  static const askExamples = [
+    Bi('Will I be home by 6?', 'هل سأصل إلى البيت قبل 6؟'),
+    Bi('When should I leave?', 'متى يجب أن أنطلق؟'),
+    Bi('How long to campus?', 'كم يلزم إلى الجامعة؟'),
+    Bi('Pharmacy on the way?', 'صيدلية على الطريق؟'),
+    Bi('When do I usually leave on Fridays?', 'متى أغادر عادةً أيام الجمعة؟'),
+    Bi('Why are you quiet?', 'لماذا أنت صامت؟'),
+  ];
+  static Bi askAdds(Duration d) => Bi('adds about ${duration(d).en}', 'يضيف نحو ${duration(d).ar}');
+  static Bi askReachBy(Bi place, Bi t) => Bi('${place.en} by ${t.en}', '${place.ar} قبل ${t.ar}');
+
+  /// "Pharmacy", "Fuel station".
+  static Bi category(Category c) => switch (c) {
+    Category.pharmacy => const Bi('Pharmacy', 'صيدلية'),
+    Category.fuel => const Bi('Fuel station', 'محطة وقود'),
+    Category.bakery => const Bi('Bakery', 'فرن'),
+    Category.cafe => const Bi('Café', 'مقهى'),
+    Category.atm => const Bi('ATM', 'صرّاف آلي'),
+    Category.supermarket => const Bi('Supermarket', 'سوبرماركت'),
+  };
+
+  /// "pharmacies" / "الصيدليات": plural, and definite in Arabic.
+  static Bi categories(Category c) => switch (c) {
+    Category.pharmacy => const Bi('pharmacies', 'الصيدليات'),
+    Category.fuel => const Bi('fuel stations', 'محطات الوقود'),
+    Category.bakery => const Bi('bakeries', 'الأفران'),
+    Category.cafe => const Bi('cafés', 'المقاهي'),
+    Category.atm => const Bi('ATMs', 'الصرّافات الآلية'),
+    Category.supermarket => const Bi('supermarkets', 'محلات السوبرماركت'),
+  };
+
+  // ── Offers ──────────────────────────────────────────────────────────
+  static const navOffers = Bi('Offers', 'العروض');
+  static const offersTitle = Bi('Offers', 'العروض');
+  static const offersSub = Bi(
+    'Near your usual places and drives. The whole list is downloaded, and matching happens '
+        'on this phone.',
+    'قرب أماكنك ورحلاتك المعتادة. تُنزَّل اللائحة كاملة، والمطابقة تتم على هذا الهاتف.',
+  );
+  static const offersSample = Bi(
+    'Sample offers for testing, not real deals.',
+    'عروض تجريبية للاختبار، وليست عروضًا حقيقية.',
+  );
+  static const offersOffTitle = Bi('Offers are off', 'العروض متوقفة');
+  static const offersOffBody = Bi(
+    'Turn on “Download offers and places” to get the list. It sends nothing about you.',
+    'فعّل «تنزيل العروض والأماكن» لتحصل على اللائحة. لا يُرسل ذلك أي شيء عنك.',
+  );
+  static const turnOn = Bi('Turn on', 'تفعيل');
+  static Bi offersOnWay(Bi place, Duration added) => Bi(
+    'On your way to ${place.en} · adds about ${duration(added).en}',
+    'على طريقك إلى ${place.ar} · يضيف نحو ${duration(added).ar}',
+  );
+  static Bi offersNear(Bi place) => Bi('Near ${place.en}', 'قرب ${place.ar}');
+  static const forStudents = Bi('Students', 'للطلاب');
+  static const forEveryone = Bi('Everyone', 'للجميع');
+  static const verified = Bi('Verified', 'موثّق');
+  static const notVerified = Bi('Not verified yet', 'غير موثّق بعد');
+  static Bi until(String date) => Bi('until $date', 'حتى $date');
+  static Bi offersElsewhere(int n) => Bi(
+    n == 1 ? 'One more elsewhere in Lebanon.' : '$n more elsewhere in Lebanon.',
+    'عروض أخرى في أماكن أخرى من لبنان: $n.',
+  );
+
+  // ── Privacy: the SawAI server ───────────────────────────────────────
+  static const askOnlineTitle = Bi('Understand questions online', 'فهم الأسئلة عبر الإنترنت');
+  static const askOnlineSub = Bi(
+    'Sends your question with place names and times taken out. The answer is still worked '
+        'out on this phone.',
+    'يُرسل سؤالك بعد حذف أسماء الأماكن والأوقات منه. وتبقى الإجابة محسوبة على هذا الهاتف.',
+  );
+  static const downloadsTitle = Bi('Download offers and places', 'تنزيل العروض والأماكن');
+  static const downloadsSub = Bi(
+    'Downloads the lists for all of Lebanon. Sends nothing about you.',
+    'يُنزّل اللوائح لكل لبنان، ولا يُرسل أي شيء عنك.',
+  );
+  static const noServer = Bi(
+    'This build has no SawAI server set, so these stay off.',
+    'لم يُحدَّد خادم SawAI في هذه النسخة، لذا يبقى هذان متوقفين.',
+  );
+  static const serviceAsk = Bi('SawAI server · question', 'خادم SawAI · سؤال');
+  static const serviceList = Bi('SawAI server · list', 'خادم SawAI · لائحة');
+  static const offersList = Bi('offers', 'العروض');
+  static Bi sentNothing(Bi list) => Bi(
+    'sent nothing about you · downloaded ${list.en}',
+    'لم يُرسل شيء عنك · نُزّلت لائحة ${list.ar}',
+  );
+
   /// "1 visit", "3 visits".
+  /// Keeps text of the other direction (an English question in an Arabic
+  /// line, coordinates) in one piece and in its own order.
+  static String _iso(String s) => '\u2068$s\u2069';
+
   static String _en(int n, String noun) => n == 1 ? '1 $noun' : '$n ${noun}s';
 
   /// Arabic counted nouns: 1 and 2 have their own forms, 3–10 take the

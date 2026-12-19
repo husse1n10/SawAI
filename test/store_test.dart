@@ -8,12 +8,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:path/path.dart' as p;
+import 'package:sawai/ask/redact.dart';
+import 'package:sawai/ask/server.dart';
 import 'package:sawai/drive/compare.dart';
 import 'package:sawai/drive/estimator.dart';
 import 'package:sawai/drive/google_routes.dart';
 import 'package:sawai/drive/route_time.dart';
+import 'package:sawai/learn/learned.dart';
 import 'package:sawai/learn/places.dart';
 import 'package:sawai/learn/routines.dart';
+import 'package:sawai/stops/corridor.dart';
+import 'package:sawai/stops/poi.dart';
 import 'package:sawai/suggest/engine.dart';
 import 'package:sawai/suggest/record.dart';
 import 'package:sawai/trips/geo.dart';
@@ -324,5 +329,79 @@ void main() {
 
     await store.deleteAll();
     expect((await store.learnData()).places, isEmpty);
+  });
+
+  test('a drive\'s recorded path finds the shops on it', () async {
+    final db = await openCurrent(p.join(tmp.path, 'path.db'));
+    addTearDown(db.close);
+    final store = TripStore.forDatabase(db);
+    final seg = Segmenter();
+    final fixes = [...stillUntil(campus, DateTime(2026, 12, 1, 15), DateTime(2026, 12, 1, 16))];
+    fixes.addAll(drive(campus, home, after(fixes)));
+    fixes.addAll(stillUntil(home, after(fixes), after(fixes).add(const Duration(minutes: 20))));
+    for (final f in fixes) {
+      await store.addFix(f);
+      await store.apply(seg.add(f));
+    }
+    final data = await store.learnData();
+    final trip = data.trips.single;
+    final path = thinPath(await store.fixesBetween(trip.start, trip.end));
+    expect(path.length, greaterThan(50), reason: 'a point every 50 m or so on a 33 km drive');
+    // Halfway along, 100 m off the road.
+    final halfway = path[path.length ~/ 2];
+    final found = onTheWay(path, [
+      Poi(id: 1, category: Category.fuel, lat: halfway.lat + 0.0009, lng: halfway.lng),
+      Poi(id: 2, category: Category.fuel, lat: campus.$1, lng: campus.$2), // at the start
+    ]);
+    expect([for (final w in found) w.poi.id], [1]);
+    expect(latestTrip(data.trips, trip.fromPlace!, trip.toPlace), same(trip));
+  });
+
+  test('the SawAI server: what is sent is logged, and lists are cached', () async {
+    final db = await openCurrent(p.join(tmp.path, 'server.db'));
+    addTearDown(db.close);
+    final store = TripStore.forDatabase(db);
+    final requests = <http.Request>[];
+    final client = MockClient((req) async {
+      requests.add(req);
+      return switch (req.url.path) {
+        '/v1/parse' => http.Response(
+          jsonEncode({'ask': 'canStop', 'place': 'P1', 'to': 'home', 'by': 'T1'}),
+          200,
+        ),
+        '/v1/offers' when req.headers['if-none-match'] == '"v1"' => http.Response('', 304),
+        '/v1/offers' => http.Response('{"offers":[]}', 200, headers: {'etag': '"v1"'}),
+        _ => http.Response('', 503),
+      };
+    });
+    final server = SawaiServer('https://sawai.test', log: store.logSent, client: client);
+
+    final learned = Learned.empty;
+    final r = redact(
+      'Can I stop at P1 and still be home by 6?',
+      learned,
+      DateTime(2026, 12, 4, 15),
+    );
+    final parsed = await server.parse(r, lang: 'en');
+    expect(parsed!['ask'], 'canStop');
+    expect(jsonDecode(requests.single.body), {'q': r.text, 'lang': 'en'});
+
+    final first = await server.download('offers');
+    await store.savePack('offers', first!.body!, etag: first.etag, at: DateTime(2026, 12, 4));
+    final again = await server.download('offers', etag: (await store.pack('offers'))!.etag);
+    expect(again!.body, isNull, reason: 'unchanged');
+    expect(await server.download('pois/fuel'), isNull);
+
+    final log = await store.sent();
+    expect(
+      [for (final s in log) (s.service, s.payload, s.ok)],
+      [
+        ('list', 'pois/fuel', false),
+        ('list', 'offers', true),
+        ('list', 'offers', true),
+        ('ask', r.text, true),
+      ],
+    );
+    expect((await store.pack('offers'))!.body, '{"offers":[]}');
   });
 }
