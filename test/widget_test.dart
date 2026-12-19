@@ -18,6 +18,7 @@ import 'package:sawai/learn/routines.dart';
 import 'package:sawai/main.dart';
 import 'package:sawai/privacy/sent.dart';
 import 'package:sawai/screens/ask_screen.dart';
+import 'package:sawai/screens/splash_screen.dart';
 import 'package:sawai/stops/corridor.dart';
 import 'package:sawai/stops/offers.dart';
 import 'package:sawai/stops/poi.dart';
@@ -380,6 +381,20 @@ void main() {
     await tester.tap(find.text(label));
     await tester.pumpAndSettle();
   }
+
+  testWidgets('Opens on the logo animation, then Home', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(SawApp(repo: FakeRepo(items: day), initialLocale: const Locale('en')));
+    await tester.pump(const Duration(milliseconds: 1000));
+    expect(find.byType(SplashScreen), findsOneWidget);
+    expect(find.text('Recording is off'), findsNothing);
+
+    await tester.pumpAndSettle();
+    expect(find.byType(SplashScreen), findsNothing);
+    expect(find.text('Recording is off'), findsOneWidget);
+  });
 
   testWidgets('Home, off: today\'s stops and drives, and a way to start', (tester) async {
     final repo = FakeRepo(items: day);

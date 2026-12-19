@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'screens/app_shell.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/parts.dart';
+import 'screens/splash_screen.dart';
 import 'theme/app_theme.dart';
 import 'trips/logger_repo.dart';
 import 'trips/logger_service.dart';
@@ -70,7 +71,9 @@ class _SawAppState extends State<SawApp> {
   }
 }
 
-/// The first-run screens once, then the tabs.
+/// The opening animation, then the first-run screens once, then the tabs.
+/// The animation covers the database opening; if that takes longer, the icon
+/// stays up until it's done.
 class _Start extends StatefulWidget {
   const _Start({required this.repo, required this.onToggleLanguage});
 
@@ -84,6 +87,7 @@ class _Start extends StatefulWidget {
 class _StartState extends State<_Start> {
   bool? _onboarded;
   StartProblem? _problem;
+  bool _splashDone = false;
 
   @override
   void initState() {
@@ -94,20 +98,28 @@ class _StartState extends State<_Start> {
   }
 
   @override
-  Widget build(BuildContext context) => switch (_onboarded) {
-    null => const ColoredBox(color: AppColors.bg),
-    false => OnboardingScreen(
-      repo: widget.repo,
-      onToggleLanguage: widget.onToggleLanguage,
-      onDone: (p) => setState(() {
-        _onboarded = true;
-        _problem = p;
-      }),
-    ),
-    true => AppShell(
-      repo: widget.repo,
-      onToggleLanguage: widget.onToggleLanguage,
-      initialProblem: _problem,
-    ),
-  };
+  Widget build(BuildContext context) => AnimatedSwitcher(
+    duration: const Duration(milliseconds: 320),
+    child: _splashDone && _onboarded != null
+        ? KeyedSubtree(key: const ValueKey('app'), child: _app())
+        : SplashScreen(
+            key: const ValueKey('splash'),
+            onDone: () => setState(() => _splashDone = true),
+          ),
+  );
+
+  Widget _app() => _onboarded!
+      ? AppShell(
+          repo: widget.repo,
+          onToggleLanguage: widget.onToggleLanguage,
+          initialProblem: _problem,
+        )
+      : OnboardingScreen(
+          repo: widget.repo,
+          onToggleLanguage: widget.onToggleLanguage,
+          onDone: (p) => setState(() {
+            _onboarded = true;
+            _problem = p;
+          }),
+        );
 }

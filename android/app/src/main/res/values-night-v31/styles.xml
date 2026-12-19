@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+ always shows a system splash before Flutter draws. Keep it
+         plain white with no icon, so the app's own opening animation
+         (wordmark folding into the icon) is the first thing seen, rather than
+         icon, then wordmark, then icon again.
+         White in dark mode too: the app itself is light only. -->
+    <style name="LaunchTheme" parent="@android:style/Theme.Light.NoTitleBar">
+        <item name="android:windowBackground">@drawable/launch_background</item>
+        <item name="android:windowSplashScreenBackground">@android:color/white</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+    </style>
+</resources>

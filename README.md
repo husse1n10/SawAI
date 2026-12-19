@@ -98,6 +98,10 @@ cd server && npm test
 - `lib/screens/learned_screen.dart`: routines and places, with renaming.
 - `lib/screens/drive_times_screen.dart`: accuracy per source, recent drives,
   and the switch for online estimates.
+- `lib/screens/splash_screen.dart` and `lib/widgets/logo_morph.dart`: the
+  opening animation, the wordmark folding into the app icon while the database
+  opens. A tap skips it. `android/.../values-v31/` keeps Android 12's own
+  splash plain white so this animation is the first thing seen.
 - `lib/theme`, `lib/widgets`, `lib/l10n`: the design system, ported from the
   prototype.
 - `server/`: the SawAI server. Node, no dependencies. It names the type of a
