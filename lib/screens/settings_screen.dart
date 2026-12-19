@@ -109,6 +109,16 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
                               chevron: false,
                             ),
                             ListRow(
+                              title: context.tr(S.readSuggestions),
+                              subtitle: context.tr(S.readSuggestionsSub),
+                              trailing: AppSwitch(
+                                value: v.readAloud,
+                                onChanged: (on) => _change(() => widget.repo.setReadAloud(on)),
+                                semanticLabel: context.tr(S.readSuggestions),
+                              ),
+                              chevron: false,
+                            ),
+                            ListRow(
                               title: context.tr(S.homeBy),
                               subtitle: context.tr(S.homeByHelp),
                               trailing: _Value(

@@ -62,6 +62,11 @@ class _AskScreenState extends State<AskScreen> {
     }
   }
 
+  Future<void> _speak(String text) async {
+    final ok = await widget.repo.speak(text, arabic: context.isAr);
+    if (!ok && mounted) showAppSnack(context, context.tr(S.noVoice));
+  }
+
   void _toEnd() => WidgetsBinding.instance.addPostFrameCallback((_) {
     if (_scroll.hasClients) {
       _scroll.animateTo(
@@ -110,7 +115,7 @@ class _AskScreenState extends State<AskScreen> {
                             _Question(turn: t),
                             const SizedBox(height: Gap.l),
                             if (t.reply case final r?)
-                              _Reply(reply: r, onAsk: _send)
+                              _Reply(reply: r, onAsk: _send, onSpeak: _speak)
                             else
                               Text(context.tr(S.askThinking), style: context.tSmall),
                             const SizedBox(height: Gap.xl),
@@ -212,10 +217,11 @@ class _Question extends StatelessWidget {
 
 /// SawAI's answer: plain text, how it knows, then any stops or offers.
 class _Reply extends StatelessWidget {
-  const _Reply({required this.reply, required this.onAsk});
+  const _Reply({required this.reply, required this.onAsk, required this.onSpeak});
 
   final AskReply reply;
   final ValueChanged<String> onAsk;
+  final ValueChanged<String> onSpeak;
 
   @override
   Widget build(BuildContext context) {
@@ -229,7 +235,15 @@ class _Reply extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(context.tr(a.text), style: AppText.of(context, 15.5, height: 1.5)),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Text(context.tr(a.text), style: AppText.of(context, 15.5, height: 1.5)),
+                  ),
+                  SpeakButton(onPressed: () => onSpeak(context.tr(a.text))),
+                ],
+              ),
               if (a.detail case final d?) ...[
                 const SizedBox(height: Gap.xs),
                 Text(context.tr(d), style: context.tSmall),

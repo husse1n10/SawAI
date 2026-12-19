@@ -45,6 +45,7 @@ abstract final class LoggerMsg {
 
   /// The offers and shop lists may be downloaded.
   static const downloadsKey = 'downloads_on';
+  static const readAloudKey = 'read_aloud';
 
   /// Service → UI: {'suggestion': id}, a new suggestion was made.
   static const suggestion = 'suggestion';

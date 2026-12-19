@@ -17,6 +17,7 @@ import 'package:sawai/learn/places.dart';
 import 'package:sawai/learn/routines.dart';
 import 'package:sawai/main.dart';
 import 'package:sawai/privacy/sent.dart';
+import 'package:sawai/screens/ask_screen.dart';
 import 'package:sawai/stops/corridor.dart';
 import 'package:sawai/stops/offers.dart';
 import 'package:sawai/stops/poi.dart';
@@ -84,6 +85,7 @@ class FakeRepo extends LoggerRepo {
     learned: await learned(),
     cards: cards,
     timeline: items,
+    readAloud: readAloudFlag,
   );
 
   @override
@@ -99,8 +101,28 @@ class FakeRepo extends LoggerRepo {
   );
 
   @override
-  Future<SettingsView> settingsView() async =>
-      SettingsView(homeBy: goal, suggestionsOn: suggestOn, granted: {...granted});
+  Future<SettingsView> settingsView() async => SettingsView(
+    homeBy: goal,
+    suggestionsOn: suggestOn,
+    granted: {...granted},
+    readAloud: readAloudFlag,
+  );
+
+  // Voice.
+  bool readAloudFlag = false, voiceAvailable = true;
+  final spoken = <(String, bool)>[];
+
+  @override
+  Future<bool> readAloud() async => readAloudFlag;
+
+  @override
+  Future<void> setReadAloud(bool on) async => readAloudFlag = on;
+
+  @override
+  Future<bool> speak(String text, {required bool arabic}) async {
+    spoken.add((text, arabic));
+    return voiceAvailable;
+  }
 
   @override
   Future<void> askPermission(Perm p) async => granted.add(p);
@@ -559,12 +581,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('No goal'), findsOneWidget);
 
-    await tester.tap(find.byType(AppSwitch));
+    await tester.tap(find.byType(AppSwitch).first);
     await tester.pumpAndSettle();
     expect(repo.suggestOn, isFalse);
+    expect(find.text('Read suggestions aloud'), findsOneWidget);
+    await tester.tap(find.byType(AppSwitch).at(1));
+    await tester.pumpAndSettle();
+    expect(repo.readAloudFlag, isTrue);
 
     final notifications = find.text('Notifications');
-    await tester.scrollUntilVisible(notifications, 200);
+    await tester.ensureVisible(notifications);
+    await tester.pumpAndSettle();
     expect(find.text('Allowed'), findsOneWidget, reason: 'location only');
     expect(find.text('Not allowed'), findsOneWidget);
     expect(find.text('Restricted'), findsOneWidget);
@@ -863,6 +890,45 @@ void main() {
     expect(repo.answered, [(7, SuggestionResponse.add)]);
     expect(find.text('Stop added. Arriving by 5:10 PM.'), findsOneWidget);
     expect(find.text('Place 3 on your way'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Read aloud: the suggestion and Ask answers, on tap', (tester) async {
+    final repo = FakeRepo(items: day)..cards = SuggestionCards(active: fridayPharmacy());
+    await pump(tester, 'en', repo);
+    expect(repo.spoken, isEmpty, reason: 'reading on its own is off');
+    await tester.tap(find.byTooltip('Read aloud'));
+    await tester.pumpAndSettle();
+    expect(repo.spoken, [
+      ('Place 3 on your way. You can stop at Place 3 and still be home by 5:10 PM.', false),
+    ]);
+
+    await tab(tester, 'Ask');
+    await tester.tap(find.text('Why are you quiet?').first);
+    await tester.pumpAndSettle();
+    repo.voiceAvailable = false;
+    await tester.tap(
+      find.descendant(of: find.byType(AskScreen), matching: find.byTooltip('Read aloud')),
+    );
+    await tester.pumpAndSettle();
+    expect(repo.spoken.last, ('Yes.', false));
+    expect(find.textContaining('This phone has no voice for this language.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('With the setting on, a new suggestion is read aloud once, in Arabic too', (
+    tester,
+  ) async {
+    final repo = FakeRepo(items: day)
+      ..readAloudFlag = true
+      ..cards = SuggestionCards(active: fridayPharmacy());
+    await pump(tester, 'ar', repo);
+    expect(repo.spoken, [
+      ('مكان 3 على طريقك. يمكنك التوقف عند مكان 3 والوصول إلى البيت قبل 5:10 م.', true),
+    ]);
+    await tab(tester, 'ما تعلّمه');
+    await tab(tester, 'الرئيسية');
+    expect(repo.spoken, hasLength(1));
     expect(tester.takeException(), isNull);
   });
 

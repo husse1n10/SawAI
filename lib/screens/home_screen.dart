@@ -58,9 +58,22 @@ class _HomeScreenState extends State<HomeScreen> {
     if (widget.live.version != old.live.version) _load();
   }
 
+  /// Suggestions already read aloud while the app was open.
+  static final _spoken = <int>{};
+
   Future<void> _load() async {
     final v = await widget.repo.homeView();
-    if (mounted) setState(() => _v = v);
+    if (!mounted) return;
+    setState(() => _v = v);
+    final active = v.cards.active;
+    if (v.readAloud && active != null && _spoken.add(active.id)) {
+      await _speak(context.tr(SuggestionCard.spokenText(active, v.learned)));
+    }
+  }
+
+  Future<void> _speak(String text) async {
+    final ok = await widget.repo.speak(text, arabic: context.isAr);
+    if (!ok && mounted) showAppSnack(context, context.tr(S.noVoice));
   }
 
   Future<void> _answer(SuggestionRecord s, SuggestionResponse r) async {
@@ -154,7 +167,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 gap,
               ],
               if (active != null) ...[
-                SuggestionCard(suggestion: active, learned: l, onAnswer: (r) => _answer(active, r)),
+                SuggestionCard(
+                  suggestion: active,
+                  learned: l,
+                  onAnswer: (r) => _answer(active, r),
+                  onSpeak: _speak,
+                ),
                 gap,
               ],
               if (_TripCard.has(now)) ...[_TripCard(now: now, learned: l), gap],

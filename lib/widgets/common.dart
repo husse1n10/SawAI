@@ -403,6 +403,23 @@ class SawIcon extends StatelessWidget {
   }
 }
 
+/// A plain speaker icon that reads something aloud.
+class SpeakButton extends StatelessWidget {
+  const SpeakButton({super.key, required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      tooltip: context.tr(S.readAloud),
+      icon: const Icon(AppIcons.speaker, size: 22, color: AppColors.ink2),
+      visualDensity: VisualDensity.compact,
+      onPressed: onPressed,
+    );
+  }
+}
+
 /// Bottom-sheet drag handle.
 class SheetHandle extends StatelessWidget {
   const SheetHandle({super.key, this.color = const Color(0xFFD4D4D4)});

@@ -13,6 +13,7 @@ class HomeView {
     required this.learned,
     required this.cards,
     required this.timeline,
+    this.readAloud = false,
   });
 
   static final empty = HomeView(
@@ -28,6 +29,9 @@ class HomeView {
 
   /// Today's stops and drives, newest first.
   final List<TimelineItem> timeline;
+
+  /// Read a new suggestion aloud when it shows up.
+  final bool readAloud;
 }
 
 /// Everything the Privacy tab shows.
@@ -122,11 +126,17 @@ enum Perm { location, notifications, battery }
 
 /// Everything Settings shows.
 class SettingsView {
-  const SettingsView({required this.homeBy, required this.suggestionsOn, required this.granted});
+  const SettingsView({
+    required this.homeBy,
+    required this.suggestionsOn,
+    required this.granted,
+    this.readAloud = false,
+  });
 
   /// Minutes after midnight, or null for no goal.
   final int? homeBy;
   final bool suggestionsOn;
+  final bool readAloud;
 
   /// Which permissions are granted (battery: not restricted).
   final Set<Perm> granted;

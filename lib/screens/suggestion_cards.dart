@@ -18,11 +18,28 @@ class SuggestionCard extends StatelessWidget {
     required this.suggestion,
     required this.learned,
     required this.onAnswer,
+    this.onSpeak,
   });
 
   final SuggestionRecord suggestion;
   final Learned learned;
   final ValueChanged<SuggestionResponse> onAnswer;
+
+  /// Reads the title and message aloud.
+  final ValueChanged<String>? onSpeak;
+
+  /// What [SuggestionCard] says, for reading aloud.
+  static Bi spokenText(SuggestionRecord s, Learned learned) {
+    final home = learned.kindOf(s.dest) == PlaceKind.home;
+    final stop = learned.label(s.stop);
+    final title = S.suggestTitle(stop);
+    final message = S.suggestMessage(
+      stop,
+      home ? null : learned.label(s.dest),
+      clockBi(_minutes(s.promised)),
+    );
+    return Bi('${title.en}. ${message.en}', '${title.ar}. ${message.ar}');
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +50,14 @@ class SuggestionCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(context.tr(S.suggestTitle(stop)), style: context.tH2),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: Text(context.tr(S.suggestTitle(stop)), style: context.tH2)),
+              if (onSpeak != null)
+                SpeakButton(onPressed: () => onSpeak!(context.tr(spokenText(s, learned)))),
+            ],
+          ),
           const SizedBox(height: Gap.xs),
           Text(
             context.tr(

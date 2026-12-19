@@ -7,7 +7,8 @@
 import { writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
-const OVERPASS = 'https://overpass-api.de/api/interpreter';
+// OVERPASS_URL picks another public instance when the main one is busy.
+const OVERPASS = process.env.OVERPASS_URL ?? 'https://overpass-api.de/api/interpreter';
 
 const CATEGORIES = {
   pharmacy: ['nwr["amenity"="pharmacy"]'],
@@ -25,16 +26,7 @@ for (const [category, filters] of Object.entries(CATEGORIES)) {
 area["ISO3166-1"="LB"][admin_level=2]->.lb;
 (${filters.map((f) => `${f}(area.lb);`).join('')});
 out center tags;`;
-  const res = await fetch(OVERPASS, {
-    method: 'POST',
-    headers: {
-      'content-type': 'application/x-www-form-urlencoded',
-      'user-agent': 'sawai-server/0.1 (student research project)',
-    },
-    body: new URLSearchParams({ data: query }),
-  });
-  if (!res.ok) throw new Error(`${category}: Overpass answered ${res.status}`);
-  const { elements } = await res.json();
+  const { elements } = await ask(category, query);
   const pois = elements
     .map((e) => ({
       id: e.id,
@@ -55,6 +47,25 @@ out center tags;`;
   );
   console.log(`${category}: ${pois.length}`);
   await new Promise((r) => setTimeout(r, 5000)); // be gentle with the public server
+}
+
+// The public server answers 429 or 5xx when busy: wait longer each time.
+async function ask(category, query) {
+  for (let attempt = 1; ; attempt++) {
+    const res = await fetch(OVERPASS, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/x-www-form-urlencoded',
+        'user-agent': 'sawai-server/0.1 (student research project)',
+      },
+      body: new URLSearchParams({ data: query }),
+    });
+    if (res.ok) return res.json();
+    const busy = res.status === 429 || res.status >= 500;
+    if (!busy || attempt === 4) throw new Error(`${category}: Overpass answered ${res.status}`);
+    console.log(`${category}: Overpass answered ${res.status}, trying again in ${attempt * 30} s`);
+    await new Promise((r) => setTimeout(r, attempt * 30_000));
+  }
 }
 
 function round(x) {

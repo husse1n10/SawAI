@@ -83,6 +83,8 @@ cd server && npm test
   offline, `question.dart` checks what came back, `answer.dart` works out the
   answer from the driver's own data, and `server.dart` talks to the SawAI
   server. Pure Dart apart from the HTTP calls, unit-tested.
+- `lib/voice/voice.dart` and `android/.../MainActivity.kt`: reading aloud with
+  the phone's own speech engine, on-device voices only.
 - `lib/stops/`: shops and offers on the way. `corridor.dart` finds shops within
   300 m of a recorded drive, `offers.dart` matches offers to places and drives.
   Pure Dart, unit-tested.

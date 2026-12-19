@@ -24,6 +24,7 @@ import '../stops/poi.dart';
 import '../suggest/record.dart';
 import '../suggest/replay.dart';
 import '../suggest/views.dart';
+import '../voice/voice.dart';
 import 'logger_service.dart';
 import 'store.dart';
 
@@ -49,6 +50,7 @@ class LoggerRepo {
         ask: recent.where((s) => s.askFeedbackAt(now)).firstOrNull,
       ),
       timeline: await store.timeline(_midnight()),
+      readAloud: await readAloud(),
     );
   }
 
@@ -265,6 +267,7 @@ class LoggerRepo {
     return SettingsView(
       homeBy: await homeBy(),
       suggestionsOn: await suggestionsOn(),
+      readAloud: await readAloud(),
       granted: {
         if (location == LocationPermission.whileInUse || location == LocationPermission.always)
           Perm.location,
@@ -292,6 +295,17 @@ class LoggerRepo {
         await FlutterForegroundTask.requestIgnoreBatteryOptimization();
     }
   }
+
+  /// Off until the user turns it on.
+  Future<bool> readAloud() async =>
+      await FlutterForegroundTask.getData<bool>(key: LoggerMsg.readAloudKey) ?? false;
+
+  Future<void> setReadAloud(bool on) =>
+      FlutterForegroundTask.saveData(key: LoggerMsg.readAloudKey, value: on);
+
+  /// Reads [text] aloud on the phone. False when there's no voice for it.
+  Future<bool> speak(String text, {required bool arabic}) =>
+      const Voice().speak(text, arabic: arabic);
 
   /// On unless the user turned suggestions off.
   Future<bool> suggestionsOn() async =>

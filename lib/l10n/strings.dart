@@ -577,6 +577,16 @@ abstract final class S {
   );
   static const askHint = Bi('Ask about your drive…', 'اسأل عن رحلتك…');
   static const askSend = Bi('Send', 'إرسال');
+  static const readAloud = Bi('Read aloud', 'اقرأ بصوت عالٍ');
+  static const noVoice = Bi(
+    'This phone has no voice for this language. Add one in Android’s text-to-speech settings.',
+    'لا يوجد على هذا الهاتف صوت لهذه اللغة. أضف واحدًا من إعدادات تحويل النص إلى كلام في أندرويد.',
+  );
+  static const readSuggestions = Bi('Read suggestions aloud', 'قراءة الاقتراحات بصوت عالٍ');
+  static const readSuggestionsSub = Bi(
+    'When one shows up while the app is open. Uses the voices on this phone; nothing is sent.',
+    'عندما يظهر اقتراح والتطبيق مفتوح. يستخدم الأصوات الموجودة على هذا الهاتف، ولا يُرسل شيء.',
+  );
   static const askThinking = Bi('Working it out…', 'أحسب الإجابة…');
   static const understoodHere = Bi('Understood on this phone', 'فُهم على هذا الهاتف');
   static Bi sentAs(String text) => Bi('Sent as: ${_iso(text)}', 'أُرسل هكذا: ${_iso(text)}');

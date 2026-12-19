@@ -143,6 +143,11 @@ abstract final class AppIcons {
     fontFamily: 'PhosphorFill',
     fontPackage: 'phosphor_flutter',
   );
+  static const speaker = IconData(
+    0xe44a,
+    fontFamily: 'PhosphorRegular',
+    fontPackage: 'phosphor_flutter',
+  );
   static const fuel = IconData(0xe768, fontFamily: 'PhosphorFill', fontPackage: 'phosphor_flutter');
   static const bank = IconData(0xe0b4, fontFamily: 'PhosphorFill', fontPackage: 'phosphor_flutter');
   static const store = IconData(

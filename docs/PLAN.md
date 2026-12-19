@@ -24,7 +24,7 @@ Dates are targets, to be confirmed against the faculty's FYP calendar.
 | 3 | **Drive times** (built, waiting on real drives): compare four estimates with each logged drive: my own past drives, OpenStreetMap (OSRM), Google without traffic, Google with live traffic. Pick on accuracy and cost. | The error of each source against my real drive times is known. | Feb |
 | 4 | **Suggestions** (built, waiting on real data): rule-based check of "stop at X and still be home by Y". It speaks only when parked, stays quiet when unsure, and asks once for feedback. | Replaying logged days gives sensible suggestions and few useless ones. | Mar |
 | 5 | **Real UI** (built, waiting on real data): Home, Learned and Privacy tabs on real data, plus Settings and a first-run guide, in English and Arabic (RTL). Privacy lists every request that left the phone. | The main flows work on my own recorded days on the phone. | Apr |
-| 6 | **Ask SawAI, offers, stops by category** (built, waiting on real data): questions about the driver's own drives, answered on the phone. At most the question leaves the phone, with places and times replaced by tokens, so a small server can name its type with Groq/Llama. Offers and shop lists are downloaded whole and matched on the phone. Voice is not built yet. | Works without leaking places or times. The offline parser and the LLM are compared on a set of real questions. | Apr–May |
+| 6 | **Ask SawAI, offers, stops by category** (built, waiting on real data): questions about the driver's own drives, answered on the phone. At most the question leaves the phone, with places and times replaced by tokens, so a small server can name its type with Groq/Llama. Offers and shop lists are downloaded whole and matched on the phone. Suggestions and answers can be read aloud with on-device voices. | Works without leaking places or times. The offline parser and the LLM are compared on a set of real questions. | Apr–May |
 | 7 | **Evaluation**: a 2–3 week field study with 5–10 drivers, then the report. | Results and the report are written. | May–Jun |
 
 ## Decisions so far
@@ -89,6 +89,14 @@ Dates are targets, to be confirmed against the faculty's FYP calendar.
     the two places, away from the first and last 200 m. The extra time is the
     detour at 25 km/h plus a usual stop for that kind of shop.
   - The offers are samples for now, and the app says so.
+- **Voice:**
+  - Suggestions and answers can be read aloud with the phone's own speech
+    engine, using only voices installed on the phone, so the text is never
+    sent to a speech server. A setting (off by default) reads a new
+    suggestion aloud when it shows up while the app is open.
+  - No voice input for now: Android's speech recognition sends the audio to
+    Google on many phones. Reading a suggestion aloud from the background
+    service, with the app closed, is not built yet.
 - **App layout:**
   - Five tabs: Home (today's status, the next or current drive, a
     suggestion or why SawAI is quiet, today's timeline), Learned (routines,
@@ -118,7 +126,7 @@ Dates are targets, to be confirmed against the faculty's FYP calendar.
 | OSRM's public server is best-effort, one request a second, and can be withdrawn | Fine for one driver's comparison. A deployment would run its own OSRM with the Lebanon map. |
 | Suggestions come too late or too often to help | Replay on the logged days before the field study: how many suggestions, how many were acted on, and how often the promised time held. |
 | The language model misreads Lebanese Arabic or Arabizi | Collect real questions from the study and score the offline parser and the LLM on them. Wrong types must give a harmless answer, never a wrong promise. |
-| OpenStreetMap misses shops in Lebanon | Check the shop lists on the roads I drive against the shops I know. |
+| OpenStreetMap misses shops in Lebanon | Check the shop lists on the roads I drive against the shops I know. First sign: 1,031 pharmacies and 1,154 fuel stations are mapped, but only 183 ATMs. |
 | Privacy and ethics approval for the study | Ask the supervisor early. Participants consent, and data stays on their phones. |
 
 ## Questions for the supervisor
