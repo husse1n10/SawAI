@@ -66,9 +66,9 @@ abstract final class S {
   static const deleted = Bi('Trip data deleted', 'تم حذف بيانات الرحلات');
   static const storedHere = Bi(
     'Everything is stored encrypted on this phone. Nothing is uploaded, unless you turn on '
-        'online maps in Drive times.',
+        'online maps above.',
     'كل شيء محفوظ مشفّرًا على هذا الهاتف. لا يُرفع أي شيء، إلا إذا فعّلت الخرائط على الإنترنت '
-        'في مدة القيادة.',
+        'أعلاه.',
   );
   static const needLocation = Bi(
     'SawAI needs location access to record trips. You can allow it in Settings.',
@@ -134,6 +134,13 @@ abstract final class S {
 
   /// "Mon" / "الاثنين".
   static Bi weekdayShort(int weekday) => Bi(_dayEn[weekday - 1], _dayAr[weekday - 1]);
+
+  /// "Friday" / "الجمعة".
+  static Bi weekdayName(int weekday) => Bi(
+    const ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][weekday -
+        1],
+    _dayAr[weekday - 1],
+  );
 
   /// "Weekdays", "Fridays", "Mon, Wed".
   static Bi days(Set<int> weekdays) {
@@ -362,6 +369,202 @@ abstract final class S {
     'Suggestions are worked out on this phone from your own routines. Nothing is sent.',
     'تُحسب الاقتراحات على هذا الهاتف من عاداتك. لا يُرسل شيء.',
   );
+
+  // ── Tabs ────────────────────────────────────────────────────────────
+  static const navHome = Bi('Home', 'الرئيسية');
+  static const navLearned = Bi('Learned', 'ما تعلّمه');
+  static const navPrivacy = Bi('Privacy', 'الخصوصية');
+  static const settings = Bi('Settings', 'الإعدادات');
+
+  // ── Home ────────────────────────────────────────────────────────────
+  static Bi homeByTitle(Bi t) => Bi('Home by ${t.en}', 'البيت قبل ${t.ar}');
+  static Bi atSince(Bi place, Bi t) =>
+      Bi('At ${place.en} since ${t.en}', 'في ${place.ar} منذ ${t.ar}');
+  static Bi movingSince(Bi t) => Bi('On the move since ${t.en}', 'في الطريق منذ ${t.ar}');
+  static const waitingStop = Bi(
+    'Recording · waiting for the first stop',
+    'التسجيل قيد التشغيل · بانتظار أول توقف',
+  );
+  static const notRecording = Bi('Not recording', 'التسجيل متوقف');
+  static const offTitle = Bi('Recording is off', 'التسجيل متوقف');
+  static const offBody = Bi(
+    'SawAI learns from the drives it records. While it’s off, it can’t learn or suggest stops.',
+    'يتعلّم SawAI من الرحلات التي يسجّلها. حين يكون متوقفًا، لا يتعلّم ولا يقترح توقفات.',
+  );
+  static Bi toPlaceUsually(Bi place, Bi t) => Bi(
+    'To ${place.en} · you usually leave at ${t.en}',
+    'إلى ${place.ar} · تغادر عادةً عند ${t.ar}',
+  );
+  static const driveTimeUnknown = Bi('Drive time not known yet', 'مدة القيادة غير معروفة بعد');
+  static Bi arriveAround(Bi t) => Bi('Arrive around ${t.en}', 'الوصول نحو ${t.ar}');
+  static Bi beforeGoal(Duration d) =>
+      Bi('${duration(d).en} before your goal', 'قبل هدفك بـ ${duration(d).ar}');
+  static Bi afterGoal(Duration d) =>
+      Bi('${duration(d).en} after your goal', 'بعد هدفك بـ ${duration(d).ar}');
+  static const noDriveToday = Bi('No usual drive from here today.', 'لا رحلة معتادة من هنا اليوم.');
+  static const onTheMove = Bi('On the move', 'في الطريق');
+  static Bi timeLeft(Duration d) => Bi('About ${duration(d).en} left', 'بقي نحو ${duration(d).ar}');
+  static const arrivingSoon = Bi('Arriving soon', 'الوصول قريبًا');
+  static Bi probablyTo(Bi place, Bi t) => Bi(
+    'Probably to ${place.en} · arrive around ${t.en}',
+    'على الأرجح إلى ${place.ar} · الوصول نحو ${t.ar}',
+  );
+  static Bi fromLeftAt(Bi place, Bi t) =>
+      Bi('From ${place.en} · left at ${t.en}', 'من ${place.ar} · الانطلاق عند ${t.ar}');
+  static Bi arrivedAt(Bi t) => Bi('Arrived at ${t.en}', 'وصلت عند ${t.ar}');
+  static Bi tookFrom(Duration d, Bi place) =>
+      Bi('${duration(d).en} from ${place.en}', '${duration(d).ar} من ${place.ar}');
+  static const quietTitle = Bi('Nothing to say right now', 'لا شيء يستحق الكلام الآن');
+  static const hushMoving = Bi(
+    'You’re on the move. SawAI waits until you park.',
+    'أنت في الطريق. ينتظر SawAI حتى تركن.',
+  );
+  static const hushOff = Bi(
+    'Suggestions are off. You can turn them on in Settings.',
+    'الاقتراحات متوقفة. يمكنك تشغيلها من الإعدادات.',
+  );
+  static const hushLearning = Bi(
+    'SawAI is still learning your routines. That takes about three weeks of drives.',
+    'لا يزال SawAI يتعلّم عاداتك. يحتاج ذلك إلى نحو ثلاثة أسابيع من الرحلات.',
+  );
+  static const hushNoPlan = Bi(
+    'You don’t usually leave here around now.',
+    'لا تغادر من هنا عادةً في مثل هذا الوقت.',
+  );
+  static const hushNoErrand = Bi(
+    'You don’t usually stop on the way on this drive.',
+    'لا تتوقف عادةً في الطريق في هذه الرحلة.',
+  );
+  static const hushTurnedOff = Bi(
+    'You turned off suggestions for the usual stop on this drive.',
+    'أوقفت الاقتراح للتوقف المعتاد في هذه الرحلة.',
+  );
+  static const hushSuggested = Bi('Today’s suggestion has been made.', 'قُدّم اقتراح اليوم.');
+  static const hushStopped = Bi('You already made today’s stop.', 'توقفت اليوم بالفعل.');
+  static const hushUnsure = Bi(
+    'It isn’t sure enough of the drive times yet.',
+    'لم يتأكد بعد من مدد القيادة بما يكفي.',
+  );
+  static const hushLate = Bi(
+    'A stop would get you home after your goal.',
+    'التوقف سيوصلك إلى البيت بعد هدفك.',
+  );
+
+  // ── Privacy ─────────────────────────────────────────────────────────
+  static const privacyTitle = Bi('Privacy', 'الخصوصية');
+  static const privacySub = Bi(
+    'What SawAI keeps on this phone, and what leaves it.',
+    'ما يحتفظ به SawAI على هذا الهاتف، وما يخرج منه.',
+  );
+  static const recordingLabel = Bi('Recording', 'التسجيل');
+  static const leftPhone = Bi('What left your phone', 'ما خرج من هاتفك');
+  static const nothingLeft = Bi('Nothing has left your phone.', 'لم يخرج شيء من هاتفك.');
+  static Bi sentWhat(String payload) => Bi('sent $payload', 'أُرسل $payload');
+  static const failed = Bi('failed', 'فشل');
+  static Bi sentTotal(int n) => Bi(
+    '${_en(n, 'request')} in all. Each carried two points rounded to about 100 m, and nothing '
+        'else: no name, account or history.',
+    '${_ar(n, 'طلب واحد', 'طلبان', 'طلبات', 'طلبًا')} في المجموع. حمل كلٌّ منها نقطتين مقرّبتين '
+        'إلى نحو 100 م، ولا شيء غير ذلك: لا اسم ولا حساب ولا سجل.',
+  );
+
+  // ── Settings ────────────────────────────────────────────────────────
+  static const language = Bi('Language', 'اللغة');
+  static const languageName = Bi('English', 'العربية');
+  static const suggestStops = Bi('Suggest stops', 'اقتراح التوقفات');
+  static const suggestStopsSub = Bi(
+    'Only while you’re parked, and only when a stop fits your trip.',
+    'فقط وأنت مركون، وفقط حين يناسب التوقف رحلتك.',
+  );
+  static const permissions = Bi('Permissions', 'الأذونات');
+  static const permLocation = Bi('Location', 'الموقع');
+  static const permLocationWhy = Bi(
+    'To record your stops and drives, only while recording is on.',
+    'لتسجيل توقفاتك ورحلاتك، فقط حين يكون التسجيل قيد التشغيل.',
+  );
+  static const permNotifications = Bi('Notifications', 'الإشعارات');
+  static const permNotificationsWhy = Bi(
+    'Shows that recording is on, and the suggestions.',
+    'يُظهر أن التسجيل قيد التشغيل، والاقتراحات.',
+  );
+  static const permBattery = Bi('Battery', 'البطارية');
+  static const permBatteryWhy = Bi(
+    'So the phone doesn’t stop the recording in the background.',
+    'كي لا يوقف الهاتف التسجيل في الخلفية.',
+  );
+  static const allowed = Bi('Allowed', 'مسموح');
+  static const notAllowed = Bi('Not allowed', 'غير مسموح');
+  static const unrestricted = Bi('Not restricted', 'غير مقيّدة');
+  static const restricted = Bi('Restricted', 'مقيّدة');
+  static const aboutTitle = Bi('About', 'حول');
+  static const aboutText = Bi(
+    'SawAI · student research prototype. Drive times from OpenStreetMap use data © OpenStreetMap '
+        'contributors.',
+    'SawAI · نموذج بحثي لطالب. تستخدم مدد القيادة من OpenStreetMap بيانات © مساهمي OpenStreetMap.',
+  );
+
+  // ── First run ───────────────────────────────────────────────────────
+  static const welcomeTagline = Bi(
+    'Your road assistant for everyday trips in Lebanon.',
+    'مساعدك على الطريق في رحلاتك اليومية في لبنان.',
+  );
+  static const welcomeSub = Bi(
+    'It learns your routines and speaks up only when it helps.',
+    'يتعلّم عاداتك، ولا يتكلم إلا حين يفيدك.',
+  );
+  static const getStarted = Bi('Get started', 'لنبدأ');
+  static const next = Bi('Continue', 'متابعة');
+  static const notNow = Bi('Not now', 'ليس الآن');
+  static const obHowTitle = Bi('How SawAI helps', 'كيف يساعدك SawAI');
+  static const obHow = [
+    (
+      Bi('It learns your routines', 'يتعلّم عاداتك'),
+      Bi(
+        'From the drives you already make. Nothing to set up.',
+        'من الرحلات التي تقوم بها أصلًا. لا شيء لتضبطه.',
+      ),
+    ),
+    (
+      Bi('It speaks when you’re parked', 'يتكلم وأنت مركون'),
+      Bi(
+        'Never while you drive, and only when a stop still fits your trip.',
+        'أبدًا أثناء القيادة، وفقط حين يناسب التوقف رحلتك.',
+      ),
+    ),
+    (
+      Bi('Otherwise it stays quiet', 'وإلا يبقى صامتًا'),
+      Bi(
+        'If it isn’t sure of the time, it says nothing.',
+        'إن لم يكن متأكدًا من الوقت، لا يقول شيئًا.',
+      ),
+    ),
+  ];
+  static const obDataTitle = Bi('Your data', 'بياناتك');
+  static const obData = [
+    (
+      Bi('Stays on this phone, encrypted', 'يبقى على هذا الهاتف، مشفّرًا'),
+      Bi(
+        'Where you stop, your drives, and what SawAI learns from them.',
+        'أين تتوقف، ورحلاتك، وما يتعلّمه SawAI منها.',
+      ),
+    ),
+    (
+      Bi('Leaves only if you allow it', 'لا يخرج إلا بإذنك'),
+      Bi(
+        'Two points rounded to about 100 m, to compare drive times with online maps. Each request '
+            'is listed under Privacy.',
+        'نقطتان مقرّبتان إلى نحو 100 م، لمقارنة مدد القيادة مع الخرائط على الإنترنت. يُدرج كل طلب '
+            'في الخصوصية.',
+      ),
+    ),
+  ];
+  static const obPermTitle = Bi('Three permissions', 'ثلاثة أذونات');
+  static const obPermSub = Bi(
+    'Android asks for each one when you start recording. Only location is required.',
+    'يطلب Android كل إذن عند بدء التسجيل. الموقع وحده مطلوب.',
+  );
+  static const required = Bi('Required', 'مطلوب');
+  static const recommended = Bi('Recommended', 'مستحسن');
 
   /// "1 visit", "3 visits".
   static String _en(int n, String noun) => n == 1 ? '1 $noun' : '$n ${noun}s';

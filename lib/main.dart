@@ -1,13 +1,15 @@
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'screens/logger_screen.dart';
+import 'screens/app_shell.dart';
+import 'screens/onboarding_screen.dart';
+import 'screens/parts.dart';
 import 'theme/app_theme.dart';
 import 'trips/logger_repo.dart';
 import 'trips/logger_service.dart';
 
-/// SawAI. Milestone 1: the trip logger, which records real trips on this
-/// phone so routines can be learned from them later.
+/// SawAI: records your drives on this phone, learns your routines, and
+/// suggests a usual stop only when it still fits the trip.
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   FlutterForegroundTask.initCommunicationPort();
@@ -63,7 +65,49 @@ class _SawAppState extends State<SawApp> {
       supportedLocales: const [Locale('en'), Locale('ar')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       theme: AppTheme.build(arabic: locale.languageCode == 'ar'),
-      home: LoggerScreen(repo: widget.repo, onToggleLanguage: _toggleLanguage),
+      home: _Start(repo: widget.repo, onToggleLanguage: _toggleLanguage),
     );
   }
+}
+
+/// The first-run screens once, then the tabs.
+class _Start extends StatefulWidget {
+  const _Start({required this.repo, required this.onToggleLanguage});
+
+  final LoggerRepo repo;
+  final VoidCallback onToggleLanguage;
+
+  @override
+  State<_Start> createState() => _StartState();
+}
+
+class _StartState extends State<_Start> {
+  bool? _onboarded;
+  StartProblem? _problem;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.repo.onboarded().then((v) {
+      if (mounted) setState(() => _onboarded = v);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => switch (_onboarded) {
+    null => const ColoredBox(color: AppColors.bg),
+    false => OnboardingScreen(
+      repo: widget.repo,
+      onToggleLanguage: widget.onToggleLanguage,
+      onDone: (p) => setState(() {
+        _onboarded = true;
+        _problem = p;
+      }),
+    ),
+    true => AppShell(
+      repo: widget.repo,
+      onToggleLanguage: widget.onToggleLanguage,
+      initialProblem: _problem,
+    ),
+  };
 }

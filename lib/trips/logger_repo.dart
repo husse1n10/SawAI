@@ -6,6 +6,8 @@ import 'package:share_plus/share_plus.dart';
 import '../drive/compare.dart';
 import '../drive/estimator.dart';
 import '../drive/google_routes.dart';
+import '../home/now.dart' as home;
+import '../home/views.dart';
 import '../learn/learned.dart';
 import '../suggest/record.dart';
 import '../suggest/replay.dart';
@@ -15,13 +17,100 @@ import 'store.dart';
 
 enum StartResult { ok, locationOff, denied, failed }
 
-/// What the logger screen needs. Tests pass a fake.
+/// Everything the screens read and change. Tests pass a fake.
 class LoggerRepo {
   Future<bool> isRunning() => LoggerControl.isRunning;
 
-  Future<DaySummary> summary() async => (await TripStore.open()).summary(_midnight());
+  /// Where the driver is, the next or current drive, why SawAI is quiet,
+  /// any suggestion, and today's stops.
+  Future<HomeView> homeView() async {
+    final now = DateTime.now();
+    final midnight = _midnight();
+    final store = await TripStore.open();
+    final data = await store.learnData();
+    final learned = Learned.from(data, now);
+    final recent = await store.suggestions(since: now.subtract(const Duration(hours: 24)));
+    return HomeView(
+      now: home.homeNow(
+        now: now,
+        running: await isRunning(),
+        data: data,
+        learned: learned,
+        estimates: await store.estimates(),
+        homeBy: await homeBy(),
+        today: [
+          for (final s in recent)
+            if (!s.madeAt.isBefore(midnight)) s,
+        ],
+        suggestionsOn: await suggestionsOn(),
+      ),
+      learned: learned,
+      cards: SuggestionCards(
+        active: recent.where((s) => s.activeAt(now)).firstOrNull,
+        ask: recent.where((s) => s.askFeedbackAt(now)).firstOrNull,
+      ),
+      timeline: await store.timeline(midnight),
+    );
+  }
 
-  Future<List<TimelineItem>> timeline() async => (await TripStore.open()).timeline(_midnight());
+  /// Today's recording, what left the phone, and the online switch.
+  Future<PrivacyView> privacyView() async {
+    final store = await TripStore.open();
+    return PrivacyView(
+      today: await store.summary(_midnight()),
+      sent: await store.sent(limit: 20),
+      sentTotal: await store.sentCount(),
+      online: await onlineEstimates(),
+      learned: Learned.from(await store.learnData(), DateTime.now()),
+    );
+  }
+
+  Future<SettingsView> settingsView() async {
+    final location = await Geolocator.checkPermission();
+    return SettingsView(
+      homeBy: await homeBy(),
+      suggestionsOn: await suggestionsOn(),
+      granted: {
+        if (location == LocationPermission.whileInUse || location == LocationPermission.always)
+          Perm.location,
+        if (await FlutterForegroundTask.checkNotificationPermission() ==
+            NotificationPermission.granted)
+          Perm.notifications,
+        if (await FlutterForegroundTask.isIgnoringBatteryOptimizations) Perm.battery,
+      },
+    );
+  }
+
+  /// Asks Android for [p], or opens the app's settings once it can't ask.
+  Future<void> askPermission(Perm p) async {
+    switch (p) {
+      case Perm.location:
+        final now = await Geolocator.checkPermission();
+        if (now == LocationPermission.deniedForever) {
+          await Geolocator.openAppSettings();
+        } else {
+          await Geolocator.requestPermission();
+        }
+      case Perm.notifications:
+        await FlutterForegroundTask.requestNotificationPermission();
+      case Perm.battery:
+        await FlutterForegroundTask.requestIgnoreBatteryOptimization();
+    }
+  }
+
+  /// On unless the user turned suggestions off.
+  Future<bool> suggestionsOn() async =>
+      await FlutterForegroundTask.getData<bool>(key: LoggerMsg.suggestKey) ?? true;
+
+  Future<void> setSuggestionsOn(bool on) =>
+      FlutterForegroundTask.saveData(key: LoggerMsg.suggestKey, value: on);
+
+  /// True once the first-run screens are done.
+  Future<bool> onboarded() async =>
+      await FlutterForegroundTask.getData<bool>(key: LoggerMsg.onboardedKey) ?? false;
+
+  Future<void> setOnboarded() =>
+      FlutterForegroundTask.saveData(key: LoggerMsg.onboardedKey, value: true);
 
   /// Places and routines from everything recorded so far.
   Future<Learned> learned() async =>
@@ -59,17 +148,6 @@ class LoggerRepo {
     } finally {
       client.close();
     }
-  }
-
-  /// The suggestion to show now, and one to ask about, if any.
-  Future<SuggestionCards> suggestionCards() async {
-    final now = DateTime.now();
-    final store = await TripStore.open();
-    final list = await store.suggestions(since: now.subtract(const Duration(hours: 24)));
-    return SuggestionCards(
-      active: list.where((s) => s.activeAt(now)).firstOrNull,
-      ask: list.where((s) => s.askFeedbackAt(now)).firstOrNull,
-    );
   }
 
   Future<void> respondSuggestion(int id, SuggestionResponse response) async {

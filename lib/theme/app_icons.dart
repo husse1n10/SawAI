@@ -149,6 +149,14 @@ abstract final class AppIcons {
     fontPackage: 'phosphor_flutter',
   );
   static const home = IconData(0xe2c2, fontFamily: 'PhosphorFill', fontPackage: 'phosphor_flutter');
+
+  /// The Home tab: outline when idle, filled when selected.
+  static const tabHome = IconData(
+    0xe2c2,
+    fontFamily: 'PhosphorRegular',
+    fontPackage: 'phosphor_flutter',
+  );
+  static const tabHomeFill = home;
   static const campus = IconData(
     0xe62c,
     fontFamily: 'PhosphorFill',

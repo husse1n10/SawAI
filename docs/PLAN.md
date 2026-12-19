@@ -23,8 +23,8 @@ Dates are targets, to be confirmed against the faculty's FYP calendar.
 | 2 | **Places and routines** (built, waiting on real data): group stops into places, label home and campus from time of day, and find repeated trips (weekday, time window). | Offline on the logged data, it finds my real routines with few false ones. | late Jan |
 | 3 | **Drive times** (built, waiting on real drives): compare four estimates with each logged drive: my own past drives, OpenStreetMap (OSRM), Google without traffic, Google with live traffic. Pick on accuracy and cost. | The error of each source against my real drive times is known. | Feb |
 | 4 | **Suggestions** (built, waiting on real data): rule-based check of "stop at X and still be home by Y". It speaks only when parked, stays quiet when unsure, and asks once for feedback. | Replaying logged days gives sensible suggestions and few useless ones. | Mar |
-| 5 | **Real UI**: the prototype screens wired to real data, in English and Arabic (RTL), with privacy controls. | All of the prototype's main flows work on real data. | Apr |
-| 6 | **Ask SawAI** (stretch): chat through Groq/Llama, sending only a redacted summary, never raw location. Offers come from a small backend. | Works without leaking places or times. | Apr–May |
+| 5 | **Real UI** (built, waiting on real data): Home, Learned and Privacy tabs on real data, plus Settings and a first-run guide, in English and Arabic (RTL). Privacy lists every request that left the phone. | The main flows work on my own recorded days on the phone. | Apr |
+| 6 | **Ask SawAI** (stretch): chat through Groq/Llama, sending only a redacted summary, never raw location. Offers, stops by category and voice come from a small backend. | Works without leaking places or times. | Apr–May |
 | 7 | **Evaluation**: a 2–3 week field study with 5–10 drivers, then the report. | Results and the report are written. | May–Jun |
 
 ## Decisions so far
@@ -68,6 +68,22 @@ Dates are targets, to be confirmed against the faculty's FYP calendar.
   - A replay runs the same rules over every recorded day, using only what
     was known before each moment. It reports how often the stop was made and
     whether the promised time held.
+- **App layout:**
+  - Three tabs: Home (today's status, the next or current drive, a
+    suggestion or why SawAI is quiet, today's timeline), Learned (routines,
+    places, how SawAI decides) and Privacy (recording, what left the phone,
+    export and delete). Settings opens from Home.
+  - Driving and arrival are states of Home, not separate screens.
+  - When SawAI is quiet, Home says why in plain words (no usual stop on this
+    drive, not sure of the time, would be late), so the rules can be checked
+    by eye on real days.
+  - Every request to an online map is logged on the phone, sent or failed,
+    with exactly what it carried. Privacy shows the log and the total.
+- **Map:** Home uses cards for now. Google's terms forbid showing Routes API
+  results on a non-Google map, so the map follows from the drive-time source
+  chosen in milestone 3: an offline OpenStreetMap map if past drives and OSRM
+  are close enough, a Google map if live traffic is needed. Decided once real
+  drives show which one wins.
 
 ## Risks and how they get tested
 

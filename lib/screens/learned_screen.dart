@@ -7,13 +7,22 @@ import '../learn/routines.dart';
 import '../theme/app_theme.dart';
 import '../trips/logger_repo.dart';
 import '../widgets/common.dart';
+import 'drive_times_screen.dart';
+import 'suggestions_screen.dart';
 
-/// Places and routines SawAI found in the recorded trips. Places can be
-/// renamed; nothing here leaves the phone.
+/// The Learned tab: places and routines SawAI found in the recorded trips,
+/// and how it uses them. Places can be renamed; nothing here leaves the
+/// phone.
 class LearnedScreen extends StatefulWidget {
-  const LearnedScreen({super.key, required this.repo});
+  const LearnedScreen({super.key, required this.repo, this.version = 0, this.onChanged});
 
   final LoggerRepo repo;
+
+  /// Reloads when this changes.
+  final int version;
+
+  /// A place was renamed or allowed again: the other tabs reload.
+  final VoidCallback? onChanged;
 
   @override
   State<LearnedScreen> createState() => _LearnedScreenState();
@@ -26,6 +35,17 @@ class _LearnedScreenState extends State<LearnedScreen> {
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void didUpdateWidget(LearnedScreen old) {
+    super.didUpdateWidget(old);
+    if (widget.version != old.version) _load();
+  }
+
+  Future<void> _open(Widget screen) async {
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
+    widget.onChanged?.call();
   }
 
   Future<void> _load() async {
@@ -41,6 +61,7 @@ class _LearnedScreenState extends State<LearnedScreen> {
     if (name == null) return;
     await widget.repo.renamePlace(place.id, name);
     await _load();
+    widget.onChanged?.call();
   }
 
   @override
@@ -58,6 +79,7 @@ class _LearnedScreenState extends State<LearnedScreen> {
                   PageHeader(
                     title: context.tr(S.learnedTitle),
                     large: true,
+                    back: false,
                     subtitle: Padding(
                       padding: const EdgeInsets.only(top: Gap.xs),
                       child: Text(
@@ -105,6 +127,25 @@ class _LearnedScreenState extends State<LearnedScreen> {
                                 ),
                             ],
                           ),
+                        const SizedBox(height: Gap.xxl),
+                        SectionLabel(context.tr(S.howItDecides)),
+                        ListGroup(
+                          dividerIndent: indent,
+                          children: [
+                            ListRow(
+                              leading: const RowIcon(AppIcons.clock),
+                              title: context.tr(S.driveTimes),
+                              subtitle: context.tr(S.driveTimesRow),
+                              onTap: () => _open(DriveTimesScreen(repo: widget.repo)),
+                            ),
+                            ListRow(
+                              leading: const RowIcon(AppIcons.speak),
+                              title: context.tr(S.suggestions),
+                              subtitle: context.tr(S.suggestionsRow),
+                              onTap: () => _open(SuggestionsScreen(repo: widget.repo)),
+                            ),
+                          ],
+                        ),
                         const SizedBox(height: Gap.m),
                         Text(context.tr(S.learnedFoot), style: context.tSmall),
                       ],

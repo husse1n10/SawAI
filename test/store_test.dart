@@ -219,6 +219,25 @@ void main() {
       expect(live.single.fromPlace, homeId);
       expect(live.single.toPlace, campusId);
 
+      // Every request is logged with exactly what it carried.
+      var sent = await store.sent();
+      expect(sent, hasLength(5));
+      expect(sent.first.service, 'googleTraffic');
+      expect(
+        sent.first.payload,
+        matches(RegExp(r'^\d+\.\d{3},\d+\.\d{3} → \d+\.\d{3},\d+\.\d{3}$')),
+      );
+      expect(sent.every((r) => r.ok), isTrue);
+      // A failed request still left the phone, so it is logged too.
+      final down = MockClient((req) async => http.Response('unavailable', 503));
+      final failing = Estimator(store, onlineProviders(down, key: 'test-key'));
+      expect(await failing.atDeparture(homeStay, DateTime(2026, 12, 8, 7, 46)), 0);
+      sent = await store.sent();
+      expect(sent, hasLength(6));
+      expect(sent.first.ok, isFalse);
+      expect(await store.sentCount(since: DateTime(2100)), 0);
+      expect(await store.sentCount(), 6);
+
       final c = DriveComparison.from(data.trips, await store.estimates());
       expect(c.drives, hasLength(10));
       expect(c.accuracy[DriveSource.osrm]!.drives, 10);

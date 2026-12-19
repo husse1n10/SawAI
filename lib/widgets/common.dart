@@ -120,6 +120,7 @@ class PageHeader extends StatelessWidget {
     this.onBack,
     this.leading,
     this.large = false,
+    this.back = true,
   });
 
   final String title;
@@ -128,6 +129,9 @@ class PageHeader extends StatelessWidget {
   final VoidCallback? onBack;
   final Widget? leading;
   final bool large;
+
+  /// False for a tab's root page, which has nothing to go back to.
+  final bool back;
 
   @override
   Widget build(BuildContext context) {
@@ -146,7 +150,10 @@ class PageHeader extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Row(children: [back, const Spacer(), ?trailing]),
+            if (this.back)
+              Row(children: [back, const Spacer(), ?trailing])
+            else
+              const SizedBox(height: Gap.l),
             Padding(
               padding: const EdgeInsetsDirectional.only(start: Gap.page - Gap.xs),
               child: Column(

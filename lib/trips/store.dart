@@ -12,6 +12,7 @@ import '../drive/compare.dart';
 import '../drive/route_time.dart';
 import '../learn/places.dart';
 import '../learn/routines.dart';
+import '../privacy/sent.dart';
 import '../suggest/engine.dart';
 import '../suggest/record.dart';
 import 'geo.dart';
@@ -84,7 +85,8 @@ class LearnData {
 /// Keystore through flutter_secure_storage. The store sends nothing
 /// anywhere: data leaves the phone only through [exportCsv], which the user
 /// starts, and the online drive-time comparison, which the user turns on and
-/// which sends two rounded points per request (see `lib/drive`).
+/// which sends two rounded points per request (see `lib/drive`). Each of
+/// those requests is logged in the `sent` table.
 ///
 /// The UI and the recording service run in two Flutter engines in the same
 /// process. The plugin shares one native connection per path between them,
@@ -122,8 +124,8 @@ class TripStore {
 
   /// 1: fixes, stays, trips. 2: places, and each stay's place.
   /// 3: online drive-time estimates. 4: suggestions, and places the user
-  /// turned suggestions off for.
-  static const schemaVersion = 4;
+  /// turned suggestions off for. 5: a log of every request sent.
+  static const schemaVersion = 5;
 
   @visibleForTesting
   static Future<void> createV1(Database db) async {
@@ -184,6 +186,14 @@ class TripStore {
       );
       await db.execute('CREATE INDEX suggestions_made ON suggestions(made_at)');
       await db.execute('ALTER TABLE places ADD COLUMN no_suggest INTEGER NOT NULL DEFAULT 0');
+    }
+    if (from < 5 && to >= 5) {
+      await db.execute(
+        'CREATE TABLE sent(id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, '
+        'service TEXT NOT NULL, payload TEXT NOT NULL, ok INTEGER NOT NULL, '
+        'from_place INTEGER, to_place INTEGER)',
+      );
+      await db.execute('CREATE INDEX sent_at ON sent(at)');
     }
   }
 
@@ -306,6 +316,15 @@ class TripStore {
     'asked_at': e.askedAt.millisecondsSinceEpoch,
     'duration_s': e.duration.inMilliseconds / 1000,
     'distance_m': e.distanceM,
+  });
+
+  Future<void> logSent(SentRecord r) => _db.insert('sent', {
+    'at': r.at.millisecondsSinceEpoch,
+    'service': r.service,
+    'payload': r.payload,
+    'ok': r.ok ? 1 : 0,
+    'from_place': r.fromPlace,
+    'to_place': r.toPlace,
   });
 
   Future<int> addSuggestion(Suggestion s, DateTime madeAt) {
@@ -448,6 +467,29 @@ class TripStore {
       ),
   ];
 
+  /// Requests that left the phone, newest first.
+  Future<List<SentRecord>> sent({int limit = 50}) async => [
+    for (final r in await _db.query('sent', orderBy: 'at DESC, id DESC', limit: limit))
+      SentRecord(
+        id: r['id']! as int,
+        at: DateTime.fromMillisecondsSinceEpoch(r['at']! as int),
+        service: r['service']! as String,
+        payload: r['payload']! as String,
+        ok: r['ok'] == 1,
+        fromPlace: r['from_place'] as int?,
+        toPlace: r['to_place'] as int?,
+      ),
+  ];
+
+  /// How many requests left the phone since [since] (ever, if null).
+  Future<int> sentCount({DateTime? since}) async {
+    final r = await _db.rawQuery(
+      since == null ? 'SELECT COUNT(*) FROM sent' : 'SELECT COUNT(*) FROM sent WHERE at >= ?',
+      [if (since != null) since.millisecondsSinceEpoch],
+    );
+    return (r.single.values.first as int?) ?? 0;
+  }
+
   /// Newest first.
   Future<List<SuggestionRecord>> suggestions({DateTime? since}) async {
     DateTime at(Object? v) => DateTime.fromMillisecondsSinceEpoch(v! as int);
@@ -500,12 +542,21 @@ class TripStore {
     if (dir.existsSync()) dir.deleteSync(recursive: true);
     dir.createSync(recursive: true);
     final files = <File>[];
-    for (final table in const ['fixes', 'stays', 'trips', 'places', 'estimates', 'suggestions']) {
+    for (final table in const [
+      'fixes',
+      'stays',
+      'trips',
+      'places',
+      'estimates',
+      'suggestions',
+      'sent',
+    ]) {
       final rows = await _db.query(table);
       final cols = switch (table) {
         'fixes' => const ['t', 'lat', 'lng', 'acc', 'speed'],
         'stays' => const ['id', 'arrive', 'leave', 'lat', 'lng', 'place_id'],
         'places' => const ['id', 'lat', 'lng', 'visits', 'name', 'no_suggest'],
+        'sent' => const ['id', 'at', 'service', 'payload', 'ok', 'from_place', 'to_place'],
         'suggestions' => const [
           'id',
           'made_at',
@@ -550,6 +601,7 @@ class TripStore {
     await tx.delete('places');
     await tx.delete('estimates');
     await tx.delete('suggestions');
+    await tx.delete('sent');
   });
 }
 

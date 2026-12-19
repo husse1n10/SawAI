@@ -1,4 +1,5 @@
-// Logger screen renders in English and Arabic (RTL) with no overflow.
+// The app's screens in English and Arabic (RTL), on a fake repo: first run,
+// the three tabs, Settings, and the screens they open.
 
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,10 +7,13 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sawai/drive/compare.dart';
 import 'package:sawai/drive/route_time.dart';
+import 'package:sawai/home/now.dart';
+import 'package:sawai/home/views.dart';
 import 'package:sawai/learn/learned.dart';
 import 'package:sawai/learn/places.dart';
 import 'package:sawai/learn/routines.dart';
 import 'package:sawai/main.dart';
+import 'package:sawai/privacy/sent.dart';
 import 'package:sawai/suggest/engine.dart';
 import 'package:sawai/suggest/record.dart';
 import 'package:sawai/suggest/replay.dart';
@@ -54,11 +58,58 @@ ReplayCase replayed(DateTime left, DateTime arrived) => ReplayCase(
 );
 
 class FakeRepo extends LoggerRepo {
-  FakeRepo({this.items = const []});
+  FakeRepo({this.items = const [], this.onboardedFlag = true});
 
   final List<TimelineItem> items;
   bool running = false;
+  bool onboardedFlag;
+  bool deletedAll = false;
   (int, String?)? renamed;
+
+  /// What Home shows while recording.
+  HomeNow homeState = const HomeNow(activity: Activity.waiting);
+  List<SentRecord> sentLog = const [];
+  bool suggestOn = true;
+  final granted = {Perm.location};
+
+  @override
+  Future<HomeView> homeView() async => HomeView(
+    now: running ? homeState : HomeNow.off,
+    learned: await learned(),
+    cards: cards,
+    timeline: items,
+  );
+
+  @override
+  Future<PrivacyView> privacyView() async => PrivacyView(
+    today: DaySummary(fixes: 412, stops: 3, drives: 2, lastFix: DateTime(2026, 12, 18, 17, 55)),
+    sent: sentLog,
+    sentTotal: sentLog.length,
+    online: online,
+    learned: await learned(),
+  );
+
+  @override
+  Future<SettingsView> settingsView() async =>
+      SettingsView(homeBy: goal, suggestionsOn: suggestOn, granted: {...granted});
+
+  @override
+  Future<void> askPermission(Perm p) async => granted.add(p);
+
+  @override
+  Future<bool> suggestionsOn() async => suggestOn;
+
+  @override
+  Future<void> setSuggestionsOn(bool on) async => suggestOn = on;
+
+  @override
+  Future<bool> onboarded() async => onboardedFlag;
+
+  @override
+  Future<void> setOnboarded() async => onboardedFlag = true;
+
+  @override
+  Future<void> deleteAll() async => deletedAll = true;
 
   final places = [
     Place(id: 1, lat: 33.8463, lng: 35.9020, visits: 20),
@@ -102,9 +153,6 @@ class FakeRepo extends LoggerRepo {
   final answered = <(int, SuggestionResponse)>[];
   final rated = <(int, bool)>[];
   int? goal;
-
-  @override
-  Future<SuggestionCards> suggestionCards() async => cards;
 
   @override
   Future<void> respondSuggestion(int id, SuggestionResponse response) async {
@@ -198,13 +246,6 @@ class FakeRepo extends LoggerRepo {
   Future<bool> isRunning() async => running;
 
   @override
-  Future<DaySummary> summary() async =>
-      DaySummary(fixes: 412, stops: 3, drives: 2, lastFix: DateTime(2026, 12, 18, 17, 55));
-
-  @override
-  Future<List<TimelineItem>> timeline() async => items;
-
-  @override
   Future<StartResult> start({required bool arabic}) async {
     running = true;
     return StartResult.ok;
@@ -254,28 +295,39 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('English: off, then recording, with today\'s stops and drives', (tester) async {
+  Future<void> tab(WidgetTester tester, String label) async {
+    await tester.tap(find.text(label));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('Home, off: today\'s stops and drives, and a way to start', (tester) async {
     final repo = FakeRepo(items: day);
     await pump(tester, 'en', repo);
-    expect(find.text('Trip logger'), findsOneWidget);
-    expect(find.text('Off'), findsOneWidget);
+    expect(find.text('Recording is off'), findsOneWidget);
+    expect(find.textContaining('Not recording'), findsOneWidget);
     expect(find.text('Drive · 21.4 km'), findsOneWidget);
     expect(find.textContaining('still here'), findsOneWidget);
-    expect(find.text('Home'), findsOneWidget, reason: 'stops are named by place');
+    expect(find.text('Home'), findsWidgets, reason: 'stops are named by place');
     expect(find.text('Place 3'), findsOneWidget);
 
     await tester.tap(find.text('Start recording'));
     await tester.pumpAndSettle();
-    expect(find.text('Recording'), findsOneWidget);
-    expect(find.text('Stop'), findsWidgets);
+    expect(repo.running, isTrue);
+    expect(find.text('Recording is off'), findsNothing);
+    expect(find.textContaining('waiting for the first stop'), findsOneWidget);
+
+    await tab(tester, 'Privacy');
+    expect(find.text('Recording'), findsWidgets);
+    expect(find.text('Stop'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('Arabic: right-to-left and translated', (tester) async {
     await pump(tester, 'ar', FakeRepo(items: day));
-    expect(find.text('مسجّل الرحلات'), findsOneWidget);
+    expect(find.text('التسجيل متوقف'), findsOneWidget);
     expect(find.text('بدء التسجيل'), findsOneWidget);
-    final dir = Directionality.of(tester.element(find.text('مسجّل الرحلات')));
+    expect(find.text('الخصوصية'), findsOneWidget);
+    final dir = Directionality.of(tester.element(find.text('بدء التسجيل')));
     expect(dir, TextDirection.rtl);
     expect(tester.takeException(), isNull);
   });
@@ -285,14 +337,69 @@ void main() {
     expect(find.textContaining('Nothing yet'), findsOneWidget);
   });
 
+  testWidgets('Home, parked: the next drive against the goal, and why SawAI is quiet', (
+    tester,
+  ) async {
+    final now = DateTime.now();
+    final usual = DateTime(now.year, now.month, now.day, 16, 5);
+    final repo = FakeRepo(items: day)
+      ..running = true
+      ..homeState = HomeNow(
+        activity: Activity.parked,
+        place: 2,
+        since: DateTime(now.year, now.month, now.day, 7, 50),
+        next: NextDrive(
+          to: 1,
+          usual: usual,
+          leaveAt: usual,
+          leg: const Leg(Duration(minutes: 70), Duration(minutes: 5), DriveSource.history),
+        ),
+        hush: Hush.noErrand,
+        homeBy: 18 * 60,
+        kinds: const {1: PlaceKind.home, 2: PlaceKind.campus},
+      );
+    await pump(tester, 'en', repo);
+    expect(find.text('Home by 6:00 PM'), findsOneWidget);
+    expect(find.textContaining('At Campus since 7:50 AM'), findsOneWidget);
+    expect(find.text('1\u00A0h\u00A010\u00A0min'), findsOneWidget);
+    expect(find.text('To Home · you usually leave at 4:05 PM'), findsOneWidget);
+    expect(find.text('Arrive around 5:15 PM'), findsOneWidget);
+    expect(find.text('45\u00A0min before your goal'), findsOneWidget);
+    expect(find.text('Nothing to say right now'), findsOneWidget);
+    expect(find.text('You don’t usually stop on the way on this drive.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Home, driving: where to, and SawAI waits until you park', (tester) async {
+    final left = DateTime.now().subtract(const Duration(minutes: 25));
+    final repo = FakeRepo(items: day)
+      ..running = true
+      ..homeState = HomeNow(
+        activity: Activity.moving,
+        place: 2,
+        since: left,
+        drive: CurrentDrive(
+          since: left,
+          from: 2,
+          to: 3,
+          leg: const Leg(Duration(minutes: 60), Duration(minutes: 5), DriveSource.history),
+        ),
+        hush: Hush.moving,
+        kinds: const {1: PlaceKind.home, 2: PlaceKind.campus},
+      );
+    await pump(tester, 'en', repo);
+    expect(find.textContaining('On the move since'), findsOneWidget);
+    expect(find.textContaining('min left'), findsOneWidget);
+    expect(find.textContaining('Probably to Place 3 · arrive around'), findsOneWidget);
+    expect(find.textContaining('From Campus · left at'), findsOneWidget);
+    expect(find.text('You’re on the move. SawAI waits until you park.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Learned: routines in plain words, and a place can be named', (tester) async {
     final repo = FakeRepo(items: day);
     await pump(tester, 'en', repo);
-    final link = find.text('Routines and places');
-    await tester.scrollUntilVisible(link, 200);
-    expect(find.text('3 places · 2 routines'), findsOneWidget);
-    await tester.tap(link);
-    await tester.pumpAndSettle();
+    await tab(tester, 'Learned');
 
     expect(find.text('Home → Campus'), findsOneWidget);
     expect(
@@ -320,11 +427,7 @@ void main() {
 
   testWidgets('Learned in Arabic reads right to left', (tester) async {
     await pump(tester, 'ar', FakeRepo(items: day));
-    final link = find.text('العادات والأماكن');
-    await tester.scrollUntilVisible(link, 200);
-    expect(find.text('3 أماكن · عادتان'), findsOneWidget);
-    await tester.tap(link);
-    await tester.pumpAndSettle();
+    await tab(tester, 'ما تعلّمه');
     expect(find.text('البيت ← الجامعة'), findsOneWidget);
     expect(
       find.text(
@@ -335,7 +438,135 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('Privacy: every request that left the phone, and delete', (tester) async {
+    final repo = FakeRepo(items: day)
+      ..sentLog = [
+        SentRecord(
+          at: DateTime(2026, 12, 18, 15, 36),
+          service: 'googleTraffic',
+          payload: '33.837,35.541 → 33.846,35.902',
+          ok: false,
+          fromPlace: 2,
+          toPlace: 1,
+        ),
+        SentRecord(
+          at: DateTime(2026, 12, 18, 15, 35),
+          service: 'osrm',
+          payload: '33.837,35.541 → 33.846,35.902',
+          ok: true,
+          fromPlace: 2,
+          toPlace: 1,
+        ),
+      ];
+    await pump(tester, 'en', repo);
+    await tab(tester, 'Privacy');
+    expect(find.text('What left your phone'), findsOneWidget);
+    final osm = find.text('OpenStreetMap · Campus → Home');
+    await tester.scrollUntilVisible(osm, 200);
+    expect(find.text('Fri 18/12 · 3:35 PM · sent 33.837,35.541 → 33.846,35.902'), findsOneWidget);
+    expect(
+      find.text('Fri 18/12 · 3:36 PM · sent 33.837,35.541 → 33.846,35.902 · failed'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('2 requests in all.'), findsOneWidget);
+
+    final delete = find.text('Delete all trip data');
+    await tester.scrollUntilVisible(delete, 200);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -200));
+    await tester.pumpAndSettle();
+    await tester.tap(delete);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    expect(repo.deletedAll, isTrue);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Privacy with nothing sent, in Arabic', (tester) async {
+    await pump(tester, 'ar', FakeRepo(items: day));
+    await tab(tester, 'الخصوصية');
+    expect(find.text('ما خرج من هاتفك'), findsOneWidget);
+    expect(find.text('لم يخرج شيء من هاتفك.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Settings: suggestions, the goal, permissions, and the language', (tester) async {
+    final repo = FakeRepo(items: day);
+    await pump(tester, 'en', repo);
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    expect(find.text('No goal'), findsOneWidget);
+
+    await tester.tap(find.byType(AppSwitch));
+    await tester.pumpAndSettle();
+    expect(repo.suggestOn, isFalse);
+
+    final notifications = find.text('Notifications');
+    await tester.scrollUntilVisible(notifications, 200);
+    expect(find.text('Allowed'), findsOneWidget, reason: 'location only');
+    expect(find.text('Not allowed'), findsOneWidget);
+    expect(find.text('Restricted'), findsOneWidget);
+    await tester.tap(notifications);
+    await tester.pumpAndSettle();
+    expect(repo.granted, contains(Perm.notifications));
+    expect(find.text('Allowed'), findsNWidgets(2));
+
+    await tester.ensureVisible(find.text('Language'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Language'));
+    await tester.pumpAndSettle();
+    expect(find.text('اللغة'), findsOneWidget);
+    expect(find.text('العربية'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('First run: what SawAI does, the data, then permissions and recording', (
+    tester,
+  ) async {
+    final repo = FakeRepo(items: day, onboardedFlag: false);
+    await pump(tester, 'en', repo);
+    expect(find.text('Your road assistant for everyday trips in Lebanon.'), findsOneWidget);
+    await tester.tap(find.text('Get started'));
+    await tester.pumpAndSettle();
+    expect(find.text('How SawAI helps'), findsOneWidget);
+    expect(find.text('It speaks when you’re parked'), findsOneWidget);
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    expect(find.text('Leaves only if you allow it'), findsOneWidget);
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    expect(find.text('Three permissions'), findsOneWidget);
+    expect(find.text('Location · Required'), findsOneWidget);
+
+    await tester.tap(find.text('Start recording'));
+    await tester.pumpAndSettle();
+    expect(repo.running, isTrue);
+    expect(repo.onboardedFlag, isTrue);
+    expect(find.text('Privacy'), findsOneWidget, reason: 'the tabs are showing');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('First run in Arabic, and "Not now" leaves recording off', (tester) async {
+    final repo = FakeRepo(items: day, onboardedFlag: false);
+    await pump(tester, 'ar', repo);
+    expect(find.text('مساعدك على الطريق في رحلاتك اليومية في لبنان.'), findsOneWidget);
+    for (final label in ['لنبدأ', 'متابعة', 'متابعة']) {
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('ثلاثة أذونات'), findsOneWidget);
+    await tester.tap(find.text('ليس الآن'));
+    await tester.pumpAndSettle();
+    expect(repo.running, isFalse);
+    expect(repo.onboardedFlag, isTrue);
+    expect(find.text('التسجيل متوقف'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  /// Opens a row of the Learned tab, such as Drive times or Suggestions.
   Future<void> openDriveTimes(WidgetTester tester, String label) async {
+    final arabic = RegExp('[\u0600-\u06FF]').hasMatch(label);
+    await tab(tester, arabic ? 'ما تعلّمه' : 'Learned');
     final link = find.text(label);
     await tester.scrollUntilVisible(link, 200);
     // Bring it clear of the screen edge before tapping.

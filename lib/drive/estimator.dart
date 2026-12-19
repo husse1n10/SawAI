@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart' show debugPrint;
 
 import '../learn/places.dart';
+import '../privacy/sent.dart';
 import '../trips/store.dart';
 import 'compare.dart';
 import 'history.dart';
@@ -65,8 +66,13 @@ class Estimator {
   }
 
   Future<bool> _ask(RouteProvider provider, Place from, Place to, DateTime at) async {
+    final a = LatLng(from.lat, from.lng);
+    final b = LatLng(to.lat, to.lng);
+    var ok = false;
     try {
-      final r = await provider.route(LatLng(from.lat, from.lng), LatLng(to.lat, to.lng));
+      final r = await provider.route(a, b);
+      // An answer, even "no route": the request worked.
+      ok = true;
       if (r == null) return false;
       await _store.addEstimate(
         Estimate(
@@ -83,6 +89,18 @@ class Estimator {
       // Offline, a server error or a bad key: skip it, try again next time.
       debugPrint('SawAI drive times: ${provider.source.name}: $e');
       return false;
+    } finally {
+      // Logged whether it worked or not: either way it left the phone.
+      await _store.logSent(
+        SentRecord(
+          at: DateTime.now(),
+          service: provider.source.name,
+          payload: '${a.coarseLat},${a.coarseLng} → ${b.coarseLat},${b.coarseLng}',
+          ok: ok,
+          fromPlace: from.id,
+          toPlace: to.id,
+        ),
+      );
     }
   }
 }

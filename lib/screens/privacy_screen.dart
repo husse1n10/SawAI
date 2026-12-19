@@ -1,0 +1,222 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../home/views.dart';
+import '../l10n/strings.dart';
+import '../privacy/sent.dart';
+import '../theme/app_theme.dart';
+import '../trips/logger_repo.dart';
+import '../widgets/common.dart';
+import 'parts.dart';
+
+/// Privacy: recording on or off, every request that left the phone, and
+/// export and delete.
+class PrivacyScreen extends StatefulWidget {
+  const PrivacyScreen({
+    super.key,
+    required this.repo,
+    required this.live,
+    required this.onToggle,
+    required this.onFix,
+    required this.onChanged,
+  });
+
+  final LoggerRepo repo;
+  final Live live;
+  final VoidCallback onToggle;
+  final Future<void> Function() onFix;
+  final VoidCallback onChanged;
+
+  @override
+  State<PrivacyScreen> createState() => _PrivacyScreenState();
+}
+
+class _PrivacyScreenState extends State<PrivacyScreen> {
+  PrivacyView _v = PrivacyView.empty;
+  bool _checking = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void didUpdateWidget(PrivacyScreen old) {
+    super.didUpdateWidget(old);
+    if (widget.live.version != old.live.version) _load();
+  }
+
+  Future<void> _load() async {
+    final v = await widget.repo.privacyView();
+    if (mounted) setState(() => _v = v);
+  }
+
+  Future<void> _setOnline(bool on) async {
+    await widget.repo.setOnlineEstimates(on);
+    await _load();
+    if (!on) return;
+    setState(() => _checking = true);
+    try {
+      if (await widget.repo.fetchEstimates() > 0) widget.onChanged();
+    } on Object catch (e) {
+      debugPrint('SawAI drive times: $e');
+    } finally {
+      if (mounted) setState(() => _checking = false);
+    }
+  }
+
+  Future<void> _confirmDelete() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(context.tr(S.deleteConfirmTitle)),
+        content: Text(context.tr(S.deleteConfirmBody)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(context.tr(S.cancel)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: TextButton.styleFrom(foregroundColor: AppColors.redInk),
+            child: Text(context.tr(S.delete)),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await widget.repo.deleteAll();
+    widget.onChanged();
+    if (mounted) showAppSnack(context, context.tr(S.deleted));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final live = widget.live;
+    const indent = Gap.l + 30 + Gap.m;
+    return Scaffold(
+      backgroundColor: AppColors.bg,
+      body: SafeArea(
+        child: RefreshIndicator(
+          color: AppColors.ink,
+          onRefresh: _load,
+          child: ListView(
+            padding: const EdgeInsets.only(bottom: Gap.xxl),
+            children: [
+              PageHeader(
+                title: context.tr(S.privacyTitle),
+                large: true,
+                back: false,
+                subtitle: Padding(
+                  padding: const EdgeInsets.only(top: Gap.xs),
+                  child: Text(
+                    context.tr(S.privacySub),
+                    style: AppText.of(context, 15, color: AppColors.ink2),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Gap.page),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const SizedBox(height: Gap.l),
+                    SectionLabel(context.tr(S.recordingLabel)),
+                    RecordingCard(
+                      running: live.running,
+                      state: live.state,
+                      summary: _v.today,
+                      busy: live.busy,
+                      onToggle: widget.onToggle,
+                    ),
+                    if (live.problem case final p?) ...[
+                      const SizedBox(height: Gap.s),
+                      ProblemNote(problem: p, onOpen: widget.onFix),
+                    ],
+                    const SizedBox(height: Gap.xxl),
+                    SectionLabel(context.tr(S.leftPhone)),
+                    ListGroup(
+                      children: [
+                        ListRow(
+                          title: context.tr(S.onlineTitle),
+                          subtitle: context.tr(_checking ? S.checkingOnline : S.onlineSub),
+                          trailing: AppSwitch(
+                            value: _v.online,
+                            onChanged: _setOnline,
+                            semanticLabel: context.tr(S.onlineTitle),
+                          ),
+                          chevron: false,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: Gap.m),
+                    if (_v.sent.isEmpty)
+                      Text(context.tr(S.nothingLeft), style: context.tBody)
+                    else ...[
+                      ListGroup(
+                        children: [for (final r in _v.sent) _SentRow(r: r, view: _v)],
+                      ),
+                      const SizedBox(height: Gap.s),
+                      Text(context.tr(S.sentTotal(_v.sentTotal)), style: context.tSmall),
+                    ],
+                    const SizedBox(height: Gap.xxl),
+                    SectionLabel(context.tr(S.yourData)),
+                    ListGroup(
+                      dividerIndent: indent,
+                      children: [
+                        ListRow(
+                          leading: const RowIcon(AppIcons.arrowOut),
+                          title: context.tr(S.exportData),
+                          subtitle: context.tr(S.exportSub),
+                          onTap: widget.repo.export,
+                        ),
+                        ListRow(
+                          leading: const RowIcon(AppIcons.trash, color: AppColors.redInk),
+                          title: context.tr(S.deleteAll),
+                          titleColor: AppColors.redInk,
+                          onTap: _confirmDelete,
+                          chevron: false,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: Gap.m),
+                    Text(context.tr(S.storedHere), style: context.tSmall),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One request: to whom, between which places, and exactly what it carried.
+class _SentRow extends StatelessWidget {
+  const _SentRow({required this.r, required this.view});
+
+  final SentRecord r;
+  final PrivacyView view;
+
+  @override
+  Widget build(BuildContext context) {
+    final service = switch (r.service) {
+      'osrm' => S.srcOsrm,
+      'google' => S.srcGoogle,
+      'googleTraffic' => S.srcTraffic,
+      final other => Bi.same(other),
+    };
+    final arrow = context.isRtl ? '←' : '→';
+    final places =
+        '${context.tr(view.learned.label(r.fromPlace))} $arrow '
+        '${context.tr(view.learned.label(r.toPlace))}';
+    final when = '${context.tr(S.weekdayShort(r.at.weekday))} ${r.at.day}/${r.at.month}';
+    final facts = [
+      '$when · ${timeOf(context, r.at)}',
+      context.tr(S.sentWhat(r.payload)),
+      if (!r.ok) context.tr(S.failed),
+    ];
+    return ListRow(title: '${context.tr(service)} · $places', subtitle: facts.join(' · '));
+  }
+}

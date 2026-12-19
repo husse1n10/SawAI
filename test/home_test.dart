@@ -1,0 +1,143 @@
+// Home's "what's happening now", on Maya's simulated month.
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sawai/drive/route_time.dart';
+import 'package:sawai/home/now.dart';
+import 'package:sawai/learn/learned.dart';
+import 'package:sawai/learn/places.dart';
+import 'package:sawai/suggest/record.dart';
+import 'package:sawai/trips/store.dart';
+
+import 'support/maya.dart';
+
+final month = maya(days: 35);
+
+/// What the phone would have stored by [t].
+LearnData asOf(DateTime t) => LearnData(
+  places: const [],
+  visits: [
+    for (final v in month.visits)
+      if (v.arrive.isBefore(t))
+        Visit(
+          placeId: v.placeId,
+          arrive: v.arrive,
+          leave: v.leave != null && v.leave!.isBefore(t) ? v.leave : null,
+          byCar: v.byCar,
+        ),
+  ],
+  trips: [
+    for (final x in month.trips)
+      if (!x.end.isAfter(t)) x,
+  ],
+  daysRecorded: 35,
+);
+
+HomeNow at(
+  DateTime t, {
+  List<SuggestionRecord> today = const [],
+  int? homeBy,
+  bool suggestionsOn = true,
+}) {
+  final d = asOf(t);
+  return homeNow(
+    now: t,
+    running: true,
+    data: d,
+    learned: Learned.from(d, t),
+    estimates: const [],
+    homeBy: homeBy,
+    today: today,
+    suggestionsOn: suggestionsOn,
+  );
+}
+
+SuggestionRecord pharmacyToday(DateTime made) => SuggestionRecord(
+  id: 1,
+  madeAt: made,
+  at: campusId,
+  stop: pharmacyId,
+  dest: homeId,
+  departAt: made,
+  arriveAt: made,
+  promised: made,
+  dwell: const Duration(minutes: 8),
+  weekdays: const {DateTime.friday},
+);
+
+void main() {
+  test('recording off: nothing to work out', () {
+    final d = asOf(DateTime(2026, 12, 31, 15));
+    final h = homeNow(
+      now: DateTime(2026, 12, 31, 15),
+      running: false,
+      data: d,
+      learned: Learned.from(d, DateTime(2026, 12, 31, 15)),
+      estimates: const [],
+      homeBy: null,
+      today: const [],
+    );
+    expect(h.activity, Activity.off);
+    expect(h.hush, isNull);
+  });
+
+  test('nothing recorded yet: waiting', () {
+    expect(at(DateTime(2026, 11, 29, 12)).activity, Activity.waiting);
+  });
+
+  test('the first days: parked, but still learning', () {
+    final h = at(DateTime(2026, 12, 1, 12));
+    expect(h.activity, Activity.parked);
+    expect(h.next, isNull);
+    expect(h.hush, Hush.learning);
+  });
+
+  test('a Thursday on campus: the drive home, and why SawAI is quiet', () {
+    final h = at(DateTime(2026, 12, 31, 15));
+    expect(h.activity, Activity.parked);
+    expect(h.place, campusId);
+    final next = h.next!;
+    expect(next.to, homeId);
+    expect(next.usual.hour * 60 + next.usual.minute, inInclusiveRange(15 * 60 + 55, 16 * 60 + 15));
+    expect(next.leaveAt, next.usual, reason: 'not missed yet');
+    expect(next.leg!.source, DriveSource.history);
+    expect(next.leg!.duration, const Duration(minutes: 70));
+    expect(next.arriveAt, next.usual.add(const Duration(minutes: 70)));
+    expect(h.spare(homeId, next.arriveAt!), isNull, reason: 'no goal set');
+    expect(h.hush, Hush.noPlan, reason: 'more than 30 min before leaving');
+
+    expect(at(DateTime(2026, 12, 31, 15, 50)).hush, Hush.noErrand);
+  });
+
+  test('a Friday on campus: SawAI would speak, unless told not to', () {
+    final t = DateTime(2027, 1, 1, 15, 10);
+    final h = at(t);
+    expect(h.next!.to, pharmacyId);
+    expect(h.hush, isNull, reason: 'the suggestion is due');
+    expect(at(t, today: [pharmacyToday(t)]).hush, Hush.alreadySuggested);
+    expect(at(t, suggestionsOn: false).hush, Hush.suggestionsOff);
+    expect(at(t, homeBy: 16 * 60 + 30).hush, Hush.wouldBeLate);
+  });
+
+  test('driving on a Friday: probably to the pharmacy, with an arrival time', () {
+    final h = at(DateTime(2027, 1, 1, 16));
+    expect(h.activity, Activity.moving);
+    expect(h.hush, Hush.moving);
+    final d = h.drive!;
+    expect(d.from, campusId);
+    expect(d.to, pharmacyId, reason: 'Friday\'s routine, not the usual drive home');
+    expect(d.leg!.duration, const Duration(minutes: 60));
+    expect(d.arriveAt, d.since.add(const Duration(minutes: 60)));
+  });
+
+  test('just home on a Thursday: the arrival, against the goal', () {
+    final h = at(DateTime(2026, 12, 31, 17, 30), homeBy: 18 * 60);
+    expect(h.activity, Activity.parked);
+    expect(h.place, homeId);
+    final a = h.arrival!;
+    expect(a.from, campusId);
+    expect(a.took, const Duration(minutes: 70));
+    expect(h.spare(homeId, a.at)!.inMinutes, inInclusiveRange(35, 55));
+    expect(h.spare(campusId, a.at), isNull, reason: 'the goal is about home');
+    expect(at(DateTime(2026, 12, 31, 18, 30)).arrival, isNull, reason: 'over half an hour ago');
+  });
+}

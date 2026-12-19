@@ -1,0 +1,232 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+
+import '../l10n/strings.dart';
+import '../theme/app_theme.dart';
+import '../trips/logger_repo.dart';
+import '../trips/logger_service.dart';
+import 'home_screen.dart';
+import 'learned_screen.dart';
+import 'parts.dart';
+import 'privacy_screen.dart';
+
+/// The three tabs, and the recording state they share.
+///
+/// The shell listens to the recording service and bumps [Live.version]
+/// whenever data may have changed; each tab reloads its own data then.
+class AppShell extends StatefulWidget {
+  const AppShell({
+    super.key,
+    required this.repo,
+    required this.onToggleLanguage,
+    this.initialProblem,
+  });
+
+  final LoggerRepo repo;
+  final VoidCallback onToggleLanguage;
+
+  /// Why recording didn't start at the end of the first run, if it didn't.
+  final StartProblem? initialProblem;
+
+  @override
+  State<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
+  int _tab = 0;
+  late Live _live = Live(problem: widget.initialProblem);
+  Timer? _tick;
+  DateTime _lastRefresh = DateTime(0);
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    widget.repo.listen(_onData);
+    _refresh();
+    // Keeps "still here", the next drive and the quiet reason current.
+    _tick = Timer.periodic(const Duration(seconds: 30), (_) => _refresh());
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    widget.repo.unlisten(_onData);
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _refresh();
+  }
+
+  void _onData(Object data) {
+    if (data is! Map) return;
+    final s = data[LoggerMsg.state];
+    if (s is String && s != _live.state && mounted) _set(state: s);
+    // A suggestion was made or answered from the notification.
+    if (data.containsKey(LoggerMsg.suggestion)) {
+      _refresh();
+      return;
+    }
+    // A fix arrives every 10 s while moving; reload at most every 5 s.
+    if (DateTime.now().difference(_lastRefresh) > const Duration(seconds: 5)) _refresh();
+  }
+
+  void _set({bool? running, String? state, bool? busy, StartProblem? problem, bool clear = false}) {
+    setState(
+      () => _live = Live(
+        running: running ?? _live.running,
+        state: state ?? _live.state,
+        busy: busy ?? _live.busy,
+        problem: clear ? null : problem ?? _live.problem,
+        version: _live.version + 1,
+      ),
+    );
+  }
+
+  Future<void> _refresh() async {
+    _lastRefresh = DateTime.now();
+    final running = await widget.repo.isRunning();
+    if (mounted) _set(running: running, clear: running);
+  }
+
+  Future<void> _toggle() async {
+    if (_live.busy) return;
+    _set(busy: true);
+    StartProblem? problem;
+    if (_live.running) {
+      await widget.repo.stop();
+    } else {
+      problem = switch (await widget.repo.start(arabic: context.isAr)) {
+        StartResult.ok => null,
+        StartResult.locationOff => StartProblem.locationOff,
+        StartResult.denied => StartProblem.denied,
+        StartResult.failed => StartProblem.failed,
+      };
+    }
+    final running = await widget.repo.isRunning();
+    if (!mounted) return;
+    _set(
+      running: running,
+      busy: false,
+      state: running ? null : 'waiting',
+      problem: problem,
+      clear: problem == null,
+    );
+  }
+
+  Future<void> _fix() => _live.problem == StartProblem.locationOff
+      ? widget.repo.openLocationSettings()
+      : widget.repo.openAppSettings();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.bg,
+      body: IndexedStack(
+        index: _tab,
+        children: [
+          HomeScreen(
+            repo: widget.repo,
+            live: _live,
+            onToggle: _toggle,
+            onFix: _fix,
+            onChanged: _refresh,
+            onToggleLanguage: widget.onToggleLanguage,
+          ),
+          LearnedScreen(repo: widget.repo, version: _live.version, onChanged: _refresh),
+          PrivacyScreen(
+            repo: widget.repo,
+            live: _live,
+            onToggle: _toggle,
+            onFix: _fix,
+            onChanged: _refresh,
+          ),
+        ],
+      ),
+      bottomNavigationBar: _TabBar(index: _tab, onTap: (i) => setState(() => _tab = i)),
+    );
+  }
+}
+
+class _TabBar extends StatelessWidget {
+  const _TabBar({required this.index, required this.onTap});
+
+  final int index;
+  final ValueChanged<int> onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final bottom = MediaQuery.paddingOf(context).bottom;
+    Widget item(int i, IconData icon, IconData selected, Bi label) => Expanded(
+      child: _TabItem(
+        icon: index == i ? selected : icon,
+        label: context.tr(label),
+        selected: index == i,
+        onTap: () => onTap(i),
+      ),
+    );
+    return Container(
+      decoration: const BoxDecoration(
+        color: AppColors.card,
+        border: Border(top: BorderSide(color: AppColors.line, width: 0.8)),
+      ),
+      padding: EdgeInsets.only(bottom: bottom),
+      child: SizedBox(
+        height: 56,
+        child: Row(
+          children: [
+            // Outline when idle, filled when selected.
+            item(0, AppIcons.tabHome, AppIcons.tabHomeFill, S.navHome),
+            item(1, AppIcons.learned, AppIcons.learnedFill, S.navLearned),
+            item(2, AppIcons.privacy, AppIcons.privacyFill, S.navPrivacy),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TabItem extends StatelessWidget {
+  const _TabItem({
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = selected ? AppColors.ink : const Color(0xFF9A9A9A);
+    return Semantics(
+      selected: selected,
+      button: true,
+      label: label,
+      child: InkResponse(
+        onTap: onTap,
+        radius: 32,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, color: color, size: 26),
+            const SizedBox(height: 3),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppText.of(context, 10.5, weight: FontWeight.w500, color: color, height: 1.15),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

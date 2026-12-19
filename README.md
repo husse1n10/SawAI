@@ -12,6 +12,10 @@ When you're parked and about to leave, it can suggest a usual stop, such as
 "You can stop at the pharmacy and still be home by 5:55", and stays quiet when
 it isn't sure of the time.
 
+The app has three tabs: Home (today, the next drive and any suggestion),
+Learned (routines and places) and Privacy (recording, every request that left
+the phone, export and delete), in English and Arabic.
+
 ## Run
 
 Needs Flutter 3.47+ and an Android phone with USB debugging turned on.
@@ -21,8 +25,8 @@ flutter pub get
 flutter run
 ```
 
-Tap **Start recording**, allow location, then go about your day. A notification
-shows while recording is on.
+Go through the first-run screens, tap **Start recording**, allow location, then
+go about your day. A notification shows while recording is on.
 
 Google drive times need a Google Routes API key at build time:
 
@@ -33,7 +37,7 @@ flutter run --release --dart-define=GOOGLE_ROUTES_KEY=your-key
 Restrict the key to the Routes API and set a daily quota in the Google Cloud
 console. Without a key, drive times are compared with your past drives and
 OpenStreetMap only. Online estimates stay off until you turn them on in
-**Drive times**.
+**Privacy** or **Drive times**.
 
 ## Test
 
@@ -56,11 +60,18 @@ flutter test
   unit-tested with canned responses.
 - `lib/suggest/`: the suggestion rules, and a replay of them over the recorded
   days. Pure Dart, unit-tested on a simulated month of drives.
+- `lib/home/now.dart`: what Home shows right now (parked, driving, just
+  arrived, the next drive, why SawAI is quiet). Pure Dart, unit-tested.
+- `lib/privacy/sent.dart`: the log of every request that left the phone.
+- `lib/screens/app_shell.dart`: the three tabs and the recording state they
+  share.
+- `lib/screens/home_screen.dart`, `privacy_screen.dart`,
+  `settings_screen.dart`, `onboarding_screen.dart`: the tabs, Settings and
+  the first-run guide.
 - `lib/screens/suggestions_screen.dart`: the "be home by" goal, the rules, the
   replay results, recent suggestions and places turned off.
 - `lib/screens/learned_screen.dart`: routines and places, with renaming.
 - `lib/screens/drive_times_screen.dart`: accuracy per source, recent drives,
   and the switch for online estimates.
-- `lib/screens/logger_screen.dart`: status, today's timeline, export and delete.
 - `lib/theme`, `lib/widgets`, `lib/l10n`: the design system, ported from the
   prototype.

@@ -1,0 +1,30 @@
+/// One request that left the phone, kept so the Privacy tab can show
+/// exactly what was sent, and to whom.
+class SentRecord {
+  const SentRecord({
+    this.id = 0,
+    required this.at,
+    required this.service,
+    required this.payload,
+    required this.ok,
+    this.fromPlace,
+    this.toPlace,
+  });
+
+  final int id;
+  final DateTime at;
+
+  /// Who it went to: a `DriveSource` name for drive times.
+  final String service;
+
+  /// Everything in the request that came from the phone, besides the
+  /// service's address: for drive times, two points rounded to about 100 m.
+  final String payload;
+
+  /// False when the request failed. It was still sent.
+  final bool ok;
+
+  /// The places the points belong to, for showing names instead of numbers.
+  final int? fromPlace;
+  final int? toPlace;
+}

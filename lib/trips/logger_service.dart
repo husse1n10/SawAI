@@ -5,12 +5,12 @@ import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 
-import '../drive/compare.dart';
 import '../drive/estimator.dart';
 import '../drive/google_routes.dart';
 import '../l10n/strings.dart';
 import '../learn/learned.dart';
 import '../learn/places.dart';
+import '../suggest/context.dart';
 import '../suggest/engine.dart';
 import '../suggest/record.dart';
 import 'geo.dart';
@@ -33,6 +33,12 @@ abstract final class LoggerMsg {
 
   /// Saved setting: the user's "be home by" goal, minutes after midnight.
   static const homeByKey = 'home_by';
+
+  /// Saved setting: false when the user turned suggestions off.
+  static const suggestKey = 'suggestions_on';
+
+  /// Saved setting: true once the first-run screens are done.
+  static const onboardedKey = 'onboarded';
 
   /// Service → UI: {'suggestion': id}, a new suggestion was made.
   static const suggestion = 'suggestion';
@@ -251,6 +257,7 @@ class LoggerTaskHandler extends TaskHandler {
   Future<void> _checkSuggestion(int stayId, DateTime now) async {
     final store = _store;
     if (store == null) return;
+    if (!(await FlutterForegroundTask.getData<bool>(key: LoggerMsg.suggestKey) ?? true)) return;
     final at = await store.placeOfStay(stayId);
     if (at == null) return;
     final data = await store.learnData();
@@ -258,21 +265,14 @@ class LoggerTaskHandler extends TaskHandler {
     final estimates = await store.estimates();
     final today = await store.suggestions(since: DateTime(now.year, now.month, now.day));
     final decision = decide(
-      SuggestInput(
+      suggestInputFor(
         at: at,
         now: now,
-        routines: learned.routines,
-        kinds: learned.kinds,
-        trips: data.trips,
-        visits: data.visits,
+        data: data,
+        learned: learned,
         estimates: estimates,
-        comparison: DriveComparison.from(data.trips, estimates),
         homeBy: await FlutterForegroundTask.getData<int>(key: LoggerMsg.homeByKey),
-        turnedOff: {
-          for (final p in data.places)
-            if (p.noSuggest) p.id,
-        },
-        suggestedToday: {for (final s in today) s.stop},
+        today: today,
       ),
     );
     if (decision is! Speak) return;
