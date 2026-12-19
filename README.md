@@ -1,7 +1,13 @@
 # SawAI
 
 A proactive, privacy-first road assistant for everyday trips in Lebanon.
-Final-year project. The plan is in [docs/PLAN.md](docs/PLAN.md).
+Final-year project, Antonine University, 2026–27, by Roni Abou Ezzi, Hussein
+Hamdan and Georges Abdelsater, supervised by Dr. Anthony Tannoury. The plan is
+in [docs/PLAN.md](docs/PLAN.md).
+
+**Status:** the foundation is built: milestones 1–6, and the study set up for
+milestone 7. All of it is tested on simulated drives; none of it has run on
+real drives yet. See [Next](#next) for what each of us builds on top.
 
 Built so far: the trip logger records where you drive and stop and keeps the data
 encrypted on the phone. From that, SawAI finds your places (home, campus) and your
@@ -70,6 +76,36 @@ flutter test tool/study_sim_test.dart                                 # simulate
 python evaluation/analyze.py evaluation/sim                           # -> evaluation/results-sim
 python evaluation/analyze.py                                          # real reports -> evaluation/results
 ```
+
+## Next
+
+Following the task allocation in the proposal. Hussein tests on a Samsung,
+Roni on an iPhone.
+
+| Who | Area | Next |
+|---|---|---|
+| Roni | iOS, maps, security, server model | Send Google requests through the server so the key isn't in the app; run the model with llama.cpp; check every request with a network inspector; iOS, or agree with the supervisor to drop it. |
+| Georges | Interface, voice, offers, usability | Voice input on the phone (sherpa-onnx); a signed offer catalog; budget and opening hours in the stop ranking; the user trials. |
+| Hussein | Android, routines, need estimation | A need score that weighs recent trips more, with a "defer" outcome; turn off Android backups. |
+
+Before any of that: a week or two of real drives on the Samsung, to catch
+logger and stop-detection problems early. Samsung is one of the brands that
+stop background apps to save battery, so it is a good first test.
+
+## Working on it
+
+- One branch per feature, merged into `main` through a pull request. Run
+  every test before opening it.
+- Format only the files you changed (`dart format <files>`, line width 100).
+- Every string the user sees goes in `lib/l10n/strings.dart`, in English and
+  Arabic. Check Arabic screens for mixed-direction text (codes, numbers).
+- Database changes go in a new schema version in `lib/trips/store.dart`, with
+  its own migration. Never edit an old one: phones already have that data.
+- Anything new that leaves the phone is logged in the privacy log
+  (`lib/privacy/sent.dart`) with exactly what it carried, and stays off until
+  the user turns it on.
+- No keys in the code or in commits: the app gets them through
+  `--dart-define`, the server through environment variables.
 
 ## Layout
 
