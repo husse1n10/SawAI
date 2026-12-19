@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Online drive-time estimates, only when the user turns them on. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <!-- Trip recording. Location is only read while the recording service
          runs, which the user starts and can see in the notification. -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />

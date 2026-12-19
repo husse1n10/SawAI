@@ -146,10 +146,11 @@ List<Routine> findRoutines({
 
 DateTime _later(DateTime a, DateTime b) => a.isAfter(b) ? a : b;
 
-int _minute(DateTime t) => t.hour * 60 + t.minute;
+/// Minutes after midnight.
+int minuteOf(DateTime t) => t.hour * 60 + t.minute;
 
-/// Distance between two times of day, across midnight too.
-int _clockGap(int a, int b) {
+/// Distance in minutes between two times of day, across midnight too.
+int clockGap(int a, int b) {
   final d = (a - b).abs();
   return d < 720 ? d : 1440 - d;
 }
@@ -162,10 +163,10 @@ List<List<T>> _byTimeOfDay<T>(List<T> items, DateTime Function(T) at, int window
   while (left.isNotEmpty) {
     var best = <T>[];
     for (final a in left) {
-      final m = _minute(at(a));
+      final m = minuteOf(at(a));
       final g = [
         for (final b in left)
-          if (_clockGap(_minute(at(b)), m) <= window) b,
+          if (clockGap(minuteOf(at(b)), m) <= window) b,
       ];
       if (g.length > best.length) best = g;
     }
@@ -196,11 +197,11 @@ Set<int> _weekdayPattern(Set<DateTime> days) {
 /// Median time of day, measured around the first item so a group that
 /// spans midnight still averages correctly.
 int _medianMinute(List<DateTime> times) {
-  final anchor = _minute(times.first);
+  final anchor = minuteOf(times.first);
   final offsets = [
     for (final t in times)
       () {
-        var d = _minute(t) - anchor;
+        var d = minuteOf(t) - anchor;
         if (d > 720) d -= 1440;
         if (d < -720) d += 1440;
         return d;

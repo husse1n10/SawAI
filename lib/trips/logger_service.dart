@@ -3,7 +3,10 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:http/http.dart' as http;
 
+import '../drive/estimator.dart';
+import '../drive/google_routes.dart';
 import '../l10n/strings.dart';
 import 'geo.dart';
 import 'segmenter.dart';
@@ -19,6 +22,9 @@ abstract final class LoggerMsg {
 
   /// Saved setting: 'en' or 'ar', so the notification matches the app.
   static const langKey = 'lang';
+
+  /// Saved setting: true when the user allowed online drive-time estimates.
+  static const onlineKey = 'online_estimates';
 }
 
 /// Starts and stops the recording service from the UI.
@@ -139,7 +145,38 @@ class LoggerTaskHandler extends TaskHandler {
     _sendState();
   }
 
-  Future<void> _apply(List<SegmentEvent> events) async => _store?.apply(events);
+  Future<void> _apply(List<SegmentEvent> events) async {
+    final store = _store;
+    if (store == null) return;
+    await store.apply(events);
+    _estimateAfter(store, events);
+  }
+
+  /// Online drive-time estimates, if the user turned them on: live traffic
+  /// for where the driver is probably heading on leaving a place, and fixed
+  /// estimates for a pair of places driven between for the first time.
+  /// Runs on the side, so a slow network never holds up recording.
+  void _estimateAfter(TripStore store, List<SegmentEvent> events) {
+    final leftStay = [
+      for (final e in events)
+        if (e case StayEnded(:final stay)) stay.id,
+    ].nonNulls.firstOrNull;
+    final drove = events.any((e) => e is TripEnded && e.trip.mode == TripMode.drive);
+    if (leftStay == null && !drove) return;
+    unawaited(() async {
+      if (await FlutterForegroundTask.getData<bool>(key: LoggerMsg.onlineKey) != true) return;
+      final client = http.Client();
+      try {
+        final estimator = Estimator(store, onlineProviders(client));
+        if (leftStay != null) await estimator.atDeparture(leftStay, DateTime.now());
+        if (drove) await estimator.fillTimeless();
+      } on Object catch (e) {
+        debugPrint('SawAI drive times: $e');
+      } finally {
+        client.close();
+      }
+    }());
+  }
 
   @override
   void onRepeatEvent(DateTime timestamp) {

@@ -1,10 +1,17 @@
 // The real recording path on an unencrypted desktop SQLite:
 // fixes → segmenter → store → places → routines.
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:path/path.dart' as p;
+import 'package:sawai/drive/compare.dart';
+import 'package:sawai/drive/estimator.dart';
+import 'package:sawai/drive/google_routes.dart';
+import 'package:sawai/drive/route_time.dart';
 import 'package:sawai/learn/places.dart';
 import 'package:sawai/learn/routines.dart';
 import 'package:sawai/trips/geo.dart';
@@ -16,7 +23,7 @@ import 'support/sim.dart';
 
 late Directory tmp;
 
-Future<Database> openV2(String path) => databaseFactoryFfiNoIsolate.openDatabase(
+Future<Database> openCurrent(String path) => databaseFactoryFfiNoIsolate.openDatabase(
   path,
   options: OpenDatabaseOptions(
     // Thousands of single inserts; skip the disk sync the phone would do.
@@ -54,7 +61,7 @@ void main() {
     'a recorded week becomes places, home, campus and commute routines',
     timeout: const Timeout(Duration(minutes: 2)),
     () async {
-      final db = await openV2(p.join(tmp.path, 'week.db'));
+      final db = await openCurrent(p.join(tmp.path, 'week.db'));
       addTearDown(db.close);
       final store = TripStore.forDatabase(db);
       final seg = Segmenter();
@@ -106,7 +113,7 @@ void main() {
     }
     await v1.close();
 
-    final db = await openV2(path);
+    final db = await openCurrent(path);
     addTearDown(db.close);
     final places = await db.query('places', orderBy: 'id');
     expect(places.map((r) => r['visits']), [3, 2]);
@@ -114,8 +121,113 @@ void main() {
     expect(stays.map((r) => r['place_id']), [1, 2, 1, 2, 1]);
   });
 
+  test('upgrading a version 2 database adds the estimates table', () async {
+    final path = p.join(tmp.path, 'v2.db');
+    final v2 = await databaseFactoryFfiNoIsolate.openDatabase(
+      path,
+      options: OpenDatabaseOptions(version: 2, onCreate: TripStore.onCreate),
+    );
+    final before = await v2.rawQuery("SELECT name FROM sqlite_master WHERE type = 'table'");
+    expect(before.map((r) => r['name']), isNot(contains('estimates')));
+    await v2.insert('places', {'lat': home.$1, 'lng': home.$2, 'visits': 4});
+    await v2.close();
+
+    final db = await openCurrent(path);
+    addTearDown(db.close);
+    final store = TripStore.forDatabase(db);
+    expect((await store.learnData()).places.single.visits, 4);
+    await store.addEstimate(
+      Estimate(
+        source: DriveSource.osrm,
+        fromPlace: 1,
+        toPlace: 2,
+        askedAt: DateTime(2026, 12, 1, 8),
+        duration: const Duration(minutes: 41, seconds: 30),
+        distanceM: 52000,
+      ),
+    );
+    final e = (await store.estimates()).single;
+    expect(e.source, DriveSource.osrm);
+    expect(e.duration, const Duration(minutes: 41, seconds: 30));
+    expect(e.askedAt, DateTime(2026, 12, 1, 8));
+  });
+
+  test(
+    'online estimates: one request per pair, live traffic on leaving, then compared',
+    timeout: const Timeout(Duration(minutes: 2)),
+    () async {
+      final db = await openCurrent(p.join(tmp.path, 'estimates.db'));
+      addTearDown(db.close);
+      final store = TripStore.forDatabase(db);
+      final seg = Segmenter();
+      for (final f in recordedWeek()) {
+        await store.addFix(f);
+        await store.apply(seg.add(f));
+      }
+
+      final hosts = <String>[];
+      final client = MockClient((req) async {
+        hosts.add(req.url.host);
+        if (req.url.host == 'router.project-osrm.org') {
+          return http.Response(
+            jsonEncode({
+              'code': 'Ok',
+              'routes': [
+                {'duration': 2400.0, 'distance': 52000.0},
+              ],
+            }),
+            200,
+          );
+        }
+        return http.Response(
+          jsonEncode({
+            'routes': [
+              {'duration': '3900s', 'distanceMeters': 52000},
+            ],
+          }),
+          200,
+        );
+      });
+      final estimator = Estimator(
+        store,
+        onlineProviders(client, key: 'test-key'),
+        osrmGap: Duration.zero,
+      );
+
+      // Two pairs (home → campus, campus → home), two fixed sources.
+      expect(await estimator.fillTimeless(), 4);
+      expect(hosts.where((h) => h.contains('osrm')), hasLength(2));
+      expect(await estimator.fillTimeless(), 0, reason: 'already asked');
+
+      final data = await store.learnData();
+      final homeId = data.places
+          .firstWhere((pl) => distanceM(pl.lat, pl.lng, home.$1, home.$2) < 50)
+          .id;
+      final campusId = data.places.firstWhere((pl) => pl.id != homeId).id;
+      final homeStay =
+          (await db.query(
+                'stays',
+                where: 'place_id = ?',
+                whereArgs: [homeId],
+                limit: 1,
+              )).single['id']!
+              as int;
+      expect(await estimator.atDeparture(homeStay, DateTime(2026, 12, 7, 7, 46)), 1);
+      final live = (await store.estimates()).where((e) => e.source == DriveSource.googleTraffic);
+      expect(live.single.fromPlace, homeId);
+      expect(live.single.toPlace, campusId);
+
+      final c = DriveComparison.from(data.trips, await store.estimates());
+      expect(c.drives, hasLength(10));
+      expect(c.accuracy[DriveSource.osrm]!.drives, 10);
+      expect(c.accuracy[DriveSource.google]!.drives, 10);
+      // The first drive each way has nothing before it.
+      expect(c.accuracy[DriveSource.history]!.drives, 8);
+    },
+  );
+
   test('renaming, export quoting and delete all', () async {
-    final db = await openV2(p.join(tmp.path, 'names.db'));
+    final db = await openCurrent(p.join(tmp.path, 'names.db'));
     addTearDown(db.close);
     final store = TripStore.forDatabase(db);
     final seg = Segmenter();

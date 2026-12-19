@@ -8,6 +8,8 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite_sqlcipher/sqflite.dart';
 
+import '../drive/compare.dart';
+import '../drive/route_time.dart';
 import '../learn/places.dart';
 import '../learn/routines.dart';
 import 'geo.dart';
@@ -73,11 +75,14 @@ class LearnData {
   final int daysRecorded;
 }
 
-/// Encrypted on-device store for raw fixes, stays and trips.
+/// Encrypted on-device store for raw fixes, stays, trips, places and
+/// drive-time estimates.
 ///
 /// The SQLCipher key is random, created once, and kept in the Android
-/// Keystore through flutter_secure_storage. Nothing leaves the phone except
-/// through [exportCsv], which the user starts.
+/// Keystore through flutter_secure_storage. The store sends nothing
+/// anywhere: data leaves the phone only through [exportCsv], which the user
+/// starts, and the online drive-time comparison, which the user turns on and
+/// which sends two rounded points per request (see `lib/drive`).
 ///
 /// The UI and the recording service run in two Flutter engines in the same
 /// process. The plugin shares one native connection per path between them,
@@ -114,7 +119,8 @@ class TripStore {
   // ── Schema ──────────────────────────────────────────────────────────
 
   /// 1: fixes, stays, trips. 2: places, and each stay's place.
-  static const schemaVersion = 2;
+  /// 3: online drive-time estimates.
+  static const schemaVersion = 3;
 
   @visibleForTesting
   static Future<void> createV1(Database db) async {
@@ -143,7 +149,7 @@ class TripStore {
   }
 
   static Future<void> onUpgrade(Database db, int from, int to) async {
-    if (from < 2) {
+    if (from < 2 && to >= 2) {
       await db.execute(
         'CREATE TABLE places(id INTEGER PRIMARY KEY AUTOINCREMENT, lat REAL NOT NULL, '
         'lng REAL NOT NULL, visits INTEGER NOT NULL, name TEXT)',
@@ -156,6 +162,14 @@ class TripStore {
         final place = await _assignPlace(db, r['lat']! as double, r['lng']! as double);
         await db.update('stays', {'place_id': place}, where: 'id = ?', whereArgs: [r['id']]);
       }
+    }
+    if (from < 3 && to >= 3) {
+      await db.execute(
+        'CREATE TABLE estimates(id INTEGER PRIMARY KEY AUTOINCREMENT, source TEXT NOT NULL, '
+        'from_place INTEGER NOT NULL, to_place INTEGER NOT NULL, asked_at INTEGER NOT NULL, '
+        'duration_s REAL NOT NULL, distance_m REAL)',
+      );
+      await db.execute('CREATE INDEX estimates_pair ON estimates(from_place, to_place)');
     }
   }
 
@@ -269,6 +283,15 @@ class TripStore {
     'to_stay': t.to.id,
   });
 
+  Future<void> addEstimate(Estimate e) => _db.insert('estimates', {
+    'source': e.source.name,
+    'from_place': e.fromPlace,
+    'to_place': e.toPlace,
+    'asked_at': e.askedAt.millisecondsSinceEpoch,
+    'duration_s': e.duration.inMilliseconds / 1000,
+    'distance_m': e.distanceM,
+  });
+
   // ── Reads (UI) ──────────────────────────────────────────────────────
 
   Future<DaySummary> summary(DateTime since) async {
@@ -361,6 +384,24 @@ class TripStore {
     );
   }
 
+  Future<List<Estimate>> estimates() async => [
+    for (final r in await _db.query('estimates', orderBy: 'asked_at'))
+      Estimate(
+        source: DriveSource.values.byName(r['source']! as String),
+        fromPlace: r['from_place']! as int,
+        toPlace: r['to_place']! as int,
+        askedAt: DateTime.fromMillisecondsSinceEpoch(r['asked_at']! as int),
+        duration: Duration(milliseconds: ((r['duration_s']! as num) * 1000).round()),
+        distanceM: (r['distance_m'] as num?)?.toDouble(),
+      ),
+  ];
+
+  /// The place a stored stay belongs to.
+  Future<int?> placeOfStay(int stayId) async {
+    final r = await _db.query('stays', columns: ['place_id'], where: 'id = ?', whereArgs: [stayId]);
+    return r.isEmpty ? null : r.single['place_id'] as int?;
+  }
+
   /// Empty or null [name] goes back to SawAI's own name for the place.
   Future<void> renamePlace(int id, String? name) => _db.update(
     'places',
@@ -376,12 +417,21 @@ class TripStore {
     if (dir.existsSync()) dir.deleteSync(recursive: true);
     dir.createSync(recursive: true);
     final files = <File>[];
-    for (final table in const ['fixes', 'stays', 'trips', 'places']) {
+    for (final table in const ['fixes', 'stays', 'trips', 'places', 'estimates']) {
       final rows = await _db.query(table);
       final cols = switch (table) {
         'fixes' => const ['t', 'lat', 'lng', 'acc', 'speed'],
         'stays' => const ['id', 'arrive', 'leave', 'lat', 'lng', 'place_id'],
         'places' => const ['id', 'lat', 'lng', 'visits', 'name'],
+        'estimates' => const [
+          'id',
+          'source',
+          'from_place',
+          'to_place',
+          'asked_at',
+          'duration_s',
+          'distance_m',
+        ],
         _ => const ['id', 'start_t', 'end_t', 'dist', 'max_speed', 'mode', 'from_stay', 'to_stay'],
       };
       final out = StringBuffer()..writeln(cols.join(','));
@@ -400,6 +450,7 @@ class TripStore {
     await tx.delete('stays');
     await tx.delete('trips');
     await tx.delete('places');
+    await tx.delete('estimates');
   });
 }
 

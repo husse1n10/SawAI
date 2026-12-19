@@ -4,6 +4,8 @@ import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sawai/drive/compare.dart';
+import 'package:sawai/drive/route_time.dart';
 import 'package:sawai/learn/learned.dart';
 import 'package:sawai/learn/places.dart';
 import 'package:sawai/learn/routines.dart';
@@ -11,6 +13,7 @@ import 'package:sawai/main.dart';
 import 'package:sawai/trips/logger_repo.dart';
 import 'package:sawai/trips/segmenter.dart';
 import 'package:sawai/trips/store.dart';
+import 'package:sawai/widgets/common.dart';
 
 class FakeRepo extends LoggerRepo {
   FakeRepo({this.items = const []});
@@ -53,6 +56,53 @@ class FakeRepo extends LoggerRepo {
       ),
     ],
   );
+
+  bool online = false;
+  int fetches = 0;
+
+  /// Three morning drives home → campus; OSRM answers once online is on.
+  @override
+  Future<DriveTimes> driveTimes() async {
+    TripRecord drive(DateTime start, int minutes) => TripRecord(
+      fromPlace: 1,
+      toPlace: 2,
+      start: start,
+      end: start.add(Duration(minutes: minutes)),
+    );
+    final trips = [
+      drive(DateTime(2026, 12, 14, 7, 50), 72),
+      drive(DateTime(2026, 12, 15, 7, 52), 68),
+      drive(DateTime(2026, 12, 16, 7, 48), 80),
+    ];
+    final estimates = [
+      if (online)
+        Estimate(
+          source: DriveSource.osrm,
+          fromPlace: 1,
+          toPlace: 2,
+          askedAt: DateTime(2026, 12, 16, 9),
+          duration: const Duration(minutes: 40),
+        ),
+    ];
+    return DriveTimes(
+      comparison: DriveComparison.from(trips, estimates),
+      learned: await learned(),
+      online: online,
+      googleReady: false,
+    );
+  }
+
+  @override
+  Future<bool> onlineEstimates() async => online;
+
+  @override
+  Future<void> setOnlineEstimates(bool on) async => online = on;
+
+  @override
+  Future<int> fetchEstimates() async {
+    fetches++;
+    return online ? 1 : 0;
+  }
 
   @override
   Future<void> renamePlace(int id, String? name) async {
@@ -198,6 +248,76 @@ void main() {
       ),
       findsOneWidget,
     );
+    expect(tester.takeException(), isNull);
+  });
+
+  Future<void> openDriveTimes(WidgetTester tester, String label) async {
+    final link = find.text(label);
+    await tester.scrollUntilVisible(link, 200);
+    // Bring it clear of the screen edge before tapping.
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -200));
+    await tester.pumpAndSettle();
+    await tester.tap(link);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('Drive times: accuracy per source, and online comparison off until turned on', (
+    tester,
+  ) async {
+    final repo = FakeRepo(items: day);
+    await pump(tester, 'en', repo);
+    await openDriveTimes(tester, 'Drive times');
+
+    // Past drives: +4 min on Tuesday, −10 min on Wednesday.
+    expect(
+      find.text('Typically off by 7\u00A0min · usually 3\u00A0min too short\nCompared on 2 drives'),
+      findsOneWidget,
+    );
+    expect(find.text('Off. Turn on the comparison below.'), findsOneWidget);
+    expect(find.text('Not set up: this build has no Google API key.'), findsNWidgets(2));
+    expect(repo.fetches, 0, reason: 'nothing is sent while it is off');
+
+    final toggle = find.byType(AppSwitch);
+    await tester.scrollUntilVisible(toggle, 200);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(repo.online, isTrue);
+    expect(repo.fetches, 1);
+    await tester.scrollUntilVisible(find.text('OpenStreetMap'), -200);
+    expect(
+      find.text(
+        'Typically off by 32\u00A0min · usually 32\u00A0min too short\nCompared on 3 drives',
+      ),
+      findsOneWidget,
+    );
+
+    // Newest first. The first drive has no earlier one to learn from.
+    final first = find.text(
+      'Mon 14/12 · 7:50 AM · took 1\u00A0h\u00A012\u00A0min\nOSM 40\u00A0min',
+    );
+    await tester.scrollUntilVisible(first, 200);
+    expect(first, findsOneWidget);
+    expect(
+      find.text(
+        'Wed 16/12 · 7:48 AM · took 1\u00A0h\u00A020\u00A0min\n'
+        'Past drives 1\u00A0h\u00A010\u00A0min · OSM 40\u00A0min',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Home → Campus'), findsNWidgets(3));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Drive times in Arabic', (tester) async {
+    await pump(tester, 'ar', FakeRepo(items: day));
+    await openDriveTimes(tester, 'مدة القيادة');
+    expect(find.text('رحلاتك السابقة'), findsOneWidget);
+    expect(
+      find.text('الفرق المعتاد 7\u00A0د · أقصر عادةً بـ3\u00A0د\nقورن على رحلتين'),
+      findsOneWidget,
+    );
+    await tester.scrollUntilVisible(find.text('آخر الرحلات'), 200);
+    expect(find.text('البيت ← الجامعة'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 }

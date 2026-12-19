@@ -53,7 +53,10 @@ abstract final class S {
   static const walk = Bi('Walk', 'مشي');
   static const yourData = Bi('Your data', 'بياناتك');
   static const exportData = Bi('Export as CSV', 'تصدير بصيغة CSV');
-  static const exportSub = Bi('Locations, stops and drives', 'المواقع والتوقفات والرحلات');
+  static const exportSub = Bi(
+    'Locations, stops, drives and estimates',
+    'المواقع والتوقفات والرحلات والتقديرات',
+  );
   static const deleteAll = Bi('Delete all trip data', 'حذف كل بيانات الرحلات');
   static const deleteConfirmTitle = Bi('Delete all trip data?', 'حذف كل بيانات الرحلات؟');
   static const deleteConfirmBody = Bi(
@@ -62,8 +65,10 @@ abstract final class S {
   );
   static const deleted = Bi('Trip data deleted', 'تم حذف بيانات الرحلات');
   static const storedHere = Bi(
-    'Everything is stored encrypted on this phone. Nothing is uploaded.',
-    'كل شيء محفوظ مشفّرًا على هذا الهاتف. لا يُرفع أي شيء.',
+    'Everything is stored encrypted on this phone. Nothing is uploaded, unless you turn on '
+        'online maps in Drive times.',
+    'كل شيء محفوظ مشفّرًا على هذا الهاتف. لا يُرفع أي شيء، إلا إذا فعّلت الخرائط على الإنترنت '
+        'في مدة القيادة.',
   );
   static const needLocation = Bi(
     'SawAI needs location access to record trips. You can allow it in Settings.',
@@ -127,6 +132,9 @@ abstract final class S {
   ];
   static const _dayAr = ['الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد'];
 
+  /// "Mon" / "الاثنين".
+  static Bi weekdayShort(int weekday) => Bi(_dayEn[weekday - 1], _dayAr[weekday - 1]);
+
   /// "Weekdays", "Fridays", "Mon, Wed".
   static Bi days(Set<int> weekdays) {
     if (weekdays.length == 7) return everyDay;
@@ -154,6 +162,76 @@ abstract final class S {
   static const learnedFoot = Bi(
     'Learned on this phone from your own trips. Deleting trip data forgets all of it.',
     'تعلّمه SawAI على هذا الهاتف من رحلاتك. حذف بيانات الرحلات يمحو كل ذلك.',
+  );
+
+  // ── Drive times ─────────────────────────────────────────────────────
+  static const driveTimes = Bi('Drive times', 'مدة القيادة');
+  static const driveTimesRow = Bi('How close each estimate gets', 'مدى دقّة كل تقدير');
+  static const driveTimesSub = Bi(
+    'How close each estimate came to how long your drives really took.',
+    'مدى قرب كل تقدير من المدة الفعلية لرحلاتك.',
+  );
+  static const accuracy = Bi('Accuracy', 'الدقة');
+  static const srcHistory = Bi('Your past drives', 'رحلاتك السابقة');
+  static const srcOsrm = Bi('OpenStreetMap', 'OpenStreetMap');
+  static const srcGoogle = Bi('Google, without traffic', 'Google، من دون حركة السير');
+  static const srcTraffic = Bi('Google, live traffic', 'Google، مع حركة السير');
+  static const shortHistory = Bi('Past drives', 'رحلاتك السابقة');
+  static const shortOsrm = Bi('OSM', 'OSM');
+  static const shortGoogle = Bi('Google', 'Google');
+  static const shortTraffic = Bi('Google traffic', 'Google مع السير');
+  static Bi offBy(Duration d) => d.inMinutes < 1
+      ? const Bi('Typically off by under a minute', 'الفرق المعتاد أقل من دقيقة')
+      : Bi('Typically off by ${duration(d).en}', 'الفرق المعتاد ${duration(d).ar}');
+
+  /// Which way a source leans: [bias] is estimate minus the real time.
+  static Bi lean(Duration bias) {
+    if (bias.inMinutes.abs() < 1) return const Bi('right on average', 'دقيق في المتوسط');
+    final d = duration(bias.abs());
+    return bias.isNegative
+        ? Bi('usually ${d.en} too short', 'أقصر عادةً بـ${d.ar}')
+        : Bi('usually ${d.en} too long', 'أطول عادةً بـ${d.ar}');
+  }
+
+  static Bi comparedOn(int n) => Bi(
+    'Compared on ${_en(n, 'drive')}',
+    'قورن على ${_ar(n, 'رحلة واحدة', 'رحلتين', 'رحلات', 'رحلة')}',
+  );
+  static const needsRepeat = Bi(
+    'Needs a drive you’ve made before.',
+    'يحتاج إلى رحلة سبق أن قمت بها.',
+  );
+  static const notComparedYet = Bi('No drives compared yet.', 'لم تُقارن أي رحلة بعد.');
+  static const trafficWaiting = Bi(
+    'Asked as you leave a place. None compared yet.',
+    'يُطلب عند مغادرتك مكانًا. لم تُقارن أي رحلة بعد.',
+  );
+  static const onlineIsOff = Bi(
+    'Off. Turn on the comparison below.',
+    'متوقف. فعّل المقارنة أدناه.',
+  );
+  static const needsKey = Bi(
+    'Not set up: this build has no Google API key.',
+    'غير مُعدّ: هذا الإصدار بلا مفتاح Google API.',
+  );
+  static const onlineTitle = Bi('Compare with online maps', 'المقارنة مع الخرائط على الإنترنت');
+  static const onlineSub = Bi(
+    'Sends the two ends of a drive, rounded to about 100 m. No name, account or history.',
+    'يرسل طرفَي الرحلة مقرّبين إلى نحو 100 م، من دون اسم أو حساب أو سجلّ.',
+  );
+  static const checkingOnline = Bi('Checking online maps…', 'جارٍ التحقق من الخرائط على الإنترنت…');
+  static const recentDrives = Bi('Recent drives', 'آخر الرحلات');
+  static Bi took(Bi d) => Bi('took ${d.en}', 'استغرقت ${d.ar}');
+  static const noEstimates = Bi('No estimates for this drive.', 'لا تقديرات لهذه الرحلة.');
+  static const noDrivesYet = Bi(
+    'No drives to compare yet. Drive times are compared once you’ve driven between two of your places.',
+    'لا رحلات للمقارنة بعد. تُقارن المدة بعد أن تقود بين مكانين من أماكنك.',
+  );
+  static const driveTimesFoot = Bi(
+    'Estimates from your past drives are worked out on this phone and never sent. '
+        'Routes © OpenStreetMap contributors, through OSRM.',
+    'تُحسب التقديرات من رحلاتك السابقة على هذا الهاتف ولا تُرسل. '
+        'المسارات © مساهمو OpenStreetMap، عبر OSRM.',
   );
 
   /// "1 visit", "3 visits".

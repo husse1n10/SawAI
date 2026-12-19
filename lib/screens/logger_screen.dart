@@ -12,6 +12,7 @@ import '../learn/places.dart';
 import '../trips/store.dart';
 import '../widgets/buttons.dart';
 import '../widgets/common.dart';
+import 'drive_times_screen.dart';
 import 'learned_screen.dart';
 
 /// First real screen: records trips in the background and shows today's
@@ -194,6 +195,7 @@ class _LoggerScreenState extends State<LoggerScreen> with WidgetsBindingObserver
               const SizedBox(height: Gap.xxl),
               SectionLabel(context.tr(S.learnedTitle)),
               ListGroup(
+                dividerIndent: Gap.l + 30 + Gap.m,
                 children: [
                   ListRow(
                     leading: const RowIcon(AppIcons.learned),
@@ -209,6 +211,14 @@ class _LoggerScreenState extends State<LoggerScreen> with WidgetsBindingObserver
                       );
                       _load(); // a place may have been renamed
                     },
+                  ),
+                  ListRow(
+                    leading: const RowIcon(AppIcons.clock),
+                    title: context.tr(S.driveTimes),
+                    subtitle: context.tr(S.driveTimesRow),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(builder: (_) => DriveTimesScreen(repo: widget.repo)),
+                    ),
                   ),
                 ],
               ),
