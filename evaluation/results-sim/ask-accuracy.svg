@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="276" viewBox="0 0 760 276" font-family="Helvetica, Arial, sans-serif">
+<title>Parsing the question set</title>
+<rect width="760" height="276" fill="#ffffff"/>
+<text x="16.0" y="24.0" font-size="15" fill="#191919" text-anchor="start" font-weight="bold">Parsing the question set</text>
+<text x="16.0" y="43.0" font-size="12" fill="#666666" text-anchor="start" font-weight="normal">Phone parser: 120 held-out questions, frozen before either parser was run on them.</text>
+<line x1="96.0" x2="96.0" y1="64" y2="224" stroke="#ececec" stroke-width="1"/>
+<text x="96.0" y="240.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal">0%</text>
+<line x1="217.6" x2="217.6" y1="64" y2="224" stroke="#ececec" stroke-width="1"/>
+<text x="217.6" y="240.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal">20%</text>
+<line x1="339.2" x2="339.2" y1="64" y2="224" stroke="#ececec" stroke-width="1"/>
+<text x="339.2" y="240.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal">40%</text>
+<line x1="460.8" x2="460.8" y1="64" y2="224" stroke="#ececec" stroke-width="1"/>
+<text x="460.8" y="240.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal">60%</text>
+<line x1="582.4" x2="582.4" y1="64" y2="224" stroke="#ececec" stroke-width="1"/>
+<text x="582.4" y="240.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal">80%</text>
+<line x1="704.0" x2="704.0" y1="64" y2="224" stroke="#ececec" stroke-width="1"/>
+<text x="704.0" y="240.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal">100%</text>
+<text x="400.0" y="258.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="normal">Questions given the right type (%)</text>
+<text x="86.0" y="83.0" font-size="12" fill="#191919" text-anchor="end" font-weight="normal">English</text>
+<path d="M96.0,72.0 h345.6 a4,4 0 0 1 4,4 v6.0 a4,4 0 0 1 -4,4 h-345.6 z" fill="#257de0"/>
+<text x="451.6" y="83.0" font-size="11" fill="#666666" text-anchor="start" font-weight="normal">58%</text>
+<text x="86.0" y="115.0" font-size="12" fill="#191919" text-anchor="end" font-weight="normal">Arabic</text>
+<path d="M96.0,104.0 h381.1 a4,4 0 0 1 4,4 v6.0 a4,4 0 0 1 -4,4 h-381.1 z" fill="#257de0"/>
+<text x="487.1" y="115.0" font-size="11" fill="#666666" text-anchor="start" font-weight="normal">63%</text>
+<text x="86.0" y="147.0" font-size="12" fill="#191919" text-anchor="end" font-weight="normal">Lebanese</text>
+<path d="M96.0,136.0 h506.7 a4,4 0 0 1 4,4 v6.0 a4,4 0 0 1 -4,4 h-506.7 z" fill="#257de0"/>
+<text x="612.7" y="147.0" font-size="11" fill="#666666" text-anchor="start" font-weight="normal">84%</text>
+<text x="86.0" y="179.0" font-size="12" fill="#191919" text-anchor="end" font-weight="normal">Arabizi</text>
+<path d="M96.0,168.0 h214.9 a4,4 0 0 1 4,4 v6.0 a4,4 0 0 1 -4,4 h-214.9 z" fill="#257de0"/>
+<text x="320.9" y="179.0" font-size="11" fill="#666666" text-anchor="start" font-weight="normal">36%</text>
+<text x="86.0" y="211.0" font-size="12" fill="#191919" text-anchor="end" font-weight="normal">All</text>
+<path d="M96.0,200.0 h360.8 a4,4 0 0 1 4,4 v6.0 a4,4 0 0 1 -4,4 h-360.8 z" fill="#257de0"/>
+<text x="466.8" y="211.0" font-size="11" fill="#666666" text-anchor="start" font-weight="normal">60%</text>
+</svg>

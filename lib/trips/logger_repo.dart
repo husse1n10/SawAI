@@ -1,8 +1,10 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
+import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../ask/answer.dart';
@@ -21,6 +23,9 @@ import '../learn/routines.dart';
 import '../stops/corridor.dart';
 import '../stops/offers.dart';
 import '../stops/poi.dart';
+import '../study/recording.dart';
+import '../study/records.dart';
+import '../study/report.dart';
 import '../suggest/record.dart';
 import '../suggest/replay.dart';
 import '../suggest/views.dart';
@@ -92,17 +97,27 @@ class LoggerRepo {
     final r = redact(text, learned, now);
     Map<String, Object?>? parsed;
     String? sent;
+    var source = AskSource.local;
     final server = _server;
     if (server != null && await askOnline()) {
       parsed = await server.parse(r, lang: arabic ? 'ar' : 'en');
       sent = r.text;
+      source = parsed == null ? AskSource.fallback : AskSource.online;
     }
     parsed ??= parseLocally(r, now: now);
+    final question = resolve(parsed, r, learned);
+    // In study mode, the redacted question and how it was understood.
+    final askId = await studyCode() == null
+        ? null
+        : await store.logAsk(
+            AskRecord(at: now, redacted: r.text, ask: question.ask.name, source: source),
+          );
 
     final here = homeNow.place;
     return AskReply(
+      askId: askId,
       answer(
-        resolve(parsed, r, learned),
+        question,
         AskContext(
           now: now,
           home: homeNow,
@@ -121,6 +136,67 @@ class LoggerRepo {
       ),
       learned: learned,
       sent: sent,
+    );
+  }
+
+  /// "Did this answer your question?", in study mode.
+  Future<void> rateAnswer(int askId, {required bool helped}) async =>
+      (await TripStore.open()).rateAsk(askId, helped: helped);
+
+  // ── Study ───────────────────────────────────────────────────────────
+
+  /// The participant code, or null when not taking part in the study.
+  Future<String?> studyCode() => FlutterForegroundTask.getData<String>(key: LoggerMsg.studyKey);
+
+  Future<void> setStudyCode(String? code) => code == null
+      ? FlutterForegroundTask.removeData(key: LoggerMsg.studyKey)
+      : FlutterForegroundTask.saveData(key: LoggerMsg.studyKey, value: code);
+
+  /// Everything the study report is made from. Only what the participant
+  /// shares leaves the phone.
+  Future<StudyDraft> studyDraft() async {
+    final now = DateTime.now();
+    final store = await TripStore.open();
+    final data = await store.learnData();
+    final estimates = await store.estimates();
+    final goal = await homeBy();
+    return StudyDraft(
+      participant: await studyCode() ?? '',
+      made: now,
+      recording: recordingStats(
+        await store.sessions(),
+        await store.fixTimes(),
+        running: await isRunning(),
+        now: now,
+      ),
+      data: data,
+      learned: Learned.from(data, now),
+      comparison: DriveComparison.from(data.trips, estimates),
+      suggestions: await store.suggestions(),
+      replay: replay(data, estimates, homeBy: goal),
+      asks: await store.asks(),
+      sent: await store.sent(limit: null),
+      settings: {
+        'suggestions': await suggestionsOn(),
+        'homeBy': goal != null,
+        'onlineEstimates': await onlineEstimates(),
+        'askOnline': await askOnline(),
+        'downloads': await downloadsOn(),
+        'readAloud': await readAloud(),
+      },
+    );
+  }
+
+  /// Opens the share sheet with the report the participant reviewed.
+  Future<void> shareStudyReport(String json, String participant) async {
+    final dir = await getTemporaryDirectory();
+    final file = File('${dir.path}/sawai_study_$participant.json');
+    await file.writeAsString(json);
+    await SharePlus.instance.share(
+      ShareParams(
+        files: [XFile(file.path, mimeType: 'application/json')],
+        subject: 'SawAI study report $participant',
+      ),
     );
   }
 
@@ -268,6 +344,7 @@ class LoggerRepo {
       homeBy: await homeBy(),
       suggestionsOn: await suggestionsOn(),
       readAloud: await readAloud(),
+      studyCode: await studyCode(),
       granted: {
         if (location == LocationPermission.whileInUse || location == LocationPermission.always)
           Perm.location,

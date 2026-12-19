@@ -1,0 +1,202 @@
+% Made by evaluation/analyze.py. Needs \usepackage{booktabs}.
+% SIMULATED DATA: made by tool/study_sim_test.dart to test this analysis. Not results.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Recording (simulated data, not results)}
+\label{tab:recording}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Participant & Days & Hours & Sessions & Ended unexpectedly & Restarted by Android & Gaps over 5 min & Gap time (min) & Lost after kill (min) \\
+\midrule
+P01 & 35 & 866.0 & 1 & 0 & 0 & 10 & 196.0 & 0.0 \\
+P02 & 35 & 866.0 & 1 & 0 & 0 & 31 & 630.0 & 0.0 \\
+P03 & 35 & 866.0 & 1 & 0 & 0 & 10 & 215.0 & 0.0 \\
+P04 & 29 & 721.7 & 13 & 12 & 6 & 15 & 332.0 & 8658.0 \\
+P05 & 35 & 866.0 & 1 & 0 & 0 & 20 & 442.0 & 0.0 \\
+P06 & 33 & 817.9 & 5 & 4 & 2 & 13 & 254.0 & 2885.0 \\
+\midrule
+Total & 202 & 5003.6 & 22 & 16 & 8 & 99 & 2069.0 & 11543.0 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+{\footnotesize Days: days with at least one stop recorded. A session ends unexpectedly when Android stops the app without it being turned off.}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{What SawAI learned (RQ1) (simulated data, not results)}
+\label{tab:learning}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Participant & Places & Home found & Campus/work found & Routines & Right & Wrong & Not checked \\
+\midrule
+P01 & 4 & yes & yes & 4 & 4 & 0 & 0 \\
+P02 & 4 & yes & yes & 9 & 6 & 1 & 2 \\
+P03 & 4 & yes & yes & 5 & 2 & 0 & 3 \\
+P04 & 4 & yes & yes & 5 & 5 & 0 & 0 \\
+P05 & 4 & yes & yes & 4 & 3 & 0 & 1 \\
+P06 & 4 & yes & yes & 6 & 5 & 1 & 0 \\
+\midrule
+Total & 24 & 6/6 & 6/6 & 33 & 25 & 2 & 6 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+{\footnotesize Routines the drivers judged right: 25 of 27 (93\%).}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Drive-time estimates against real drives (RQ2) (simulated data, not results)}
+\label{tab:drive-times}
+\begin{tabular}{lrrrrr}
+\toprule
+Source & Participants & Drives & Median absolute error (min) & Median bias (min) & Range of participant medians (min) \\
+\midrule
+Own past drives & 6 & 317 & 1.4 & -0.1 & 0.7 to 2.4 \\
+OSRM & 6 & 351 & 6.5 & -6.5 & 3.0 to 12.5 \\
+Google & 2 & 134 & 1.3 & -1.3 & 1.1 to 3.0 \\
+Google, traffic & 2 & 134 & 0.9 & -0.2 & 0.7 to 1.2 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+{\footnotesize Error = estimate $-$ real drive time, pooled over all drives; negative means the estimate was too short. Own past drives: only drives finished before.}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Suggestions in the field (RQ3) (simulated data, not results)}
+\label{tab:suggestions}
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+Participant & Shown & Add stop & Straight home & Never & No answer & Stopped & Kept promise & Useful & Not useful & Not rated \\
+\midrule
+P01 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+P02 & 13 & 10 & 0 & 3 & 0 & 13 & 13 & 7 & 6 & 0 \\
+P03 & 2 & 1 & 0 & 1 & 0 & 2 & 2 & 2 & 0 & 0 \\
+P04 & 1 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 1 & 0 \\
+P05 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+P06 & 2 & 2 & 0 & 0 & 0 & 2 & 2 & 1 & 0 & 1 \\
+\midrule
+Total & 18 & 13 & 0 & 4 & 1 & 17 & 17 & 10 & 7 & 1 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+{\footnotesize Kept promise: arrived by the time the suggestion promised.}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Replay: what SawAI would have said on every recorded day (RQ3) (simulated data, not results)}
+\label{tab:replay}
+\begin{tabular}{lrrrrrr}
+\toprule
+Participant & Days & Suggestions & Stopped & Kept promise & Arrival error (min) & Quiet: noErrand \\
+\midrule
+P01 & 29 & 0 & 0 & 0 & – & 30 \\
+P02 & 29 & 13 & 13 & 13 & 0.8 & 26 \\
+P03 & 30 & 2 & 2 & 2 & 2.8 & 28 \\
+P04 & 15 & 1 & 0 & 0 & – & 11 \\
+P05 & 29 & 0 & 0 & 0 & – & 32 \\
+P06 & 29 & 2 & 2 & 2 & 4.5 & 24 \\
+\midrule
+Total & 161 & 18 & 17 & 17 & – & 151 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+{\footnotesize Each day is replayed with only what was known before it.}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Ask SawAI in the field (RQ5) (simulated data, not results)}
+\label{tab:ask-field}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+Participant & Questions & On the phone & Online & Fell back & Not understood & Answered & Not answered & Not rated & Shared questions \\
+\midrule
+P01 & 6 & 6 & 0 & 0 & 1 & 3 & 2 & 1 & yes \\
+P02 & 10 & 0 & 9 & 1 & 2 & 5 & 4 & 1 & yes \\
+P03 & 6 & 0 & 6 & 0 & 1 & 2 & 1 & 3 & yes \\
+P04 & 3 & 3 & 0 & 0 & 0 & 1 & 1 & 1 & no \\
+P05 & 6 & 6 & 0 & 0 & 1 & 2 & 3 & 1 & yes \\
+P06 & 8 & 8 & 0 & 0 & 0 & 7 & 0 & 1 & yes \\
+\midrule
+Total & 39 & 23 & 15 & 1 & 5 & 20 & 11 & 8 & 5/6 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+{\footnotesize Fell back: the server did not answer, so the phone parsed the question.}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{What left the phone (RQ4) (simulated data, not results)}
+\label{tab:privacy}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Participant & Ask & Google & Google, traffic & OSRM & Failed & Per day & Online estimates & Ask online \\
+\midrule
+P01 & 0 & 0 & 0 & 6 & 0 & 0.2 & no & no \\
+P02 & 10 & 6 & 78 & 6 & 4 & 2.9 & yes & yes \\
+P03 & 6 & 0 & 0 & 6 & 0 & 0.3 & no & yes \\
+P04 & 0 & 0 & 0 & 6 & 0 & 0.2 & no & no \\
+P05 & 0 & 4 & 56 & 4 & 1 & 1.8 & yes & no \\
+P06 & 0 & 0 & 0 & 6 & 0 & 0.2 & no & no \\
+\midrule
+Total & 16 & 10 & 134 & 34 & 5 & – & – & – \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+{\footnotesize Requests by service, from the in-app privacy log. Each carried only what the log shows: rounded coordinates, a redacted question, or a list name.}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Usability and trust (simulated data, not results)}
+\label{tab:questionnaire}
+\begin{tabular}{lrrrrrrrrrrr}
+\toprule
+Participant & SUS & T1 & T2 & T3 & T4 & T5 & T6 & T7 & T8 & T9 & Battery \\
+\midrule
+P01 & 65.0 & 4 & 5 & 1 & 4 & 4 & 5 & 2 & 3 & 3 & 4\% / 7 d \\
+P02 & 77.5 & 3 & 4 & 1 & 4 & 3 & 4 & 2 & 3 & 3 & 2\% / 7 d \\
+P03 & 70.0 & 5 & 3 & 2 & 5 & 4 & 4 & 2 & 3 & 5 & 2\% / 7 d \\
+P04 & 55.0 & 4 & 5 & 2 & 3 & 5 & 3 & 3 & 4 & 5 & 3\% / 7 d \\
+P05 & 85.0 & 3 & 5 & 3 & 4 & 5 & 5 & 3 & 3 & 3 & 2\% / 7 d \\
+P06 & 70.0 & 3 & 3 & 1 & 5 & 5 & 5 & 1 & 5 & 4 & 4\% / 7 d \\
+\midrule
+Median & 70.0 & 3.5 & 4.5 & 1.5 & 4.0 & 4.5 & 4.5 & 2.0 & 3.0 & 3.5 & – \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+{\footnotesize SUS 0-100 (Brooke, 1996); range 55.0 to 85.0. T1-T9: 1 strongly disagree to 5 strongly agree, items in docs/study/questionnaire.md; T3 and T7 are worded the other way round.}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Parsing the question set (RQ5)}
+\label{tab:ask-test}
+\begin{tabular}{lrrr}
+\toprule
+Language & Questions & Phone: type & Phone: all slots \\
+\midrule
+English & 40 & 23 (58\%) & 20 (50\%) \\
+Arabic & 30 & 19 (63\%) & 18 (60\%) \\
+Lebanese & 25 & 21 (84\%) & 17 (68\%) \\
+Arabizi & 25 & 9 (36\%) & 8 (32\%) \\
+All & 120 & 72 (60\%) & 63 (53\%) \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+{\footnotesize Held-out set of 120 questions, frozen before either parser was run on it (evaluation/ask/README.md). Type: the right question; all slots: also every labelled place, time, shop kind and weekday.}
+\end{table}

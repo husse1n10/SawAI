@@ -4,6 +4,7 @@ import '../home/views.dart';
 import '../l10n/strings.dart';
 import '../theme/app_theme.dart';
 import '../trips/logger_repo.dart';
+import '../widgets/buttons.dart';
 import '../widgets/common.dart';
 import 'stop_parts.dart';
 
@@ -24,6 +25,9 @@ class _Turn {
 
   final String question;
   AskReply? reply;
+
+  /// The study's "did this answer your question?", once answered.
+  bool? helped;
 }
 
 class _AskScreenState extends State<AskScreen> {
@@ -114,9 +118,17 @@ class _AskScreenState extends State<AskScreen> {
                           for (final t in _turns) ...[
                             _Question(turn: t),
                             const SizedBox(height: Gap.l),
-                            if (t.reply case final r?)
-                              _Reply(reply: r, onAsk: _send, onSpeak: _speak)
-                            else
+                            if (t.reply case final r?) ...[
+                              _Reply(reply: r, onAsk: _send, onSpeak: _speak),
+                              if (r.askId case final id?)
+                                _DidItAnswer(
+                                  helped: t.helped,
+                                  onAnswer: (helped) async {
+                                    await widget.repo.rateAnswer(id, helped: helped);
+                                    if (mounted) setState(() => t.helped = helped);
+                                  },
+                                ),
+                            ] else
                               Text(context.tr(S.askThinking), style: context.tSmall),
                             const SizedBox(height: Gap.xl),
                           ],
@@ -277,6 +289,32 @@ class _Reply extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Study mode: one tap to say whether the answer helped.
+class _DidItAnswer extends StatelessWidget {
+  const _DidItAnswer({required this.helped, required this.onAnswer});
+
+  final bool? helped;
+  final ValueChanged<bool> onAnswer;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = AppText.of(context, 13, color: AppColors.ink2);
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(start: 26 + Gap.m, top: Gap.xs),
+      child: helped != null
+          ? Text(context.tr(S.noted), style: style)
+          : Row(
+              children: [
+                Flexible(child: Text(context.tr(S.didItAnswer), style: style)),
+                const SizedBox(width: Gap.xs),
+                LinkButton(label: context.tr(S.yes), onPressed: () => onAnswer(true)),
+                LinkButton(label: context.tr(S.no), onPressed: () => onAnswer(false)),
+              ],
+            ),
     );
   }
 }

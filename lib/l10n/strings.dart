@@ -577,6 +577,62 @@ abstract final class S {
   );
   static const askHint = Bi('Ask about your drive…', 'اسأل عن رحلتك…');
   static const askSend = Bi('Send', 'إرسال');
+  // ── Study ───────────────────────────────────────────────────────────
+  static const studySection = Bi('Study', 'الدراسة');
+  static const studyTitle = Bi('Study mode', 'وضع الدراسة');
+  static const studyIsOff = Bi('Off', 'متوقف');
+  static Bi studyOnAs(String code) => Bi('On, as $code', 'مفعّل، بالرمز $code');
+  static const studyIntro = Bi(
+    'For drivers taking part in the SawAI study. While it’s on, SawAI also keeps your questions, '
+        'with places and times taken out, and asks whether each answer helped. At the end you '
+        'make a report, check everything in it, and share it yourself.',
+    'للسائقين المشاركين في دراسة SawAI. أثناء تفعيله، يحتفظ SawAI أيضًا بأسئلتك بعد حذف الأماكن '
+        'والأوقات منها، ويسألك إن كانت كل إجابة مفيدة. في النهاية تُعدّ تقريرًا، وتراجع كل ما فيه، '
+        'وتشاركه بنفسك.',
+  );
+  static const studyCode = Bi('Participant code', 'رمز المشارك');
+  static const studyCodeBad = Bi(
+    'Use the code you were given, like P03.',
+    'استخدم الرمز الذي أُعطي لك، مثل P03.',
+  );
+  static const studyJoin = Bi('Turn on study mode', 'تفعيل وضع الدراسة');
+  static const studyLeave = Bi('Turn off study mode', 'إيقاف وضع الدراسة');
+  static const makeReport = Bi('Make my study report', 'إعداد تقرير الدراسة');
+  static const reportTitle = Bi('Study report', 'تقرير الدراسة');
+  static const reportSub = Bi(
+    'Check it, then share it with the researcher. It has counts and minutes only: no locations, '
+        'place names or times of day.',
+    'راجعه، ثم شاركه مع الباحث. فيه أعداد ودقائق فقط: لا مواقع ولا أسماء أماكن ولا أوقات من اليوم.',
+  );
+
+  /// "P03 · 35 days · …". The code is isolated so that in Arabic the number
+  /// after it doesn't join it ("35 P03").
+  static Bi reportSummary(String code, int days, int drives, int suggestions, int questions) => Bi(
+    '${_iso(code)} · ${_en(days, 'day')} · ${_en(drives, 'drive')} · '
+        '${_en(suggestions, 'suggestion')} · ${_en(questions, 'question')}',
+    '${_iso(code)} · ${_ar(days, 'يوم واحد', 'يومان', 'أيام', 'يومًا')} · '
+        '${_ar(drives, 'رحلة واحدة', 'رحلتان', 'رحلات', 'رحلة')} · '
+        '${_ar(suggestions, 'اقتراح واحد', 'اقتراحان', 'اقتراحات', 'اقتراحًا')} · '
+        '${_ar(questions, 'سؤال واحد', 'سؤالان', 'أسئلة', 'سؤالًا')}',
+  );
+  static const checkRoutines = Bi('Are these your routines?', 'هل هذه عاداتك؟');
+  static const checkRoutinesSub = Bi(
+    'Mark each one. Only how many are right and wrong goes in the report.',
+    'حدّد كل واحدة. لا يدخل التقرير إلا عدد الصحيح والخطأ منها.',
+  );
+  static const right = Bi('Right', 'صحيح');
+  static const wrong = Bi('Wrong', 'خطأ');
+  static const includeQuestions = Bi('Include my questions', 'تضمين أسئلتي');
+  static const includeQuestionsSub = Bi(
+    'With places and times taken out, as below.',
+    'بعد حذف الأماكن والأوقات منها، كما في الأسفل.',
+  );
+  static const noQuestions = Bi('No questions asked yet.', 'لم تُطرح أسئلة بعد.');
+  static const fileContains = Bi('What the file contains', 'ما يحتويه الملف');
+  static const shareReport = Bi('Share report', 'مشاركة التقرير');
+  static const didItAnswer = Bi('Did this answer your question?', 'هل أجاب هذا عن سؤالك؟');
+  static const noted = Bi('Noted. Thank you.', 'سُجّل. شكرًا.');
+
   static const readAloud = Bi('Read aloud', 'اقرأ بصوت عالٍ');
   static const noVoice = Bi(
     'This phone has no voice for this language. Add one in Android’s text-to-speech settings.',

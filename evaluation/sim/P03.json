@@ -1,0 +1,271 @@
+{
+  "simulated": true,
+  "schema": 1,
+  "app": "0.7",
+  "participant": "P03",
+  "made": "2027-04-05",
+  "recording": {
+    "days": 35,
+    "hours": 866.0,
+    "sessions": 1,
+    "endedUnexpectedly": 0,
+    "restartedBySystem": 0,
+    "gaps": 10,
+    "gapMinutes": 215.0,
+    "lostAfterKillMinutes": 0.0
+  },
+  "learning": {
+    "places": 4,
+    "home": true,
+    "campus": true,
+    "routines": 5,
+    "routinesRight": 2,
+    "routinesWrong": 0,
+    "routinesNotChecked": 3
+  },
+  "drives": 65,
+  "driveTimes": {
+    "history": {
+      "drives": 59,
+      "medianAbsErrorMin": 1.6,
+      "biasMin": -0.2,
+      "errorsMin": [
+        -4.3,
+        -3.9,
+        -3.5,
+        -2.9,
+        -2.9,
+        -2.8,
+        -2.8,
+        -2.8,
+        -1.9,
+        -1.9,
+        -1.8,
+        -1.8,
+        -1.8,
+        -1.7,
+        -1.6,
+        -1.6,
+        -1.6,
+        -1.5,
+        -1.5,
+        -1.4,
+        -1.3,
+        -1.3,
+        -1.0,
+        -0.7,
+        -0.6,
+        -0.6,
+        -0.6,
+        -0.6,
+        -0.2,
+        -0.2,
+        -0.1,
+        -0.1,
+        0.1,
+        0.1,
+        0.2,
+        0.3,
+        0.5,
+        0.5,
+        0.6,
+        0.8,
+        0.9,
+        1.0,
+        1.3,
+        1.3,
+        1.4,
+        1.6,
+        1.7,
+        1.9,
+        1.9,
+        2.0,
+        2.1,
+        2.3,
+        2.4,
+        3.1,
+        3.5,
+        4.6,
+        4.7,
+        4.7,
+        5.2
+      ]
+    },
+    "osrm": {
+      "drives": 65,
+      "medianAbsErrorMin": 6.7,
+      "biasMin": -6.7,
+      "errorsMin": [
+        -11.5,
+        -10.7,
+        -10.6,
+        -10.5,
+        -10.4,
+        -10.4,
+        -10.4,
+        -10.3,
+        -10.2,
+        -9.9,
+        -9.9,
+        -9.8,
+        -9.6,
+        -9.4,
+        -9.3,
+        -9.2,
+        -9.1,
+        -9.1,
+        -8.9,
+        -8.8,
+        -8.8,
+        -8.4,
+        -8.4,
+        -8.3,
+        -8.1,
+        -8.1,
+        -7.7,
+        -7.5,
+        -7.5,
+        -7.5,
+        -7.4,
+        -7.3,
+        -6.7,
+        -6.5,
+        -6.4,
+        -6.3,
+        -6.2,
+        -6.0,
+        -5.9,
+        -5.8,
+        -5.8,
+        -5.8,
+        -5.8,
+        -5.7,
+        -5.6,
+        -5.5,
+        -5.3,
+        -5.1,
+        -4.7,
+        -4.6,
+        -4.4,
+        -4.1,
+        -4.0,
+        -4.0,
+        -3.6,
+        -3.6,
+        -3.5,
+        -3.4,
+        -3.3,
+        -3.2,
+        -3.1,
+        -2.9,
+        -2.7,
+        -2.2,
+        -2.0
+      ]
+    }
+  },
+  "suggestions": {
+    "shown": 2,
+    "answers": {
+      "add": 1,
+      "straight": 0,
+      "never": 1,
+      "none": 0
+    },
+    "stopped": 2,
+    "keptPromise": 2,
+    "useful": {
+      "yes": 2,
+      "no": 0,
+      "notAnswered": 0
+    },
+    "arrivalErrorsMin": [
+      -3.5,
+      -2.1
+    ]
+  },
+  "replay": {
+    "days": 30,
+    "suggestions": 2,
+    "stopped": 2,
+    "keptPromise": 2,
+    "typicalArrivalErrorMin": 2.8,
+    "quiet": {
+      "noErrand": 28
+    }
+  },
+  "ask": {
+    "questions": 6,
+    "source": {
+      "local": 0,
+      "online": 6,
+      "fallback": 0
+    },
+    "types": {
+      "whenLeave": 2,
+      "onTime": 2,
+      "help": 1,
+      "offers": 1
+    },
+    "notUnderstood": 1,
+    "answered": {
+      "yes": 2,
+      "no": 1,
+      "notRated": 3
+    },
+    "questionsIncluded": true,
+    "log": [
+      {
+        "text": "When should I leave for P1?",
+        "type": "whenLeave",
+        "source": "online",
+        "answered": null
+      },
+      {
+        "text": "Will I be home by T1?",
+        "type": "onTime",
+        "source": "online",
+        "answered": null
+      },
+      {
+        "text": "Will I be home by T1?",
+        "type": "onTime",
+        "source": "online",
+        "answered": true
+      },
+      {
+        "text": "When should I leave for P1?",
+        "type": "whenLeave",
+        "source": "online",
+        "answered": false
+      },
+      {
+        "text": "shu l akhbar",
+        "type": "help",
+        "source": "online",
+        "answered": null
+      },
+      {
+        "text": "Any offers on my way?",
+        "type": "offers",
+        "source": "online",
+        "answered": true
+      }
+    ]
+  },
+  "privacy": {
+    "requests": {
+      "osrm": 6,
+      "ask": 6
+    },
+    "failed": 0,
+    "perDay": 0.3
+  },
+  "settings": {
+    "suggestions": true,
+    "onlineEstimates": false,
+    "askOnline": true,
+    "downloads": true,
+    "readAloud": false
+  }
+}

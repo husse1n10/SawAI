@@ -151,7 +151,7 @@ ReplayReport replay(
         switch (decision) {
           case Speak(:final suggestion):
             suggested.add(suggestion.stop);
-            cases.add(_outcome(suggestion, t, stay, data.trips));
+            cases.add(outcomeOf(suggestion, t, stay, data.trips));
             last = null;
           case Quiet(:final reason):
             if (reason != QuietReason.noPlan && reason != QuietReason.alreadySuggested) {
@@ -166,8 +166,9 @@ ReplayReport replay(
   return ReplayReport(days: days.length, cases: cases, quiet: quiet);
 }
 
-/// What the driver did after leaving [stay].
-ReplayCase _outcome(Suggestion s, DateTime madeAt, Visit stay, List<TripRecord> trips) {
+/// What the driver did after leaving [stay]: used by the replay, and for
+/// real suggestions in the study report.
+ReplayCase outcomeOf(Suggestion s, DateTime madeAt, Visit stay, List<TripRecord> trips) {
   final left = stay.leave;
   if (left == null) return ReplayCase(suggestion: s, madeAt: madeAt);
   TripRecord? nextFrom(int place, DateTime after) {

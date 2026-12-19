@@ -58,6 +58,17 @@ Without it, those switches stay off and say why.
 ```
 flutter test
 cd server && npm test
+python -m unittest discover evaluation
+```
+
+The evaluation (milestone 7, see [docs/study/](docs/study/PROTOCOL.md)):
+
+```
+flutter test test/ask_eval_test.dart --dart-define=WRITE_EVAL=true   # phone parser on the question set
+node server/scripts/eval-parse.mjs                                    # the LLM, through a running server
+flutter test tool/study_sim_test.dart                                 # simulated drivers -> evaluation/sim
+python evaluation/analyze.py evaluation/sim                           # -> evaluation/results-sim
+python evaluation/analyze.py                                          # real reports -> evaluation/results
 ```
 
 ## Layout
@@ -85,6 +96,10 @@ cd server && npm test
   server. Pure Dart apart from the HTTP calls, unit-tested.
 - `lib/voice/voice.dart` and `android/.../MainActivity.kt`: reading aloud with
   the phone's own speech engine, on-device voices only.
+- `lib/study/`: study mode. `recording.dart` counts recording gaps and
+  unexpected stops from the logged sessions, `report.dart` builds the study
+  report (counts and minutes only) that the driver checks and shares.
+  Unit-tested.
 - `lib/stops/`: shops and offers on the way. `corridor.dart` finds shops within
   300 m of a recorded drive, `offers.dart` matches offers to places and drives.
   Pure Dart, unit-tested.
@@ -98,6 +113,8 @@ cd server && npm test
 - `lib/screens/learned_screen.dart`: routines and places, with renaming.
 - `lib/screens/drive_times_screen.dart`: accuracy per source, recent drives,
   and the switch for online estimates.
+- `lib/screens/study_screen.dart`: study mode and the report screen (check
+  routines, see the file, share it).
 - `lib/screens/splash_screen.dart` and `lib/widgets/logo_morph.dart`: the
   opening animation, the wordmark folding into the app icon while the database
   opens. A tap skips it. `android/.../values-v31/` keeps Android 12's own
@@ -107,3 +124,11 @@ cd server && npm test
 - `server/`: the SawAI server. Node, no dependencies. It names the type of a
   redacted question (Groq/Llama) and serves the offer and shop lists. It
   stores nothing.
+- `docs/study/`: the field study's protocol, consent form, participant guide,
+  questionnaire and interview guide.
+- `evaluation/`: the frozen question set and its results (`ask/`), the
+  analysis script, and the simulated dry run's reports and output (`sim/`,
+  `results-sim/`). Participants' reports go in `evaluation/reports/`, which git
+  ignores.
+- `tool/study_sim_test.dart`: the simulated dry run, six drivers over five
+  weeks through the real report code. Not part of `flutter test`.

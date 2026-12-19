@@ -79,12 +79,15 @@ class PrivacyView {
 
 /// One question and SawAI's answer.
 class AskReply {
-  const AskReply(this.answer, {required this.learned, this.sent});
+  const AskReply(this.answer, {required this.learned, this.sent, this.askId});
 
   final Answer answer;
 
   /// For place names in the answer's stops and offers.
   final Learned learned;
+
+  /// Set in study mode, to ask "Did this answer your question?".
+  final int? askId;
 
   /// The redacted question, when it was sent to the server to understand.
   final String? sent;
@@ -131,12 +134,16 @@ class SettingsView {
     required this.suggestionsOn,
     required this.granted,
     this.readAloud = false,
+    this.studyCode,
   });
 
   /// Minutes after midnight, or null for no goal.
   final int? homeBy;
   final bool suggestionsOn;
   final bool readAloud;
+
+  /// The participant code in study mode.
+  final String? studyCode;
 
   /// Which permissions are granted (battery: not restricted).
   final Set<Perm> granted;

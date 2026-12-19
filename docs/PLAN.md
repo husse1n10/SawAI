@@ -25,7 +25,7 @@ Dates are targets, to be confirmed against the faculty's FYP calendar.
 | 4 | **Suggestions** (built, waiting on real data): rule-based check of "stop at X and still be home by Y". It speaks only when parked, stays quiet when unsure, and asks once for feedback. | Replaying logged days gives sensible suggestions and few useless ones. | Mar |
 | 5 | **Real UI** (built, waiting on real data): Home, Learned and Privacy tabs on real data, plus Settings and a first-run guide, in English and Arabic (RTL). Privacy lists every request that left the phone. | The main flows work on my own recorded days on the phone. | Apr |
 | 6 | **Ask SawAI, offers, stops by category** (built, waiting on real data): questions about the driver's own drives, answered on the phone. At most the question leaves the phone, with places and times replaced by tokens, so a small server can name its type with Groq/Llama. Offers and shop lists are downloaded whole and matched on the phone. Suggestions and answers can be read aloud with on-device voices. | Works without leaking places or times. The offline parser and the LLM are compared on a set of real questions. | Apr–May |
-| 7 | **Evaluation**: a 2–3 week field study with 5–10 drivers, then the report. | Results and the report are written. | May–Jun |
+| 7 | **Evaluation** (set up, waiting on drivers): a 5-week field study with 5–10 drivers, then the report. Study mode builds a report on the phone that the driver checks and shares; a frozen question set scores both parsers; one script makes the tables and figures, tried on six simulated drivers. Protocol and participant materials in [study/](study/PROTOCOL.md). | Results and the report are written. | May–Jun |
 
 ## Decisions so far
 
@@ -80,7 +80,8 @@ Dates are targets, to be confirmed against the faculty's FYP calendar.
   - A built-in parser reads English, Arabic and Lebanese Arabizi questions
     offline. Online parsing is off until the user turns it on. Comparing the
     two on real questions is part of the evaluation.
-  - Questions and answers are kept only while the app is open.
+  - Questions and answers are kept only while the app is open, except in
+    study mode (see Evaluation).
 - **Offers and stops by category:**
   - The phone downloads the whole list for Lebanon (offers, and shops by kind
     from OpenStreetMap) and matches it itself, so the server never learns
@@ -109,6 +110,21 @@ Dates are targets, to be confirmed against the faculty's FYP calendar.
   - Every request that leaves the phone (online maps, the SawAI server) is
     logged on the phone, sent or failed, with exactly what it carried.
     Privacy shows the log and the total.
+- **Evaluation:**
+  - Study mode is opt-in, with a participant code. While it's on, the phone
+    also keeps each redacted question, its type, where it was parsed and the
+    "did this answer your question?" reply.
+  - The study report is made on the phone from counts and minutes: no
+    coordinates, place names or times of day, and questions only if the
+    driver ticks the box. The driver sees the whole file and shares it
+    themself; nothing is uploaded.
+  - Recording sessions are logged (start, stop, started again by Android), so
+    the report can count unexpected stops, gaps and lost time.
+  - Five weeks, not three: a weekly stop becomes a routine in week 3, so it can
+    only be suggested from week 4.
+  - The question set (120 questions in English, Arabic, Lebanese and Arabizi)
+    was frozen before either parser was run on it, with its SHA-256 recorded.
+    The parsers are not tuned on it.
 - **Map:** Home uses cards for now. Google's terms forbid showing Routes API
   results on a non-Google map, so the map follows from the drive-time source
   chosen in milestone 3: an offline OpenStreetMap map if past drives and OSRM
@@ -125,7 +141,8 @@ Dates are targets, to be confirmed against the faculty's FYP calendar.
 | The drive-time API is wrong or expensive for Lebanese roads | Milestone 3 compares providers on real drives before committing. First sign: OSRM gives Beirut to Zahle as 41 min, well under a usual real drive. |
 | OSRM's public server is best-effort, one request a second, and can be withdrawn | Fine for one driver's comparison. A deployment would run its own OSRM with the Lebanon map. |
 | Suggestions come too late or too often to help | Replay on the logged days before the field study: how many suggestions, how many were acted on, and how often the promised time held. |
-| The language model misreads Lebanese Arabic or Arabizi | Collect real questions from the study and score the offline parser and the LLM on them. Wrong types must give a harmless answer, never a wrong promise. |
+| The language model misreads Lebanese Arabic or Arabizi | Score the offline parser and the LLM on the frozen question set, then on the questions drivers share. Wrong types must give a harmless answer, never a wrong promise. First sign: the phone's parser gets the type right for 60% of the 120 questions, 36% in Arabizi; 32 of its 48 misses fall back to the "what I can answer" reply. |
+| Too few suggestions in five weeks to judge them | The simulated dry run: a driver whose only stop is weekly, and who skips it one time in five, got none. Recruit drivers with a stop twice a week or more, and report the replay over all recorded days alongside. |
 | OpenStreetMap misses shops in Lebanon | Check the shop lists on the roads I drive against the shops I know. First sign: 1,031 pharmacies and 1,154 fuel stations are mapped, but only 183 ATMs. |
 | Privacy and ethics approval for the study | Ask the supervisor early. Participants consent, and data stays on their phones. |
 

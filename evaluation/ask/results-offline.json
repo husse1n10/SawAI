@@ -1,0 +1,1279 @@
+{
+  "parser": "phone",
+  "now": "2026-12-31T15:00",
+  "rows": [
+    {
+      "id": "en01",
+      "lang": "en",
+      "gold": "onTime",
+      "got": "onTime",
+      "type": true,
+      "full": true,
+      "slots": {
+        "to": true,
+        "by": true
+      }
+    },
+    {
+      "id": "en02",
+      "lang": "en",
+      "gold": "onTime",
+      "got": "onTime",
+      "type": true,
+      "full": true,
+      "slots": {
+        "to": true,
+        "by": true
+      }
+    },
+    {
+      "id": "en03",
+      "lang": "en",
+      "gold": "onTime",
+      "got": "onTime",
+      "type": true,
+      "full": false,
+      "slots": {
+        "to": true,
+        "by": false
+      }
+    },
+    {
+      "id": "en04",
+      "lang": "en",
+      "gold": "onTime",
+      "got": "onTime",
+      "type": true,
+      "full": true,
+      "slots": {
+        "to": true
+      }
+    },
+    {
+      "id": "en05",
+      "lang": "en",
+      "gold": "onTime",
+      "got": "onTime",
+      "type": true,
+      "full": true,
+      "slots": {
+        "to": true,
+        "by": true
+      }
+    },
+    {
+      "id": "en06",
+      "lang": "en",
+      "gold": "whenLeave",
+      "got": "onTime",
+      "type": false,
+      "full": false,
+      "slots": {
+        "to": true,
+        "by": true
+      }
+    },
+    {
+      "id": "en07",
+      "lang": "en",
+      "gold": "whenLeave",
+      "got": "whenLeave",
+      "type": true,
+      "full": false,
+      "slots": {
+        "to": false,
+        "by": true
+      }
+    },
+    {
+      "id": "en08",
+      "lang": "en",
+      "gold": "whenLeave",
+      "got": "help",
+      "type": false,
+      "full": false,
+      "slots": {
+        "to": false
+      }
+    },
+    {
+      "id": "en09",
+      "lang": "en",
+      "gold": "whenLeave",
+      "got": "onTime",
+      "type": false,
+      "full": false,
+      "slots": {
+        "to": true,
+        "by": false
+      }
+    },
+    {
+      "id": "en10",
+      "lang": "en",
+      "gold": "whenLeave",
+      "got": "help",
+      "type": false,
+      "full": false,
+      "slots": {
+        "to": false
+      }
+    },
+    {
+      "id": "en11",
+      "lang": "en",
+      "gold": "driveTime",
+      "got": "driveTime",
+      "type": true,
+      "full": true,
+      "slots": {
+        "to": true
+      }
+    },
+    {
+      "id": "en12",
+      "lang": "en",
+      "gold": "driveTime",
+      "got": "driveTime",
+      "type": true,
+      "full": true,
+      "slots": {
+        "to": true
+      }
+    },
+    {
+      "id": "en13",
+      "lang": "en",
+      "gold": "driveTime",
+      "got": "onTime",
+      "type": false,
+      "full": false,
+      "slots": {
+        "to": false
+      }
+    },
+    {
+      "id": "en14",
+      "lang": "en",
+      "gold": "driveTime",
+      "got": "usual",
+      "type": false,
+      "full": false,
+      "slots": {
+        "to": false
+      }
+    },
+    {
+      "id": "en15",
+      "lang": "en",
+      "gold": "canStop",
+      "got": "canStop",
+      "type": true,
+      "full": true,
+      "slots": {
+        "place": true,
+        "to": true
+      }
+    },
+    {
+      "id": "en16",
+      "lang": "en",
+      "gold": "canStop",
+      "got": "onTime",
+      "type": false,
+      "full": false,
+      "slots": {
+        "place": false,
+        "to": true,
+        "by": true
+      }
+    },
+    {
+      "id": "en17",
+      "lang": "en",
+      "gold": "canStop",
+      "got": "canStop",
+      "type": true,
+      "full": true,
+      "slots": {
+        "place": true,
+        "to": true,
+        "by": true
+      }
+    },
+    {
+      "id": "en18",
+      "lang": "en",
+      "gold": "canStop",
+      "got": "canStop",
+      "type": true,
+      "full": true,
+      "slots": {
+        "category": true,
+        "to": true,
+        "by": true
+      }
+    },
+    {
+      "id": "en19",
+      "lang": "en",
+      "gold": "canStop",
+      "got": "findStop",
+      "type": false,
+      "full": false,
+      "slots": {
+        "category": true,
+        "to": true,
+        "by": true
+      }
+    },
+    {
+      "id": "en20",
+      "lang": "en",
+      "gold": "findStop",
+      "got": "canStop",
+      "type": false,
+      "full": false,
+      "slots": {
+        "category": true
+      }
+    },
+    {
+      "id": "en21",
+      "lang": "en",
+      "gold": "findStop",
+      "got": "help",
+      "type": false,
+      "full": false,
+      "slots": {
+        "category": false
+      }
+    },
+    {
+      "id": "en22",
+      "lang": "en",
+      "gold": "findStop",
+      "got": "findStop",
+      "type": true,
+      "full": true,
+      "slots": {
+        "category": true
+      }
+    },
+    {
+      "id": "en23",
+      "lang": "en",
+      "gold": "findStop",
+      "got": "canStop",
+      "type": false,
+      "full": false,
+      "slots": {
+        "category": true
+      }
+    },
+    {
+      "id": "en24",
+      "lang": "en",
+      "gold": "usual",
+      "got": "usual",
+      "type": true,
+      "full": true,
+      "slots": {
+        "place": true,
+        "weekday": true
+      }
+    },
+    {
+      "id": "en25",
+      "lang": "en",
+      "gold": "usual",
+      "got": "usual",
+      "type": true,
+      "full": true,
+      "slots": {
+        "weekday": true
+      }
+    },
+    {
+      "id": "en26",
+      "lang": "en",
+      "gold": "usual",
+      "got": "help",
+      "type": false,
+      "full": false,
+      "slots": {
+        "weekday": true
+      }
+    },
+    {
+      "id": "en27",
+      "lang": "en",
+      "gold": "usual",
+      "got": "usual",
+      "type": true,
+      "full": false,
+      "slots": {
+        "to": false
+      }
+    },
+    {
+      "id": "en28",
+      "lang": "en",
+      "gold": "today",
+      "got": "today",
+      "type": true,
+      "full": true,
+      "slots": {}
+    },
+    {
+      "id": "en29",
+      "lang": "en",
+      "gold": "today",
+      "got": "help",
+      "type": false,
+      "full": false,
+      "slots": {}
+    },
+    {
+      "id": "en30",
+      "lang": "en",
+      "gold": "today",
+      "got": "today",
+      "type": true,
+      "full": true,
+      "slots": {}
+    },
+    {
+      "id": "en31",
+      "lang": "en",
+      "gold": "whyQuiet",
+      "got": "help",
+      "type": false,
+      "full": false,
+      "slots": {}
+    },
+    {
+      "id": "en32",
+      "lang": "en",
+      "gold": "whyQuiet",
+      "got": "whyQuiet",
+      "type": true,
+      "full": true,
+      "slots": {}
+    },
+    {
+      "id": "en33",
+      "lang": "en",
+      "gold": "whyQuiet",
+      "got": "help",
+      "type": false,
+      "full": false,
+      "slots": {}
+    },
+    {
+      "id": "en34",
+      "lang": "en",
+      "gold": "offers",
+      "got": "offers",
+      "type": true,
+      "full": true,
+      "slots": {}
+    },
+    {
+      "id": "en35",
+      "lang": "en",
+      "gold": "offers",
+      "got": "help",
+      "type": false,
+      "full": false,
+      "slots": {}
+    },
+    {
+      "id": "en36",
+      "lang": "en",
+      "gold": "offers",
+      "got": "offers",
+      "type": true,
+      "full": true,
+      "slots": {}
+    },
+    {
+      "id": "en37",
+      "lang": "en",
+      "gold": "sent",
+      "got": "help",
+      "type": false,
+      "full": false,
+      "slots": {}
+    },
+    {
+      "id": "en38",
+      "lang": "en",
+      "gold": "sent",
+      "got": "sent",
+      "type": true,
+      "full": true,
+      "slots": {}
+    },
+    {
+      "id": "en39",
+      "lang": "en",
+      "gold": "help",
+      "got": "help",
+      "type": true,
+      "full": true,
+      "slots": {}
+    },
+    {
+      "id": "en40",
+      "lang": "en",
+      "gold": "help",
+      "got": "help",
+      "type": true,
+      "full": true,
+      "slots": {}
+    },
+    {
+      "id": "ar01",
+      "lang": "ar",
+      "gold": "onTime",
+      "got": "onTime",
+      "type": true,
+      "full": true,
+      "slots": {
+        "to": true,
+        "by": true
+      }
+    },
+    {
+      "id": "ar02",
+      "lang": "ar",
+      "gold": "onTime",
+      "got": "onTime",
+      "type": true,
+      "full": false,
+      "slots": {
+        "to": false,
+        "by": true
+      }
+    },
+    {
+      "id": "ar03",
+      "lang": "ar",
+      "gold": "onTime",
+      "got": "onTime",
+      "type": true,
+      "full": true,
+      "slots": {
+        "to": true
+      }
+    },
+    {
+      "id": "ar04",
+      "lang": "ar",
+      "gold": "whenLeave",
+      "got": "whenLeave",
+      "type": true,
+      "full": true,
+      "slots": {
+        "to": true,
+        "by": true
+      }
+    },
+    {
+      "id": "ar05",
+      "lang": "ar",
+      "gold": "whenLeave",
+      "got": "help",
+      "type": false,
+      "full": false,
+      "slots": {}
+    },
+    {
+      "id": "ar06",
+      "lang": "ar",
+      "gold": "whenLeave",
+      "got": "help",
+      "type": false,
+      "full": false,
+      "slots": {
+        "to": false
+      }
+    },
+    {
+      "id": "ar07",
+      "lang": "ar",
+      "gold": "driveTime",
+      "got": "driveTime",
+      "type": true,
+      "full": true,
+      "slots": {
+        "to": true
+      }
+    },
+    {
+      "id": "ar08",
+      "lang": "ar",
+      "gold": "driveTime",
+      "got": "driveTime",
+      "type": true,
+      "full": true,
+      "slots": {
+        "to": true
+      }
+    },
+    {
+      "id": "ar09",
+      "lang": "ar",
+      "gold": "driveTime",
+      "got": "help",
+      "type": false,
+      "full": false,
+      "slots": {
+        "to": false
+      }
+    },
+    {
+      "id": "ar10",
+      "lang": "ar",
+      "gold": "canStop",
+      "got": "onTime",
+      "type": false,
+      "full": false,
+      "slots": {
+        "place": false,
+        "to": true,
+        "by": true
+      }
+    },
+    {
+      "id": "ar11",
+      "lang": "ar",
+      "gold": "canStop",
+      "got": "canStop",
+      "type": true,
+      "full": true,
+      "slots": {
+        "place": true,
+        "to": true,
+        "by": true
+      }
+    },
+    {
+      "id": "ar12",
+      "lang": "ar",
+      "gold": "canStop",
+      "got": "findStop",
+      "type": false,
+      "full": false,
+      "slots": {
+        "category": true
+      }
+    },
+    {
+      "id": "ar13",
+      "lang": "ar",
+      "gold": "findStop",
+      "got": "findStop",
+      "type": true,
+      "full": true,
+      "slots": {
+        "category": true
+      }
+    },
+    {
+      "id": "ar14",
+      "lang": "ar",
+      "gold": "findStop",
+      "got": "findStop",
+      "type": true,
+      "full": true,
+      "slots": {
+        "category": true
+      }
+    },
+    {
+      "id": "ar15",
+      "lang": "ar",
+      "gold": "findStop",
+      "got": "findStop",
+      "type": true,
+      "full": true,
+      "slots": {
+        "category": true
+      }
+    },
+    {
+      "id": "ar16",
+      "lang": "ar",
+      "gold": "usual",
+      "got": "usual",
+      "type": true,
+      "full": true,
+      "slots": {
+        "place": true,
+        "weekday": true
+      }
+    },
+    {
+      "id": "ar17",
+      "lang": "ar",
+      "gold": "usual",
+      "got": "usual",
+      "type": true,
+      "full": true,
+      "slots": {
+        "to": true
+      }
+    },
+    {
+      "id": "ar18",
+      "lang": "ar",
+      "gold": "usual",
+      "got": "help",
+      "type": false,
+      "full": false,
+      "slots": {
+        "weekday": true
+      }
+    },
+    {
+      "id": "ar19",
+      "lang": "ar",
+      "gold": "today",
+      "got": "today",
+      "type": true,
+      "full": true,
+      "slots": {}
+    },
+    {
+      "id": "ar20",
+      "lang": "ar",
+      "gold": "today",
+      "got": "help",
+      "type": false,
+      "full": false,
+      "slots": {}
+    },
+    {
+      "id": "ar21",
+      "lang": "ar",
+      "gold": "whyQuiet",
+      "got": "whyQuiet",
+      "type": true,
+      "full": true,
+      "slots": {}
+    },
+    {
+      "id": "ar22",
+      "lang": "ar",
+      "gold": "whyQuiet",
+      "got": "help",
+      "type": false,
+      "full": false,
+      "slots": {}
+    },
+    {
+      "id": "ar23",
+      "lang": "ar",
+      "gold": "whyQuiet",
+      "got": "help",
+      "type": false,
+      "full": false,
+      "slots": {}
+    },
+    {
+      "id": "ar24",
+      "lang": "ar",
+      "gold": "offers",
+      "got": "offers",
+      "type": true,
+      "full": true,
+      "slots": {}
+    },
+    {
+      "id": "ar25",
+      "lang": "ar",
+      "gold": "offers",
+      "got": "help",
+      "type": false,
+      "full": false,
+      "slots": {}
+    },
+    {
+      "id": "ar26",
+      "lang": "ar",
+      "gold": "offers",
+      "got": "offers",
+      "type": true,
+      "full": true,
+      "slots": {}
+    },
+    {
+      "id": "ar27",
+      "lang": "ar",
+      "gold": "sent",
+      "got": "sent",
+      "type": true,
+      "full": true,
+      "slots": {}
+    },
+    {
+      "id": "ar28",
+      "lang": "ar",
+      "gold": "sent",
+      "got": "help",
+      "type": false,
+      "full": false,
+      "slots": {}
+    },
+    {
+      "id": "ar29",
+      "lang": "ar",
+      "gold": "help",
+      "got": "help",
+      "type": true,
+      "full": true,
+      "slots": {}
+    },
+    {
+      "id": "ar30",
+      "lang": "ar",
+      "gold": "help",
+      "got": "help",
+      "type": true,
+      "full": true,
+      "slots": {}
+    },
+    {
+      "id": "lb01",
+      "lang": "leb",
+      "gold": "onTime",
+      "got": "onTime",
+      "type": true,
+      "full": false,
+      "slots": {
+        "to": true,
+        "by": false
+      }
+    },
+    {
+      "id": "lb02",
+      "lang": "leb",
+      "gold": "onTime",
+      "got": "onTime",
+      "type": true,
+      "full": true,
+      "slots": {
+        "to": true
+      }
+    },
+    {
+      "id": "lb03",
+      "lang": "leb",
+      "gold": "onTime",
+      "got": "onTime",
+      "type": true,
+      "full": true,
+      "slots": {
+        "to": true,
+        "by": true
+      }
+    },
+    {
+      "id": "lb04",
+      "lang": "leb",
+      "gold": "whenLeave",
+      "got": "whenLeave",
+      "type": true,
+      "full": false,
+      "slots": {
+        "to": true,
+        "by": false
+      }
+    },
+    {
+      "id": "lb05",
+      "lang": "leb",
+      "gold": "whenLeave",
+      "got": "help",
+      "type": false,
+      "full": false,
+      "slots": {}
+    },
+    {
+      "id": "lb06",
+      "lang": "leb",
+      "gold": "whenLeave",
+      "got": "whenLeave",
+      "type": true,
+      "full": false,
+      "slots": {
+        "to": false
+      }
+    },
+    {
+      "id": "lb07",
+      "lang": "leb",
+      "gold": "driveTime",
+      "got": "driveTime",
+      "type": true,
+      "full": true,
+      "slots": {
+        "to": true
+      }
+    },
+    {
+      "id": "lb08",
+      "lang": "leb",
+      "gold": "driveTime",
+      "got": "driveTime",
+      "type": true,
+      "full": true,
+      "slots": {
+        "to": true
+      }
+    },
+    {
+      "id": "lb09",
+      "lang": "leb",
+      "gold": "driveTime",
+      "got": "driveTime",
+      "type": true,
+      "full": true,
+      "slots": {
+        "to": true
+      }
+    },
+    {
+      "id": "lb10",
+      "lang": "leb",
+      "gold": "canStop",
+      "got": "canStop",
+      "type": true,
+      "full": false,
+      "slots": {
+        "place": false,
+        "to": true,
+        "by": true
+      }
+    },
+    {
+      "id": "lb11",
+      "lang": "leb",
+      "gold": "canStop",
+      "got": "onTime",
+      "type": false,
+      "full": false,
+      "slots": {
+        "place": false,
+        "to": true,
+        "by": true
+      }
+    },
+    {
+      "id": "lb12",
+      "lang": "leb",
+      "gold": "canStop",
+      "got": "findStop",
+      "type": false,
+      "full": false,
+      "slots": {
+        "category": true
+      }
+    },
+    {
+      "id": "lb13",
+      "lang": "leb",
+      "gold": "findStop",
+      "got": "findStop",
+      "type": true,
+      "full": true,
+      "slots": {
+        "category": true
+      }
+    },
+    {
+      "id": "lb14",
+      "lang": "leb",
+      "gold": "findStop",
+      "got": "findStop",
+      "type": true,
+      "full": true,
+      "slots": {
+        "category": true
+      }
+    },
+    {
+      "id": "lb15",
+      "lang": "leb",
+      "gold": "findStop",
+      "got": "findStop",
+      "type": true,
+      "full": true,
+      "slots": {
+        "category": true
+      }
+    },
+    {
+      "id": "lb16",
+      "lang": "leb",
+      "gold": "usual",
+      "got": "usual",
+      "type": true,
+      "full": true,
+      "slots": {
+        "place": true,
+        "weekday": true
+      }
+    },
+    {
+      "id": "lb17",
+      "lang": "leb",
+      "gold": "usual",
+      "got": "usual",
+      "type": true,
+      "full": true,
+      "slots": {
+        "weekday": true
+      }
+    },
+    {
+      "id": "lb18",
+      "lang": "leb",
+      "gold": "today",
+      "got": "today",
+      "type": true,
+      "full": true,
+      "slots": {}
+    },
+    {
+      "id": "lb19",
+      "lang": "leb",
+      "gold": "today",
+      "got": "today",
+      "type": true,
+      "full": true,
+      "slots": {}
+    },
+    {
+      "id": "lb20",
+      "lang": "leb",
+      "gold": "whyQuiet",
+      "got": "whyQuiet",
+      "type": true,
+      "full": true,
+      "slots": {}
+    },
+    {
+      "id": "lb21",
+      "lang": "leb",
+      "gold": "whyQuiet",
+      "got": "help",
+      "type": false,
+      "full": false,
+      "slots": {}
+    },
+    {
+      "id": "lb22",
+      "lang": "leb",
+      "gold": "offers",
+      "got": "offers",
+      "type": true,
+      "full": true,
+      "slots": {}
+    },
+    {
+      "id": "lb23",
+      "lang": "leb",
+      "gold": "offers",
+      "got": "offers",
+      "type": true,
+      "full": true,
+      "slots": {}
+    },
+    {
+      "id": "lb24",
+      "lang": "leb",
+      "gold": "sent",
+      "got": "sent",
+      "type": true,
+      "full": true,
+      "slots": {}
+    },
+    {
+      "id": "lb25",
+      "lang": "leb",
+      "gold": "help",
+      "got": "help",
+      "type": true,
+      "full": true,
+      "slots": {}
+    },
+    {
+      "id": "az01",
+      "lang": "arabizi",
+      "gold": "onTime",
+      "got": "onTime",
+      "type": true,
+      "full": true,
+      "slots": {
+        "to": true,
+        "by": true
+      }
+    },
+    {
+      "id": "az02",
+      "lang": "arabizi",
+      "gold": "onTime",
+      "got": "help",
+      "type": false,
+      "full": false,
+      "slots": {
+        "to": false
+      }
+    },
+    {
+      "id": "az03",
+      "lang": "arabizi",
+      "gold": "onTime",
+      "got": "onTime",
+      "type": true,
+      "full": true,
+      "slots": {
+        "to": true,
+        "by": true
+      }
+    },
+    {
+      "id": "az04",
+      "lang": "arabizi",
+      "gold": "whenLeave",
+      "got": "whenLeave",
+      "type": true,
+      "full": true,
+      "slots": {
+        "to": true,
+        "by": true
+      }
+    },
+    {
+      "id": "az05",
+      "lang": "arabizi",
+      "gold": "whenLeave",
+      "got": "whenLeave",
+      "type": true,
+      "full": true,
+      "slots": {
+        "to": true
+      }
+    },
+    {
+      "id": "az06",
+      "lang": "arabizi",
+      "gold": "whenLeave",
+      "got": "help",
+      "type": false,
+      "full": false,
+      "slots": {}
+    },
+    {
+      "id": "az07",
+      "lang": "arabizi",
+      "gold": "driveTime",
+      "got": "help",
+      "type": false,
+      "full": false,
+      "slots": {
+        "to": false
+      }
+    },
+    {
+      "id": "az08",
+      "lang": "arabizi",
+      "gold": "driveTime",
+      "got": "help",
+      "type": false,
+      "full": false,
+      "slots": {
+        "to": false
+      }
+    },
+    {
+      "id": "az09",
+      "lang": "arabizi",
+      "gold": "driveTime",
+      "got": "help",
+      "type": false,
+      "full": false,
+      "slots": {
+        "to": false
+      }
+    },
+    {
+      "id": "az10",
+      "lang": "arabizi",
+      "gold": "canStop",
+      "got": "onTime",
+      "type": false,
+      "full": false,
+      "slots": {
+        "place": false,
+        "to": true,
+        "by": true
+      }
+    },
+    {
+      "id": "az11",
+      "lang": "arabizi",
+      "gold": "canStop",
+      "got": "onTime",
+      "type": false,
+      "full": false,
+      "slots": {
+        "place": false,
+        "to": false,
+        "by": true
+      }
+    },
+    {
+      "id": "az12",
+      "lang": "arabizi",
+      "gold": "canStop",
+      "got": "findStop",
+      "type": false,
+      "full": false,
+      "slots": {
+        "category": true
+      }
+    },
+    {
+      "id": "az13",
+      "lang": "arabizi",
+      "gold": "findStop",
+      "got": "findStop",
+      "type": true,
+      "full": true,
+      "slots": {
+        "category": true
+      }
+    },
+    {
+      "id": "az14",
+      "lang": "arabizi",
+      "gold": "findStop",
+      "got": "help",
+      "type": false,
+      "full": false,
+      "slots": {
+        "category": false
+      }
+    },
+    {
+      "id": "az15",
+      "lang": "arabizi",
+      "gold": "findStop",
+      "got": "help",
+      "type": false,
+      "full": false,
+      "slots": {
+        "category": false
+      }
+    },
+    {
+      "id": "az16",
+      "lang": "arabizi",
+      "gold": "usual",
+      "got": "usual",
+      "type": true,
+      "full": false,
+      "slots": {
+        "place": true,
+        "weekday": false
+      }
+    },
+    {
+      "id": "az17",
+      "lang": "arabizi",
+      "gold": "usual",
+      "got": "usual",
+      "type": true,
+      "full": true,
+      "slots": {
+        "weekday": true
+      }
+    },
+    {
+      "id": "az18",
+      "lang": "arabizi",
+      "gold": "today",
+      "got": "help",
+      "type": false,
+      "full": false,
+      "slots": {}
+    },
+    {
+      "id": "az19",
+      "lang": "arabizi",
+      "gold": "today",
+      "got": "help",
+      "type": false,
+      "full": false,
+      "slots": {}
+    },
+    {
+      "id": "az20",
+      "lang": "arabizi",
+      "gold": "whyQuiet",
+      "got": "help",
+      "type": false,
+      "full": false,
+      "slots": {}
+    },
+    {
+      "id": "az21",
+      "lang": "arabizi",
+      "gold": "whyQuiet",
+      "got": "onTime",
+      "type": false,
+      "full": false,
+      "slots": {}
+    },
+    {
+      "id": "az22",
+      "lang": "arabizi",
+      "gold": "offers",
+      "got": "offers",
+      "type": true,
+      "full": true,
+      "slots": {}
+    },
+    {
+      "id": "az23",
+      "lang": "arabizi",
+      "gold": "offers",
+      "got": "help",
+      "type": false,
+      "full": false,
+      "slots": {}
+    },
+    {
+      "id": "az24",
+      "lang": "arabizi",
+      "gold": "sent",
+      "got": "help",
+      "type": false,
+      "full": false,
+      "slots": {}
+    },
+    {
+      "id": "az25",
+      "lang": "arabizi",
+      "gold": "help",
+      "got": "help",
+      "type": true,
+      "full": true,
+      "slots": {}
+    }
+  ]
+}

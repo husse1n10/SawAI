@@ -47,6 +47,9 @@ abstract final class LoggerMsg {
   static const downloadsKey = 'downloads_on';
   static const readAloudKey = 'read_aloud';
 
+  /// The participant code in study mode (P01 …), absent otherwise.
+  static const studyKey = 'study_code';
+
   /// Service → UI: {'suggestion': id}, a new suggestion was made.
   static const suggestion = 'suggestion';
 
@@ -136,6 +139,7 @@ class LoggerTaskHandler extends TaskHandler {
     WidgetsFlutterBinding.ensureInitialized();
     _arabic = await FlutterForegroundTask.getData<String>(key: LoggerMsg.langKey) == 'ar';
     _store = await TripStore.open();
+    await _store!.startSession(DateTime.now(), bySystem: starter == TaskStarter.system);
     // Geolocator binds its helper service asynchronously in this engine;
     // listening before that finishes silently delivers nothing.
     await Future<void>.delayed(const Duration(seconds: 2));
@@ -355,5 +359,6 @@ class LoggerTaskHandler extends TaskHandler {
     if (stay != null && store != null) {
       await store.closeStay(stay, _lastFixAt ?? timestamp);
     }
+    await store?.stopSession(DateTime.now());
   }
 }

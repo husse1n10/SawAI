@@ -5,6 +5,7 @@ import '../l10n/strings.dart';
 import '../theme/app_theme.dart';
 import '../trips/logger_repo.dart';
 import '../widgets/common.dart';
+import 'study_screen.dart';
 
 /// Language, suggestions and the goal, and each permission with why it's
 /// needed.
@@ -146,6 +147,28 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
                                 granted: v.granted.contains(p),
                                 onAsk: () => _change(() => widget.repo.askPermission(p)),
                               ),
+                          ],
+                        ),
+                        const SizedBox(height: Gap.xxl),
+                        SectionLabel(context.tr(S.studySection)),
+                        ListGroup(
+                          children: [
+                            ListRow(
+                              title: context.tr(S.studyTitle),
+                              trailing: _Value(
+                                v.studyCode == null
+                                    ? context.tr(S.studyIsOff)
+                                    : context.tr(S.studyOnAs(v.studyCode!)),
+                              ),
+                              onTap: () async {
+                                await Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => StudyScreen(repo: widget.repo),
+                                  ),
+                                );
+                                await _load();
+                              },
+                            ),
                           ],
                         ),
                         const SizedBox(height: Gap.xxl),

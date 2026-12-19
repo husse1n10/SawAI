@@ -13,6 +13,7 @@ import '../drive/route_time.dart';
 import '../learn/places.dart';
 import '../learn/routines.dart';
 import '../privacy/sent.dart';
+import '../study/records.dart';
 import '../suggest/engine.dart';
 import '../suggest/record.dart';
 import 'geo.dart';
@@ -134,7 +135,7 @@ class TripStore {
   /// 1: fixes, stays, trips. 2: places, and each stay's place.
   /// 3: online drive-time estimates. 4: suggestions, and places the user
   /// turned suggestions off for. 5: a log of every request sent.
-  static const schemaVersion = 6;
+  static const schemaVersion = 7;
 
   @visibleForTesting
   static Future<void> createV1(Database db) async {
@@ -209,6 +210,18 @@ class TripStore {
       await db.execute(
         'CREATE TABLE packs(name TEXT PRIMARY KEY, fetched INTEGER NOT NULL, etag TEXT, '
         'body TEXT NOT NULL)',
+      );
+    }
+    if (from < 7 && to >= 7) {
+      // For the study: each run of the recording service, and questions
+      // asked in study mode (redacted text only).
+      await db.execute(
+        'CREATE TABLE sessions(id INTEGER PRIMARY KEY AUTOINCREMENT, start INTEGER NOT NULL, '
+        'stop INTEGER, by_system INTEGER NOT NULL)',
+      );
+      await db.execute(
+        'CREATE TABLE asks(id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, '
+        'redacted TEXT NOT NULL, ask TEXT NOT NULL, source TEXT NOT NULL, helped INTEGER)',
       );
     }
   }
@@ -483,8 +496,8 @@ class TripStore {
       ),
   ];
 
-  /// Requests that left the phone, newest first.
-  Future<List<SentRecord>> sent({int limit = 50}) async => [
+  /// Requests that left the phone, newest first. [limit] null for all.
+  Future<List<SentRecord>> sent({int? limit = 50}) async => [
     for (final r in await _db.query('sent', orderBy: 'at DESC, id DESC', limit: limit))
       SentRecord(
         id: r['id']! as int,
@@ -649,6 +662,62 @@ class TripStore {
     return files;
   }
 
+  // ── Study ─────────────────────────────────────────────────────────
+
+  /// The recording service started.
+  Future<void> startSession(DateTime at, {required bool bySystem}) =>
+      _db.insert('sessions', {'start': at.millisecondsSinceEpoch, 'by_system': bySystem ? 1 : 0});
+
+  /// The recording service stopped normally.
+  Future<void> stopSession(DateTime at) => _db.rawUpdate(
+    'UPDATE sessions SET stop = ? WHERE id = (SELECT max(id) FROM sessions) AND stop IS NULL',
+    [at.millisecondsSinceEpoch],
+  );
+
+  Future<List<Session>> sessions() async => [
+    for (final r in await _db.query('sessions', orderBy: 'start'))
+      Session(
+        start: DateTime.fromMillisecondsSinceEpoch(r['start']! as int),
+        stop: switch (r['stop']) {
+          final int t => DateTime.fromMillisecondsSinceEpoch(t),
+          _ => null,
+        },
+        bySystem: r['by_system'] == 1,
+      ),
+  ];
+
+  /// When every fix was taken, oldest first.
+  Future<List<DateTime>> fixTimes() async => [
+    for (final r in await _db.query('fixes', columns: ['t'], orderBy: 't'))
+      DateTime.fromMillisecondsSinceEpoch(r['t']! as int),
+  ];
+
+  Future<int> logAsk(AskRecord a) => _db.insert('asks', {
+    'at': a.at.millisecondsSinceEpoch,
+    'redacted': a.redacted,
+    'ask': a.ask,
+    'source': a.source.name,
+  });
+
+  Future<void> rateAsk(int id, {required bool helped}) =>
+      _db.update('asks', {'helped': helped ? 1 : 0}, where: 'id = ?', whereArgs: [id]);
+
+  Future<List<AskRecord>> asks() async => [
+    for (final r in await _db.query('asks', orderBy: 'at, id'))
+      AskRecord(
+        id: r['id']! as int,
+        at: DateTime.fromMillisecondsSinceEpoch(r['at']! as int),
+        redacted: r['redacted']! as String,
+        ask: r['ask']! as String,
+        source: AskSource.values.byName(r['source']! as String),
+        helped: switch (r['helped']) {
+          1 => true,
+          0 => false,
+          _ => null,
+        },
+      ),
+  ];
+
   Future<void> deleteAll() => _db.transaction((tx) async {
     await tx.delete('fixes');
     await tx.delete('stays');
@@ -657,6 +726,8 @@ class TripStore {
     await tx.delete('estimates');
     await tx.delete('suggestions');
     await tx.delete('sent');
+    await tx.delete('sessions');
+    await tx.delete('asks');
   });
 }
 

@@ -1,0 +1,277 @@
+{
+  "simulated": true,
+  "schema": 1,
+  "app": "0.7",
+  "participant": "P06",
+  "made": "2027-04-05",
+  "recording": {
+    "days": 33,
+    "hours": 817.9,
+    "sessions": 5,
+    "endedUnexpectedly": 4,
+    "restartedBySystem": 2,
+    "gaps": 13,
+    "gapMinutes": 254.0,
+    "lostAfterKillMinutes": 2885.0
+  },
+  "learning": {
+    "places": 4,
+    "home": true,
+    "campus": true,
+    "routines": 6,
+    "routinesRight": 5,
+    "routinesWrong": 1,
+    "routinesNotChecked": 0
+  },
+  "drives": 62,
+  "driveTimes": {
+    "history": {
+      "drives": 56,
+      "medianAbsErrorMin": 2.3,
+      "biasMin": -0.2,
+      "errorsMin": [
+        -6.7,
+        -5.3,
+        -4.4,
+        -3.9,
+        -3.8,
+        -3.6,
+        -3.5,
+        -3.4,
+        -3.3,
+        -3.3,
+        -3.2,
+        -3.0,
+        -2.8,
+        -2.3,
+        -2.2,
+        -2.1,
+        -1.9,
+        -1.9,
+        -1.8,
+        -1.3,
+        -1.3,
+        -1.2,
+        -1.0,
+        -0.8,
+        -0.7,
+        -0.4,
+        -0.4,
+        -0.3,
+        -0.1,
+        0.1,
+        0.4,
+        0.5,
+        0.5,
+        0.6,
+        0.8,
+        0.9,
+        0.9,
+        1.0,
+        1.3,
+        1.3,
+        1.3,
+        1.5,
+        2.4,
+        2.6,
+        2.8,
+        3.0,
+        3.3,
+        4.3,
+        4.4,
+        4.6,
+        4.9,
+        4.9,
+        6.3,
+        6.6,
+        7.0,
+        8.5
+      ]
+    },
+    "osrm": {
+      "drives": 62,
+      "medianAbsErrorMin": 10.0,
+      "biasMin": -10.0,
+      "errorsMin": [
+        -19.4,
+        -19.2,
+        -17.6,
+        -16.1,
+        -15.9,
+        -15.9,
+        -15.9,
+        -15.8,
+        -15.5,
+        -15.4,
+        -15.1,
+        -14.9,
+        -14.6,
+        -14.6,
+        -14.5,
+        -14.2,
+        -14.2,
+        -14.1,
+        -14.0,
+        -13.6,
+        -13.5,
+        -13.4,
+        -12.5,
+        -12.5,
+        -12.4,
+        -12.1,
+        -11.8,
+        -11.1,
+        -10.6,
+        -10.5,
+        -10.1,
+        -9.9,
+        -9.6,
+        -9.5,
+        -9.3,
+        -9.0,
+        -8.8,
+        -7.4,
+        -7.2,
+        -7.1,
+        -6.9,
+        -6.7,
+        -6.1,
+        -5.9,
+        -5.8,
+        -5.6,
+        -5.4,
+        -5.3,
+        -5.3,
+        -5.3,
+        -5.1,
+        -4.8,
+        -4.7,
+        -4.5,
+        -4.1,
+        -4.1,
+        -4.0,
+        -3.9,
+        -3.2,
+        -2.6,
+        -2.2,
+        -1.8
+      ]
+    }
+  },
+  "suggestions": {
+    "shown": 2,
+    "answers": {
+      "add": 2,
+      "straight": 0,
+      "never": 0,
+      "none": 0
+    },
+    "stopped": 2,
+    "keptPromise": 2,
+    "useful": {
+      "yes": 1,
+      "no": 0,
+      "notAnswered": 1
+    },
+    "arrivalErrorsMin": [
+      -7.0,
+      -2.1
+    ]
+  },
+  "replay": {
+    "days": 29,
+    "suggestions": 2,
+    "stopped": 2,
+    "keptPromise": 2,
+    "typicalArrivalErrorMin": 4.5,
+    "quiet": {
+      "noErrand": 24
+    }
+  },
+  "ask": {
+    "questions": 8,
+    "source": {
+      "local": 8,
+      "online": 0,
+      "fallback": 0
+    },
+    "types": {
+      "whyQuiet": 3,
+      "onTime": 1,
+      "findStop": 2,
+      "canStop": 1,
+      "offers": 1
+    },
+    "notUnderstood": 0,
+    "answered": {
+      "yes": 7,
+      "no": 0,
+      "notRated": 1
+    },
+    "questionsIncluded": true,
+    "log": [
+      {
+        "text": "Why are you quiet?",
+        "type": "whyQuiet",
+        "source": "local",
+        "answered": true
+      },
+      {
+        "text": "Why are you quiet?",
+        "type": "whyQuiet",
+        "source": "local",
+        "answered": true
+      },
+      {
+        "text": "Why are you quiet?",
+        "type": "whyQuiet",
+        "source": "local",
+        "answered": null
+      },
+      {
+        "text": "Will I be home by T1?",
+        "type": "onTime",
+        "source": "local",
+        "answered": true
+      },
+      {
+        "text": "Pharmacy on the way?",
+        "type": "findStop",
+        "source": "local",
+        "answered": true
+      },
+      {
+        "text": "Can I stop at P1 and still be home by T1?",
+        "type": "canStop",
+        "source": "local",
+        "answered": true
+      },
+      {
+        "text": "Any offers on my way?",
+        "type": "offers",
+        "source": "local",
+        "answered": true
+      },
+      {
+        "text": "Pharmacy on the way?",
+        "type": "findStop",
+        "source": "local",
+        "answered": true
+      }
+    ]
+  },
+  "privacy": {
+    "requests": {
+      "osrm": 6
+    },
+    "failed": 0,
+    "perDay": 0.2
+  },
+  "settings": {
+    "suggestions": true,
+    "onlineEstimates": false,
+    "askOnline": false,
+    "downloads": true,
+    "readAloud": true
+  }
+}

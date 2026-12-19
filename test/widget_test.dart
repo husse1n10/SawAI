@@ -1,6 +1,8 @@
 // The app's screens in English and Arabic (RTL), on a fake repo: first run,
 // the three tabs, Settings, and the screens they open.
 
+import 'dart:convert';
+
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -22,6 +24,9 @@ import 'package:sawai/screens/splash_screen.dart';
 import 'package:sawai/stops/corridor.dart';
 import 'package:sawai/stops/offers.dart';
 import 'package:sawai/stops/poi.dart';
+import 'package:sawai/study/recording.dart';
+import 'package:sawai/study/records.dart';
+import 'package:sawai/study/report.dart';
 import 'package:sawai/suggest/engine.dart';
 import 'package:sawai/suggest/record.dart';
 import 'package:sawai/suggest/replay.dart';
@@ -107,6 +112,7 @@ class FakeRepo extends LoggerRepo {
     suggestionsOn: suggestOn,
     granted: {...granted},
     readAloud: readAloudFlag,
+    studyCode: study,
   );
 
   // Voice.
@@ -157,8 +163,49 @@ class FakeRepo extends LoggerRepo {
       answerFor(text),
       learned: await learned(),
       sent: askOnlineFlag ? 'redacted: $text' : null,
+      askId: study == null ? null : asked.length,
     );
   }
+
+  // Study.
+  String? study;
+  final askRatings = <(int, bool)>[];
+  String? sharedReport;
+
+  @override
+  Future<String?> studyCode() async => study;
+
+  @override
+  Future<void> setStudyCode(String? code) async => study = code;
+
+  @override
+  Future<void> rateAnswer(int askId, {required bool helped}) async =>
+      askRatings.add((askId, helped));
+
+  @override
+  Future<StudyDraft> studyDraft() async => StudyDraft(
+    participant: study ?? '',
+    made: DateTime(2027, 5, 20),
+    recording: RecordingStats.empty,
+    data: const LearnData(places: [], visits: [], trips: [], daysRecorded: 35),
+    learned: await learned(),
+    comparison: DriveComparison.empty,
+    suggestions: const [],
+    replay: const ReplayReport(days: 0, cases: [], quiet: {}),
+    asks: [
+      AskRecord(
+        at: DateTime(2027, 5, 2, 15),
+        redacted: 'Can I stop at P1 and still be home by T1?',
+        ask: 'canStop',
+        source: AskSource.local,
+      ),
+    ],
+    sent: sentLog,
+    settings: const {'suggestions': true},
+  );
+
+  @override
+  Future<void> shareStudyReport(String json, String participant) async => sharedReport = json;
 
   @override
   Future<OffersView> offersView() async => OffersView(
@@ -386,7 +433,12 @@ void main() {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(SawApp(repo: FakeRepo(items: day), initialLocale: const Locale('en')));
+    await tester.pumpWidget(
+      SawApp(
+        repo: FakeRepo(items: day),
+        initialLocale: const Locale('en'),
+      ),
+    );
     await tester.pump(const Duration(milliseconds: 1000));
     expect(find.byType(SplashScreen), findsOneWidget);
     expect(find.text('Recording is off'), findsNothing);
@@ -905,6 +957,103 @@ void main() {
     expect(repo.answered, [(7, SuggestionResponse.add)]);
     expect(find.text('Stop added. Arriving by 5:10 PM.'), findsOneWidget);
     expect(find.text('Place 3 on your way'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Study mode: a code, routines checked, and the report shared as shown', (
+    tester,
+  ) async {
+    final repo = FakeRepo(items: day);
+    await pump(tester, 'en', repo);
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    final row = find.text('Study mode');
+    await tester.ensureVisible(row);
+    await tester.pumpAndSettle();
+    expect(find.text('Off'), findsOneWidget);
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'p3');
+    await tester.tap(find.text('Turn on study mode'));
+    await tester.pumpAndSettle();
+    expect(find.text('Use the code you were given, like P03.'), findsOneWidget);
+    expect(repo.study, isNull);
+    await tester.enterText(find.byType(TextField), 'p03');
+    await tester.tap(find.text('Turn on study mode'));
+    await tester.pumpAndSettle();
+    expect(repo.study, 'P03');
+    expect(find.text('On, as P03'), findsOneWidget);
+
+    await tester.tap(find.text('Make my study report'));
+    await tester.pumpAndSettle();
+    expect(find.text('Are these your routines?'), findsOneWidget);
+    expect(
+      find.text('\u2068P03\u2069 · 35 days · 0 drives · 0 suggestions · 1 question'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Right').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Wrong').last);
+    await tester.pumpAndSettle();
+    final include = find.text('Include my questions');
+    await tester.ensureVisible(include);
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.ancestor(of: include, matching: find.byType(ListRow)),
+        matching: find.byType(AppSwitch),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final share = find.text('Share report');
+    await tester.ensureVisible(share);
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('"routinesRight": 1'),
+      findsOneWidget,
+      reason: 'shown before sharing',
+    );
+    await tester.tap(share);
+    await tester.pumpAndSettle();
+    final shared = jsonDecode(repo.sharedReport!) as Map<String, Object?>;
+    expect(shared['participant'], 'P03');
+    expect(shared['learning'], containsPair('routinesRight', 1));
+    expect(shared['learning'], containsPair('routinesWrong', 1));
+    expect(shared['ask'], containsPair('questionsIncluded', true));
+    expect(repo.sharedReport, contains('Can I stop at P1 and still be home by T1?'));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('The study report in Arabic', (tester) async {
+    final repo = FakeRepo(items: day)..study = 'P02';
+    await pump(tester, 'ar', repo);
+    await tester.tap(find.byTooltip('الإعدادات'));
+    await tester.pumpAndSettle();
+    final row = find.text('وضع الدراسة');
+    await tester.ensureVisible(row);
+    await tester.pumpAndSettle();
+    expect(find.text('مفعّل، بالرمز P02'), findsOneWidget);
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('إعداد تقرير الدراسة'));
+    await tester.pumpAndSettle();
+    expect(find.text('هل هذه عاداتك؟'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('In study mode, Ask asks whether the answer helped', (tester) async {
+    final repo = FakeRepo(items: day)..study = 'P01';
+    await pump(tester, 'en', repo);
+    await tab(tester, 'Ask');
+    await tester.tap(find.text('Why are you quiet?').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Did this answer your question?'), findsOneWidget);
+    await tester.tap(find.text('No'));
+    await tester.pumpAndSettle();
+    expect(repo.askRatings, [(1, false)]);
+    expect(find.text('Noted. Thank you.'), findsOneWidget);
+    expect(find.text('Did this answer your question?'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

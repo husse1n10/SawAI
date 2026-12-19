@@ -18,6 +18,7 @@ import 'package:sawai/learn/learned.dart';
 import 'package:sawai/learn/places.dart';
 import 'package:sawai/learn/routines.dart';
 import 'package:sawai/stops/corridor.dart';
+import 'package:sawai/study/records.dart';
 import 'package:sawai/stops/poi.dart';
 import 'package:sawai/suggest/engine.dart';
 import 'package:sawai/suggest/record.dart';
@@ -403,5 +404,41 @@ void main() {
       ],
     );
     expect((await store.pack('offers'))!.body, '{"offers":[]}');
+  });
+
+  test('study: recording sessions and the question log, gone with delete all', () async {
+    final db = await openCurrent(p.join(tmp.path, 'study.db'));
+    addTearDown(db.close);
+    final store = TripStore.forDatabase(db);
+    await store.startSession(DateTime(2026, 12, 1, 8), bySystem: false);
+    await store.stopSession(DateTime(2026, 12, 1, 12));
+    await store.startSession(DateTime(2026, 12, 1, 13), bySystem: true);
+    final sessions = await store.sessions();
+    expect(
+      [for (final s in sessions) (s.start.hour, s.stop?.hour, s.bySystem)],
+      [(8, 12, false), (13, null, true)],
+    );
+    await store.stopSession(DateTime(2026, 12, 1, 14));
+    expect((await store.sessions()).last.stop?.hour, 14);
+
+    final id = await store.logAsk(
+      AskRecord(
+        at: DateTime(2026, 12, 1, 15),
+        redacted: 'When should I leave for P1?',
+        ask: 'whenLeave',
+        source: AskSource.fallback,
+      ),
+    );
+    expect((await store.asks()).single.helped, isNull);
+    await store.rateAsk(id, helped: true);
+    final a = (await store.asks()).single;
+    expect(
+      (a.redacted, a.ask, a.source, a.helped),
+      ('When should I leave for P1?', 'whenLeave', AskSource.fallback, true),
+    );
+
+    await store.deleteAll();
+    expect(await store.sessions(), isEmpty);
+    expect(await store.asks(), isEmpty);
   });
 }

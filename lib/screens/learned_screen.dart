@@ -103,7 +103,7 @@ class _LearnedScreenState extends State<LearnedScreen> {
                           ListGroup(
                             dividerIndent: indent,
                             children: [
-                              for (final r in l.routines) _RoutineRow(routine: r, learned: l),
+                              for (final r in l.routines) RoutineRow(routine: r, learned: l),
                             ],
                           ),
                         const SizedBox(height: Gap.xxl),
@@ -216,8 +216,9 @@ class _Hint extends StatelessWidget {
   );
 }
 
-class _RoutineRow extends StatelessWidget {
-  const _RoutineRow({required this.routine, required this.learned});
+/// A routine in words: where, which days, when, how long.
+class RoutineRow extends StatelessWidget {
+  const RoutineRow({super.key, required this.routine, required this.learned});
 
   final Routine routine;
   final Learned learned;

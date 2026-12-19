@@ -1,0 +1,160 @@
+{
+  "simulated": true,
+  "schema": 1,
+  "app": "0.7",
+  "participant": "P04",
+  "made": "2027-04-05",
+  "recording": {
+    "days": 29,
+    "hours": 721.7,
+    "sessions": 13,
+    "endedUnexpectedly": 12,
+    "restartedBySystem": 6,
+    "gaps": 15,
+    "gapMinutes": 332.0,
+    "lostAfterKillMinutes": 8658.0
+  },
+  "learning": {
+    "places": 4,
+    "home": true,
+    "campus": true,
+    "routines": 5,
+    "routinesRight": 5,
+    "routinesWrong": 0,
+    "routinesNotChecked": 0
+  },
+  "drives": 31,
+  "driveTimes": {
+    "history": {
+      "drives": 25,
+      "medianAbsErrorMin": 2.4,
+      "biasMin": 1.9,
+      "errorsMin": [
+        -4.5,
+        -2.7,
+        -2.4,
+        -2.2,
+        -2.0,
+        -0.8,
+        -0.7,
+        -0.6,
+        -0.5,
+        0.2,
+        0.3,
+        0.5,
+        1.9,
+        2.3,
+        2.3,
+        2.4,
+        2.5,
+        2.6,
+        2.9,
+        3.5,
+        4.1,
+        4.1,
+        4.4,
+        4.4,
+        5.0
+      ]
+    },
+    "osrm": {
+      "drives": 31,
+      "medianAbsErrorMin": 8.1,
+      "biasMin": -8.1,
+      "errorsMin": [
+        -14.7,
+        -12.9,
+        -12.2,
+        -11.8,
+        -11.6,
+        -11.2,
+        -11.2,
+        -10.9,
+        -10.6,
+        -10.4,
+        -10.3,
+        -10.1,
+        -9.7,
+        -8.5,
+        -8.4,
+        -8.1,
+        -8.1,
+        -7.4,
+        -7.3,
+        -6.8,
+        -6.5,
+        -6.2,
+        -5.4,
+        -5.3,
+        -5.2,
+        -5.1,
+        -4.7,
+        -4.4,
+        -4.2,
+        -2.6,
+        -0.7
+      ]
+    }
+  },
+  "suggestions": {
+    "shown": 1,
+    "answers": {
+      "add": 0,
+      "straight": 0,
+      "never": 0,
+      "none": 1
+    },
+    "stopped": 0,
+    "keptPromise": 0,
+    "useful": {
+      "yes": 0,
+      "no": 1,
+      "notAnswered": 0
+    },
+    "arrivalErrorsMin": []
+  },
+  "replay": {
+    "days": 15,
+    "suggestions": 1,
+    "stopped": 0,
+    "keptPromise": 0,
+    "typicalArrivalErrorMin": null,
+    "quiet": {
+      "noErrand": 11
+    }
+  },
+  "ask": {
+    "questions": 3,
+    "source": {
+      "local": 3,
+      "online": 0,
+      "fallback": 0
+    },
+    "types": {
+      "canStop": 1,
+      "whenLeave": 1,
+      "whyQuiet": 1
+    },
+    "notUnderstood": 0,
+    "answered": {
+      "yes": 1,
+      "no": 1,
+      "notRated": 1
+    },
+    "questionsIncluded": false
+  },
+  "privacy": {
+    "requests": {
+      "osrm": 6
+    },
+    "failed": 0,
+    "perDay": 0.2
+  },
+  "settings": {
+    "suggestions": true,
+    "onlineEstimates": false,
+    "askOnline": false,
+    "downloads": true,
+    "readAloud": true
+  }
+}
