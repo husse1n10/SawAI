@@ -145,6 +145,11 @@ def tex_escape(s):
     return s
 
 
+def sim_mark(simulated):
+    """How simulated output is labelled: a text of its own, or the dry run's."""
+    return simulated if isinstance(simulated, str) else 'simulated data, not results'
+
+
 class Table:
     def __init__(self, title, label, head, rows, total=None, note=None, simulated=False):
         self.title, self.label, self.head, self.rows = title, label, head, rows
@@ -167,7 +172,7 @@ class Table:
         return '\n'.join(out)
 
     def tex(self):
-        cap = tex_escape(self.title) + (' (simulated data, not results)' if self.simulated else '')
+        cap = tex_escape(self.title) + (f' ({sim_mark(self.simulated)})' if self.simulated else '')
         lines = [r'\begin{table}[htbp]', r'\centering', r'\small',
                  rf'\caption{{{cap}}}', rf'\label{{tab:{self.label}}}',
                  r'\begin{tabular}{l' + 'r' * (len(self.head) - 1) + '}', r'\toprule',
@@ -403,7 +408,7 @@ def svg(width, height, title, subtitle, body, simulated):
         text(16, 43, subtitle, 12, INK2),
     ]
     if simulated:
-        head.append(text(width - 16, 24, 'SIMULATED DATA, NOT RESULTS', 12, INK, 'end', 'bold'))
+        head.append(text(width - 16, 24, sim_mark(simulated).upper(), 12, INK, 'end', 'bold'))
     return '\n'.join(head + body + ['</svg>']) + '\n'
 
 

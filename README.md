@@ -87,7 +87,7 @@ Roni on an iPhone.
 |---|---|---|
 | Roni | iOS, maps, security, server model | Send Google requests through the server so the key isn't in the app; run the model with llama.cpp; check every request with a network inspector; iOS, or agree with the supervisor to drop it. |
 | Georges | Interface, voice, offers, usability | Voice input on the phone (sherpa-onnx); a signed offer catalog; budget and opening hours in the stop ranking; the user trials. |
-| Hussein | Android, routines, need estimation | Tune the need score ([docs/need-score.md](docs/need-score.md)) on real drives; compare map-only, fixed rule and SawAI on the same simulated drives (O5). |
+| Hussein | Android, routines, need estimation | Tune the need score ([docs/need-score.md](docs/need-score.md)) on real drives. Map-only, fixed rule and SawAI are compared on simulated journeys ([docs/baselines.md](docs/baselines.md)); satisfaction and battery use still need the user trials (O5). |
 
 Before any of that: a week or two of real drives on the Samsung, to catch
 logger and stop-detection problems early. Samsung is one of the brands that
@@ -170,3 +170,6 @@ stop background apps to save battery, so it is a good first test.
   ignores.
 - `tool/study_sim_test.dart`: the simulated dry run, six drivers over five
   weeks through the real report code. Not part of `flutter test`.
+- `tool/baselines_test.dart` and `evaluation/baselines.py`: the O5 comparison on
+  simulated journeys ([docs/baselines.md](docs/baselines.md)), output in
+  `evaluation/baselines/`. Not part of `flutter test` either (two minutes).
