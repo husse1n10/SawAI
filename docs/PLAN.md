@@ -56,6 +56,12 @@ Dates are targets, to be confirmed against the faculty's FYP calendar.
   - The stop must be a usual short stop on that weekday on the way to the
     usual next place. Not today if it was already suggested, already visited,
     or turned off by the user.
+  - A need score decides whether the stop is wanted: the share of similar past
+    drives with the stop, where a drive counts half as much after 28 days and
+    each dismissal counts as one more drive without it. 60% or more speaks,
+    40–60% waits on Home without a notification (deferred), less stays quiet.
+    Details, and what else was considered, in [need-score.md](need-score.md).
+    The first rule, which always spoke, stays as the fixed-rule baseline.
   - Each leg uses past drives (2+), with a 10 min margin until 3 drives have
     been compared, then their typical error. Otherwise an online estimate
     corrected by its measured bias, only once 3 drives have been compared.

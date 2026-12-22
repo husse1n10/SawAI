@@ -34,7 +34,7 @@ LearnData asOf(DateTime t) => LearnData(
 
 HomeNow at(
   DateTime t, {
-  List<SuggestionRecord> today = const [],
+  List<SuggestionRecord> past = const [],
   int? homeBy,
   bool suggestionsOn = true,
 }) {
@@ -46,7 +46,7 @@ HomeNow at(
     learned: Learned.from(d, t),
     estimates: const [],
     homeBy: homeBy,
-    today: today,
+    past: past,
     suggestionsOn: suggestionsOn,
   );
 }
@@ -74,7 +74,7 @@ void main() {
       learned: Learned.from(d, DateTime(2026, 12, 31, 15)),
       estimates: const [],
       homeBy: null,
-      today: const [],
+      past: const [],
     );
     expect(h.activity, Activity.off);
     expect(h.hush, isNull);
@@ -113,7 +113,8 @@ void main() {
     final h = at(t);
     expect(h.next!.to, pharmacyId);
     expect(h.hush, isNull, reason: 'the suggestion is due');
-    expect(at(t, today: [pharmacyToday(t)]).hush, Hush.alreadySuggested);
+    expect(at(t, past: [pharmacyToday(t)]).hush, Hush.alreadySuggested);
+    expect(at(t, past: [pharmacyToday(DateTime(2026, 12, 25, 15, 10))]).hush, isNull);
     expect(at(t, suggestionsOn: false).hush, Hush.suggestionsOff);
     expect(at(t, homeBy: 16 * 60 + 30).hush, Hush.wouldBeLate);
   });

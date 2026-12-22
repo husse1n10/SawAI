@@ -1,7 +1,7 @@
 {
   "simulated": true,
-  "schema": 1,
-  "app": "0.7",
+  "schema": 2,
+  "app": "0.8",
   "participant": "P06",
   "made": "2027-04-05",
   "recording": {
@@ -159,31 +159,40 @@
     }
   },
   "suggestions": {
-    "shown": 2,
+    "shown": 0,
     "answers": {
-      "add": 2,
+      "add": 0,
       "straight": 0,
       "never": 0,
       "none": 0
     },
-    "stopped": 2,
-    "keptPromise": 2,
+    "stopped": 0,
+    "keptPromise": 0,
     "useful": {
-      "yes": 1,
+      "yes": 0,
       "no": 0,
-      "notAnswered": 1
+      "notAnswered": 0
     },
-    "arrivalErrorsMin": [
-      -7.0,
-      -2.1
-    ]
+    "arrivalErrorsMin": [],
+    "deferred": {
+      "count": 2,
+      "answers": {
+        "add": 1,
+        "straight": 0,
+        "never": 0,
+        "none": 1
+      },
+      "stopped": 2
+    }
   },
   "replay": {
     "days": 29,
-    "suggestions": 2,
-    "stopped": 2,
-    "keptPromise": 2,
-    "typicalArrivalErrorMin": 4.5,
+    "suggestions": 0,
+    "deferred": 2,
+    "deferredStopped": 2,
+    "stopped": 0,
+    "keptPromise": 0,
+    "typicalArrivalErrorMin": null,
     "quiet": {
       "noErrand": 24
     }

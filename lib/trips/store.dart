@@ -135,7 +135,9 @@ class TripStore {
   /// 1: fixes, stays, trips. 2: places, and each stay's place.
   /// 3: online drive-time estimates. 4: suggestions, and places the user
   /// turned suggestions off for. 5: a log of every request sent.
-  static const schemaVersion = 7;
+  /// 6: downloaded lists. 7: study sessions and questions. 8: deferred
+  /// suggestions, and the need score behind each one.
+  static const schemaVersion = 8;
 
   @visibleForTesting
   static Future<void> createV1(Database db) async {
@@ -223,6 +225,10 @@ class TripStore {
         'CREATE TABLE asks(id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, '
         'redacted TEXT NOT NULL, ask TEXT NOT NULL, source TEXT NOT NULL, helped INTEGER)',
       );
+    }
+    if (from < 8 && to >= 8) {
+      await db.execute('ALTER TABLE suggestions ADD COLUMN held INTEGER NOT NULL DEFAULT 0');
+      await db.execute('ALTER TABLE suggestions ADD COLUMN need REAL');
     }
   }
 
@@ -356,7 +362,8 @@ class TripStore {
     'to_place': r.toPlace,
   });
 
-  Future<int> addSuggestion(Suggestion s, DateTime madeAt) {
+  /// [held]: deferred, so it only waits on Home.
+  Future<int> addSuggestion(Suggestion s, DateTime madeAt, {bool held = false}) {
     int ms(DateTime t) => t.millisecondsSinceEpoch;
     return _db.insert('suggestions', {
       'made_at': ms(madeAt),
@@ -369,6 +376,8 @@ class TripStore {
       'dwell_s': s.dwell.inSeconds,
       'extra_s': s.extra?.inSeconds,
       'weekdays': (s.weekdays.toList()..sort()).join(' '),
+      'held': held ? 1 : 0,
+      'need': s.need,
     });
   }
 
@@ -585,6 +594,8 @@ class TripStore {
               ? null
               : SuggestionResponse.values.byName(r['response']! as String),
           useful: r['useful'] == null ? null : r['useful'] == 1,
+          held: r['held'] == 1,
+          need: (r['need'] as num?)?.toDouble(),
         ),
     ];
   }
@@ -639,6 +650,8 @@ class TripStore {
           'weekdays',
           'response',
           'useful',
+          'held',
+          'need',
         ],
         'estimates' => const [
           'id',

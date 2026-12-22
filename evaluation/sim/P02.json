@@ -1,7 +1,7 @@
 {
   "simulated": true,
-  "schema": 1,
-  "app": "0.7",
+  "schema": 2,
+  "app": "0.8",
   "participant": "P02",
   "made": "2027-04-05",
   "recording": {
@@ -389,11 +389,23 @@
       0.9,
       1.2,
       1.7
-    ]
+    ],
+    "deferred": {
+      "count": 0,
+      "answers": {
+        "add": 0,
+        "straight": 0,
+        "never": 0,
+        "none": 0
+      },
+      "stopped": 0
+    }
   },
   "replay": {
     "days": 29,
     "suggestions": 13,
+    "deferred": 0,
+    "deferredStopped": 0,
     "stopped": 13,
     "keptPromise": 13,
     "typicalArrivalErrorMin": 0.8,

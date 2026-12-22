@@ -76,7 +76,7 @@ AskContext ctx(
       learned: learned,
       estimates: const [],
       homeBy: homeBy,
-      today: const [],
+      past: const [],
     ),
     learned: learned,
     data: d,

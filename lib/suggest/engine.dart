@@ -5,6 +5,8 @@ import '../drive/history.dart';
 import '../drive/route_time.dart';
 import '../learn/places.dart';
 import '../learn/routines.dart';
+import 'need.dart';
+import 'record.dart';
 
 /// How long one drive should take, and how far off that may be.
 class Leg {
@@ -71,6 +73,7 @@ class Suggestion {
     required this.dwell,
     required this.weekdays,
     this.extra,
+    this.need,
   });
 
   /// Where the driver is parked now.
@@ -100,6 +103,9 @@ class Suggestion {
 
   /// Extra time compared with driving straight there, when known.
   final Duration? extra;
+
+  /// The need score, 0 to 1; null under [SuggestRule.fixed].
+  final double? need;
 }
 
 /// Why SawAI said nothing. In the order the checks run.
@@ -119,6 +125,9 @@ enum QuietReason {
   /// Already stopped there today.
   alreadyStopped,
 
+  /// They rarely made this stop lately, or kept turning it down.
+  lowNeed,
+
   /// A drive time isn't known well enough.
   unsure,
 
@@ -133,9 +142,26 @@ class Speak extends Decision {
   final Suggestion suggestion;
 }
 
+/// Worth saying, but not worth interrupting for: it waits on Home without a
+/// notification.
+class Defer extends Decision {
+  Defer(this.suggestion);
+  final Suggestion suggestion;
+}
+
 class Quiet extends Decision {
   Quiet(this.reason);
   final QuietReason reason;
+}
+
+/// How [decide] judges whether a usual stop is wanted.
+enum SuggestRule {
+  /// The need score: speak, defer or stay quiet.
+  need,
+
+  /// Always speak about a usual stop. The first version of SawAI, kept as
+  /// the baseline to compare against.
+  fixed,
 }
 
 /// Everything a decision is made from.
@@ -152,6 +178,8 @@ class SuggestInput {
     this.homeBy,
     this.turnedOff = const {},
     this.suggestedToday = const {},
+    this.past = const [],
+    this.rule = SuggestRule.need,
   });
 
   /// The place the driver is parked at.
@@ -172,6 +200,10 @@ class SuggestInput {
 
   /// Stops already suggested today.
   final Set<int> suggestedToday;
+
+  /// Earlier suggestions with their answers, for the need score.
+  final List<SuggestionRecord> past;
+  final SuggestRule rule;
 }
 
 /// Speaking starts this long before the usual departure...
@@ -189,8 +221,11 @@ const speakAfter = Duration(minutes: 20);
 ///    routine whose next place is where they're heading).
 /// 3. They haven't stopped there yet today, it hasn't been suggested today,
 ///    and they didn't turn it off.
-/// 4. Both drives, to the stop and on from it, have a trusted time.
-/// 5. With the stop, the arrival plus the margin is still before their
+/// 4. They are likely to want it: the need score ([needFor]) is at least
+///    [speakFrom]. From [deferFrom] up to that, the suggestion is deferred
+///    instead. The likeliest stop is tried first.
+/// 5. Both drives, to the stop and on from it, have a trusted time.
+/// 6. With the stop, the arrival plus the margin is still before their
 ///    goal, if they set one.
 Decision decide(SuggestInput i) {
   final now = i.now;
@@ -213,20 +248,38 @@ Decision decide(SuggestInput i) {
   final departAt = now.isAfter(usual) ? now : usual;
 
   // 2. Short stops usually made on this way, today's weekday.
-  final errands = [
-    for (final r in i.routines)
-      if (r.type == RoutineType.stop &&
-          r.weekdays.contains(now.weekday) &&
-          r.place != i.at &&
-          r.nextPlace != null &&
-          r.nextPlace != i.at &&
-          (plan.place == r.place || plan.place == r.nextPlace))
-        r,
-  ]..sort((a, b) => b.count.compareTo(a.count));
+  final usualMinute = plan.minuteOfDay;
+  final errands =
+      <(Routine, double?)>[
+        for (final r in i.routines)
+          if (r.type == RoutineType.stop &&
+              r.weekdays.contains(now.weekday) &&
+              r.place != i.at &&
+              r.nextPlace != null &&
+              r.nextPlace != i.at &&
+              (plan.place == r.place || plan.place == r.nextPlace))
+            (
+              r,
+              switch (i.rule) {
+                SuggestRule.fixed => null,
+                SuggestRule.need => needFor(
+                  r,
+                  from: i.at,
+                  minuteOfDay: usualMinute,
+                  now: now,
+                  trips: i.trips,
+                  past: i.past,
+                ).score,
+              },
+            ),
+      ]..sort((a, b) {
+        final byNeed = (b.$2 ?? 0).compareTo(a.$2 ?? 0);
+        return byNeed != 0 ? byNeed : b.$1.count.compareTo(a.$1.count);
+      });
   if (errands.isEmpty) return Quiet(QuietReason.noErrand);
 
   QuietReason? why;
-  for (final s in errands) {
+  for (final (s, need) in errands) {
     final dest = s.nextPlace!;
     QuietReason? skip;
     if (i.turnedOff.contains(s.place)) {
@@ -237,13 +290,16 @@ Decision decide(SuggestInput i) {
       (v) => v.placeId == s.place && !v.arrive.isBefore(today) && v.arrive.isBefore(now),
     )) {
       skip = QuietReason.alreadyStopped;
+    } else if (need != null && need < deferFrom) {
+      // 4. The need score.
+      skip = QuietReason.lowNeed;
     }
     if (skip != null) {
       why ??= skip;
       continue;
     }
 
-    // 4. Drive times.
+    // 5. Drive times.
     Leg? leg(int from, int to, DateTime at) =>
         legTime(from, to, at, trips: i.trips, estimates: i.estimates, comparison: i.comparison);
     final toStop = leg(i.at, s.place, departAt);
@@ -267,7 +323,7 @@ Decision decide(SuggestInput i) {
     );
     final promised = _ceilTo5(arriveAt.add(margin));
 
-    // 5. The goal.
+    // 6. The goal.
     final goal = i.homeBy;
     if (goal != null && (i.kinds[dest] ?? PlaceKind.other) == PlaceKind.home) {
       if (promised.isAfter(today.add(Duration(minutes: goal)))) {
@@ -277,19 +333,19 @@ Decision decide(SuggestInput i) {
     }
 
     final direct = leg(i.at, dest, departAt);
-    return Speak(
-      Suggestion(
-        at: i.at,
-        stop: s.place,
-        dest: dest,
-        departAt: departAt,
-        arriveAt: arriveAt,
-        promised: promised,
-        dwell: s.typical,
-        weekdays: s.weekdays,
-        extra: direct == null ? null : total - direct.duration,
-      ),
+    final suggestion = Suggestion(
+      at: i.at,
+      stop: s.place,
+      dest: dest,
+      departAt: departAt,
+      arriveAt: arriveAt,
+      promised: promised,
+      dwell: s.typical,
+      weekdays: s.weekdays,
+      extra: direct == null ? null : total - direct.duration,
+      need: need,
     );
+    return need != null && need < speakFrom ? Defer(suggestion) : Speak(suggestion);
   }
   return Quiet(why ?? QuietReason.noErrand);
 }

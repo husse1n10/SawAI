@@ -16,7 +16,8 @@ It also checks how close drive-time estimates come to your real drives: your
 own past drives, OpenStreetMap, and Google with and without traffic.
 When you're parked and about to leave, it can suggest a usual stop, such as
 "You can stop at the pharmacy and still be home by 5:55", and stays quiet when
-it isn't sure of the time.
+it isn't sure of the time. Recent weeks count more: a habit you're dropping gets a
+card on Home without a notification, then nothing.
 
 You can also ask it about your drives ("Will I be home by 6?", "Fuel on the
 way?", "When do I usually leave on Fridays?"). The answer is worked out on the
@@ -86,7 +87,7 @@ Roni on an iPhone.
 |---|---|---|
 | Roni | iOS, maps, security, server model | Send Google requests through the server so the key isn't in the app; run the model with llama.cpp; check every request with a network inspector; iOS, or agree with the supervisor to drop it. |
 | Georges | Interface, voice, offers, usability | Voice input on the phone (sherpa-onnx); a signed offer catalog; budget and opening hours in the stop ranking; the user trials. |
-| Hussein | Android, routines, need estimation | A need score that weighs recent trips more, with a "defer" outcome; turn off Android backups. |
+| Hussein | Android, routines, need estimation | Tune the need score ([docs/need-score.md](docs/need-score.md)) on real drives; compare map-only, fixed rule and SawAI on the same simulated drives (O5). |
 
 Before any of that: a week or two of real drives on the Samsung, to catch
 logger and stop-detection problems early. Samsung is one of the brands that
@@ -120,7 +121,8 @@ stop background apps to save battery, so it is a good first test.
 - `lib/drive/`: drive-time estimates (past drives, OSRM, Google Routes) and
   the comparison with real drives. Pure Dart apart from the HTTP calls,
   unit-tested with canned responses.
-- `lib/suggest/`: the suggestion rules, and a replay of them over the recorded
+- `lib/suggest/`: the suggestion rules, the need score behind speak, defer or
+  quiet ([docs/need-score.md](docs/need-score.md)), and a replay over the recorded
   days. Pure Dart, unit-tested on a simulated month of drives.
 - `lib/home/now.dart`: what Home shows right now (parked, driving, just
   arrived, the next drive, why SawAI is quiet). Pure Dart, unit-tested.

@@ -51,7 +51,7 @@ def load_reports(folder):
     reports = []
     for p in sorted(Path(folder).glob('*.json')):
         j = json.loads(p.read_text(encoding='utf-8'))
-        if j.get('schema') != 1:
+        if j.get('schema') != 2:
             sys.exit(f'{p.name}: not a study report (schema {j.get("schema")})')
         reports.append(j)
     if not reports:
@@ -253,25 +253,29 @@ def tables(reports, ask, simulated, answers=()):
         s = r['suggestions']
         rows.append([r['participant'], s['shown'], s['answers']['add'], s['answers']['straight'],
                      s['answers']['never'], s['answers']['none'], s['stopped'], s['keptPromise'],
-                     s['useful']['yes'], s['useful']['no'], s['useful']['notAnswered']])
+                     s['useful']['yes'], s['useful']['no'], s['useful']['notAnswered'],
+                     s['deferred']['count'], s['deferred']['stopped']])
     ts.append(Table(
         'Suggestions in the field (RQ3)', 'suggestions',
         ['Participant', 'Shown', 'Add stop', 'Straight home', 'Never', 'No answer', 'Stopped',
-         'Kept promise', 'Useful', 'Not useful', 'Not rated'],
+         'Kept promise', 'Useful', 'Not useful', 'Not rated', 'Deferred', 'Deferred, stopped'],
         rows, total_row(rows),
-        note='Kept promise: arrived by the time the suggestion promised.', **sim))
+        note='Shown: with a notification. Deferred: only waited on Home, and not in the other '
+             'columns. Kept promise: arrived by the time the suggestion promised.', **sim))
 
     reasons = sorted({k for r in reports for k in r['replay']['quiet']})
     rows = []
     for r in reports:
         x = r['replay']
         rows.append([r['participant'], x['days'], x['suggestions'], x['stopped'],
-                     x['keptPromise'], x['typicalArrivalErrorMin'],
+                     x['keptPromise'], x['typicalArrivalErrorMin'], x['deferred'],
+                     x['deferredStopped'],
                      *(x['quiet'].get(k, 0) for k in reasons)])
     ts.append(Table(
         'Replay: what SawAI would have said on every recorded day (RQ3)', 'replay',
         ['Participant', 'Days', 'Suggestions', 'Stopped', 'Kept promise',
-         'Arrival error (min)', *(f'Quiet: {k}' for k in reasons)],
+         'Arrival error (min)', 'Deferred', 'Deferred, stopped',
+         *(f'Quiet: {k}' for k in reasons)],
         rows, total_row(rows, skip={5}),
         note='Each day is replayed with only what was known before it.', **sim))
 

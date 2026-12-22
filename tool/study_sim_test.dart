@@ -326,8 +326,12 @@ class Simulated {
 
   /// Every suggestion the replay would have made, answered: mostly "Add
   /// stop" when they did stop, and the one feedback question, sometimes.
+  /// Deferred ones are mostly never seen.
   List<SuggestionRecord> suggestionsFrom(ReplayReport rep) => [
-    for (final (i, c) in rep.cases.indexed)
+    for (final (i, (c, held)) in [
+      for (final c in rep.cases) (c, false),
+      for (final c in rep.held) (c, true),
+    ].indexed)
       SuggestionRecord(
         id: i + 1,
         madeAt: c.madeAt,
@@ -339,8 +343,10 @@ class Simulated {
         promised: c.suggestion.promised,
         dwell: c.suggestion.dwell,
         weekdays: c.suggestion.weekdays,
+        held: held,
+        need: c.suggestion.need,
         response: switch (r.nextInt(10)) {
-          < 2 => null,
+          final roll when roll < (held ? 7 : 2) => null,
           < 9 => c.stopped ? SuggestionResponse.add : SuggestionResponse.straight,
           _ => SuggestionResponse.never,
         },
@@ -463,7 +469,8 @@ void main() {
       print(
         '${d.code}: ${data.daysRecorded} days, ${data.trips.length} drives, '
         '${learned.routines.length} routines, ${rep.cases.length} suggestions '
-        '(${rep.stopped} stopped, ${rep.kept} kept), quiet ${rep.quiet}',
+        '(${rep.stopped} stopped, ${rep.kept} kept), ${rep.held.length} deferred, '
+        'quiet ${rep.quiet}',
       );
     }
   });

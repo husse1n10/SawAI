@@ -35,6 +35,7 @@ enum Hush {
   turnedOff,
   alreadySuggested,
   alreadyStopped,
+  lowNeed,
   unsure,
   wouldBeLate;
 
@@ -52,6 +53,7 @@ extension HushWhy on Hush {
     Hush.turnedOff => S.hushTurnedOff,
     Hush.alreadySuggested => S.hushSuggested,
     Hush.alreadyStopped => S.hushStopped,
+    Hush.lowNeed => S.hushLowNeed,
     Hush.unsure => S.hushUnsure,
     Hush.wouldBeLate => S.hushLate,
   };
@@ -152,7 +154,7 @@ HomeNow homeNow({
   required Learned learned,
   required List<Estimate> estimates,
   required int? homeBy,
-  required List<SuggestionRecord> today,
+  required List<SuggestionRecord> past,
   bool suggestionsOn = true,
 }) {
   if (!running) return HomeNow.off;
@@ -242,7 +244,7 @@ HomeNow homeNow({
         learned: learned,
         estimates: estimates,
         homeBy: homeBy,
-        today: today,
+        past: past,
       ),
     );
     if (d is Quiet) hush = Hush.of(d.reason);

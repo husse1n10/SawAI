@@ -1,7 +1,7 @@
 {
   "simulated": true,
-  "schema": 1,
-  "app": "0.7",
+  "schema": 2,
+  "app": "0.8",
   "participant": "P04",
   "made": "2027-04-05",
   "recording": {
@@ -111,11 +111,23 @@
       "no": 1,
       "notAnswered": 0
     },
-    "arrivalErrorsMin": []
+    "arrivalErrorsMin": [],
+    "deferred": {
+      "count": 0,
+      "answers": {
+        "add": 0,
+        "straight": 0,
+        "never": 0,
+        "none": 0
+      },
+      "stopped": 0
+    }
   },
   "replay": {
     "days": 15,
     "suggestions": 1,
+    "deferred": 0,
+    "deferredStopped": 0,
     "stopped": 0,
     "keptPromise": 0,
     "typicalArrivalErrorMin": null,

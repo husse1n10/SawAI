@@ -37,21 +37,23 @@ import 'package:sawai/trips/store.dart';
 import 'package:sawai/widgets/common.dart';
 
 /// Friday: parked on campus at 3:10, the pharmacy (place 3) on the way home.
-SuggestionRecord fridayPharmacy({SuggestionResponse? response, bool? useful}) => SuggestionRecord(
-  id: 7,
-  madeAt: DateTime(2026, 12, 18, 15, 10),
-  at: 2,
-  stop: 3,
-  dest: 1,
-  departAt: DateTime(2026, 12, 18, 15, 35),
-  arriveAt: DateTime(2026, 12, 18, 17, 1),
-  promised: DateTime(2026, 12, 18, 17, 10),
-  dwell: const Duration(minutes: 8),
-  weekdays: const {DateTime.friday},
-  extra: const Duration(minutes: 16),
-  response: response,
-  useful: useful,
-);
+SuggestionRecord fridayPharmacy({SuggestionResponse? response, bool? useful, bool held = false}) =>
+    SuggestionRecord(
+      id: held ? 8 : 7,
+      madeAt: DateTime(2026, 12, 18, 15, held ? 20 : 10),
+      at: 2,
+      stop: 3,
+      dest: 1,
+      departAt: DateTime(2026, 12, 18, 15, 35),
+      arriveAt: DateTime(2026, 12, 18, 17, 1),
+      promised: DateTime(2026, 12, 18, 17, 10),
+      dwell: const Duration(minutes: 8),
+      weekdays: const {DateTime.friday},
+      extra: const Duration(minutes: 16),
+      response: response,
+      useful: useful,
+      held: held,
+    );
 
 ReplayCase replayed(DateTime left, DateTime arrived) => ReplayCase(
   suggestion: Suggestion(
@@ -310,14 +312,18 @@ class FakeRepo extends LoggerRepo {
   Future<SuggestionsView> suggestionsView() async => SuggestionsView(
     learned: await learned(),
     homeBy: goal,
-    recent: [fridayPharmacy(response: SuggestionResponse.add, useful: true)],
+    recent: [
+      fridayPharmacy(response: SuggestionResponse.add, useful: true),
+      fridayPharmacy(held: true),
+    ],
     replay: ReplayReport(
       days: 35,
       cases: [
         replayed(DateTime(2026, 12, 25, 15, 40), DateTime(2026, 12, 25, 17, 8)),
         replayed(DateTime(2027, 1, 1, 15, 30), DateTime(2027, 1, 1, 17, 0)),
       ],
-      quiet: const {QuietReason.unsure: 3, QuietReason.wouldBeLate: 1},
+      held: [replayed(DateTime(2027, 1, 8, 15, 30), DateTime(2027, 1, 8, 17, 0))],
+      quiet: const {QuietReason.unsure: 3, QuietReason.wouldBeLate: 1, QuietReason.lowNeed: 2},
     ),
   );
 
@@ -1096,6 +1102,27 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('A deferred suggestion waits on Home: it says why, and isn\'t read aloud', (
+    tester,
+  ) async {
+    final repo = FakeRepo(items: day)
+      ..readAloudFlag = true
+      ..cards = SuggestionCards(active: fridayPharmacy(held: true));
+    await pump(tester, 'en', repo);
+    expect(find.text('Place 3 on your way'), findsOneWidget);
+    expect(
+      find.text('No notification for this one: you don’t make this stop every time.'),
+      findsOneWidget,
+    );
+    expect(repo.spoken, isEmpty);
+    await tester.ensureVisible(find.text('Go straight home'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Go straight home'));
+    await tester.pumpAndSettle();
+    expect(repo.answered, [(8, SuggestionResponse.straight)]);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Afterwards, one question: was it useful?', (tester) async {
     final repo = FakeRepo(items: day)
       ..cards = SuggestionCards(ask: fridayPharmacy(response: SuggestionResponse.add));
@@ -1124,13 +1151,15 @@ void main() {
     await openDriveTimes(tester, 'Suggestions');
 
     expect(find.text('No goal'), findsOneWidget);
-    expect(find.text('Otherwise it says nothing.'), findsOneWidget);
+    expect(find.textContaining('waits on Home without a notification'), findsOneWidget);
     expect(find.text('Replayed on 35 days: 2 suggestions.'), findsOneWidget);
     expect(
       find.text('You made the stop 2 times and arrived by the promised time 2 times.'),
       findsOneWidget,
     );
     expect(find.text('Trip time with the stop was typically off by 3\u00A0min.'), findsOneWidget);
+    expect(find.text('Waited on Home without a notification: 1'), findsOneWidget);
+    expect(find.text('Stayed quiet, you rarely made the stop lately: 2'), findsOneWidget);
     expect(find.text('Stayed quiet, unsure of a drive time: 3'), findsOneWidget);
 
     final recent = find.text('Promised by 5:10 PM · Added · Useful');

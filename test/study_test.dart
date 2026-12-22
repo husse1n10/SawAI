@@ -115,6 +115,21 @@ void main() {
       response: SuggestionResponse.add,
       useful: true,
     );
+    // The Friday before: deferred, and nobody opened the app.
+    final deferred = SuggestionRecord(
+      id: 2,
+      madeAt: suggestion.madeAt.subtract(const Duration(days: 7)),
+      at: campusId,
+      stop: pharmacyId,
+      dest: homeId,
+      departAt: suggestion.departAt.subtract(const Duration(days: 7)),
+      arriveAt: suggestion.arriveAt.subtract(const Duration(days: 7)),
+      promised: suggestion.promised.subtract(const Duration(days: 7)),
+      dwell: const Duration(minutes: 8),
+      weekdays: {5},
+      held: true,
+      need: 0.5,
+    );
     final draft = StudyDraft(
       participant: 'P03',
       made: now,
@@ -130,7 +145,7 @@ void main() {
       data: data,
       learned: learned,
       comparison: DriveComparison.from(data.trips, estimates),
-      suggestions: [suggestion],
+      suggestions: [suggestion, deferred],
       replay: replay(data, estimates),
       asks: [
         AskRecord(
@@ -175,6 +190,11 @@ void main() {
       expect(s['keptPromise'], 1);
       expect(s['answers'], containsPair('add', 1));
       expect(s['useful'], containsPair('yes', 1));
+      expect(s['useful'], containsPair('notAnswered', 0), reason: 'deferred ones are apart');
+      final d = s['deferred']! as Map<String, Object?>;
+      expect(d['count'], 1);
+      expect(d['answers'], containsPair('none', 1));
+      expect(d['stopped'], 1);
 
       final r = j['replay']! as Map<String, Object?>;
       expect(r['days'], greaterThan(0));

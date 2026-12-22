@@ -2,10 +2,12 @@ import '../drive/compare.dart';
 import '../learn/learned.dart';
 import '../trips/store.dart';
 import 'engine.dart';
+import 'need.dart';
 import 'record.dart';
 
 /// The input to [decide], built the same way by the recording service
-/// (which speaks) and by Home (which explains why it doesn't).
+/// (which speaks) and by Home (which explains why it doesn't). [past]: the
+/// suggestions of the last [needLookback], today's included.
 SuggestInput suggestInputFor({
   required int at,
   required DateTime now,
@@ -13,7 +15,7 @@ SuggestInput suggestInputFor({
   required Learned learned,
   required List<Estimate> estimates,
   required int? homeBy,
-  required List<SuggestionRecord> today,
+  required List<SuggestionRecord> past,
 }) => SuggestInput(
   at: at,
   now: now,
@@ -28,5 +30,9 @@ SuggestInput suggestInputFor({
     for (final p in data.places)
       if (p.noSuggest) p.id,
   },
-  suggestedToday: {for (final s in today) s.stop},
+  suggestedToday: {
+    for (final s in past)
+      if (!s.madeAt.isBefore(DateTime(now.year, now.month, now.day))) s.stop,
+  },
+  past: past,
 );

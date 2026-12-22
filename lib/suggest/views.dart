@@ -6,6 +6,16 @@ import 'replay.dart';
 class SuggestionCards {
   const SuggestionCards({this.active, this.ask});
 
+  /// What to show at [now] from the last day's suggestions, newest first.
+  /// One that came with a notification goes before a deferred one.
+  factory SuggestionCards.at(DateTime now, List<SuggestionRecord> recent) {
+    final active = recent.where((s) => s.activeAt(now));
+    return SuggestionCards(
+      active: active.where((s) => !s.held).firstOrNull ?? active.firstOrNull,
+      ask: recent.where((s) => s.askFeedbackAt(now)).firstOrNull,
+    );
+  }
+
   static const none = SuggestionCards();
 
   /// A suggestion to act on now.
