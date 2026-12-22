@@ -175,16 +175,22 @@ class SuggestInput {
     required this.visits,
     required this.estimates,
     required this.comparison,
+    this.midnight,
     this.homeBy,
     this.turnedOff = const {},
     this.suggestedToday = const {},
     this.past = const [],
     this.rule = SuggestRule.need,
+    this.settings = const NeedSettings(),
   });
 
   /// The place the driver is parked at.
   final int at;
   final DateTime now;
+
+  /// The midnight before [now], if the caller has it. Working it out looks
+  /// up the time zone, which adds up in a replay.
+  final DateTime? midnight;
   final List<Routine> routines;
   final Map<int, PlaceKind> kinds;
   final List<TripRecord> trips;
@@ -204,6 +210,7 @@ class SuggestInput {
   /// Earlier suggestions with their answers, for the need score.
   final List<SuggestionRecord> past;
   final SuggestRule rule;
+  final NeedSettings settings;
 }
 
 /// Speaking starts this long before the usual departure...
@@ -222,14 +229,14 @@ const speakAfter = Duration(minutes: 20);
 /// 3. They haven't stopped there yet today, it hasn't been suggested today,
 ///    and they didn't turn it off.
 /// 4. They are likely to want it: the need score ([needFor]) is at least
-///    [speakFrom]. From [deferFrom] up to that, the suggestion is deferred
+///    [needSpeakFrom]. From [needDeferFrom] up to that, the suggestion is deferred
 ///    instead. The likeliest stop is tried first.
 /// 5. Both drives, to the stop and on from it, have a trusted time.
 /// 6. With the stop, the arrival plus the margin is still before their
 ///    goal, if they set one.
 Decision decide(SuggestInput i) {
   final now = i.now;
-  final today = DateTime(now.year, now.month, now.day);
+  final today = i.midnight ?? DateTime(now.year, now.month, now.day);
 
   // 1. Where they usually go from here at about this time.
   Routine? plan;
@@ -269,6 +276,7 @@ Decision decide(SuggestInput i) {
                   now: now,
                   trips: i.trips,
                   past: i.past,
+                  settings: i.settings,
                 ).score,
               },
             ),
@@ -290,7 +298,7 @@ Decision decide(SuggestInput i) {
       (v) => v.placeId == s.place && !v.arrive.isBefore(today) && v.arrive.isBefore(now),
     )) {
       skip = QuietReason.alreadyStopped;
-    } else if (need != null && need < deferFrom) {
+    } else if (need != null && need < i.settings.deferFrom) {
       // 4. The need score.
       skip = QuietReason.lowNeed;
     }
@@ -345,7 +353,7 @@ Decision decide(SuggestInput i) {
       extra: direct == null ? null : total - direct.duration,
       need: need,
     );
-    return need != null && need < speakFrom ? Defer(suggestion) : Speak(suggestion);
+    return need != null && need < i.settings.speakFrom ? Defer(suggestion) : Speak(suggestion);
   }
   return Quiet(why ?? QuietReason.noErrand);
 }

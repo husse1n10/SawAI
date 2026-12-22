@@ -3,6 +3,7 @@ import '../learn/places.dart';
 import '../learn/routines.dart';
 import '../trips/store.dart';
 import 'engine.dart';
+import 'need.dart';
 import 'record.dart';
 
 /// One suggestion the replay made, next to what the driver really did.
@@ -84,16 +85,48 @@ class ReplayReport {
   }
 }
 
+/// How a simulated driver answers a suggestion.
+typedef SimulatedAnswer = ({SuggestionResponse? response, bool? useful});
+
+/// [c] as the suggestion the app would have stored.
+SuggestionRecord recordOf(
+  ReplayCase c, {
+  required int id,
+  bool held = false,
+  SuggestionResponse? response,
+  bool? useful,
+}) => SuggestionRecord(
+  id: id,
+  madeAt: c.madeAt,
+  at: c.suggestion.at,
+  stop: c.suggestion.stop,
+  dest: c.suggestion.dest,
+  departAt: c.suggestion.departAt,
+  arriveAt: c.suggestion.arriveAt,
+  promised: c.suggestion.promised,
+  dwell: c.suggestion.dwell,
+  weekdays: c.suggestion.weekdays,
+  extra: c.suggestion.extra,
+  response: response,
+  useful: useful,
+  held: held,
+  need: c.suggestion.need,
+);
+
 /// Replays the recorded days as if SawAI had been running: on each day it
 /// knows only what was recorded before that day, plus that day's drives
 /// so far, and checks every [step] while parked. [past]: the real
-/// suggestions, whose dismissals count from the day after.
+/// suggestions, whose dismissals count from the day after. [respond]: a
+/// simulated driver's answer to each replayed suggestion, which counts the
+/// same way.
 ReplayReport replay(
   LearnData data,
   List<Estimate> estimates, {
   int? homeBy,
   SuggestRule rule = SuggestRule.need,
+  NeedSettings settings = const NeedSettings(),
   List<SuggestionRecord> past = const [],
+  SimulatedAnswer Function(ReplayCase c, {required bool held})? respond,
   Duration step = const Duration(minutes: 5),
 }) {
   DateTime dayOf(DateTime t) => DateTime(t.year, t.month, t.day);
@@ -101,6 +134,9 @@ ReplayReport replay(
   final cases = <ReplayCase>[];
   final held = <ReplayCase>[];
   final quiet = <QuietReason, int>{};
+  final answered = [...past];
+  final ended = KindFinder();
+  final notEnded = [...data.visits];
 
   for (final day in days) {
     final next = day.add(const Duration(days: 1));
@@ -123,11 +159,21 @@ ReplayReport replay(
       for (final e in estimates)
         if (e.askedAt.isBefore(day)) e,
     ];
-    final kinds = inferKinds(pastVisits, day);
+    notEnded.removeWhere((v) {
+      final leave = v.leave;
+      if (leave == null || leave.isAfter(day)) return false;
+      ended.add(v, until: leave);
+      return true;
+    });
+    final soFar = ended.copy();
+    for (final v in notEnded) {
+      if (v.arrive.isBefore(day)) soFar.add(v, until: day);
+    }
+    final kinds = soFar.kinds();
     final routines = findRoutines(trips: pastTrips, visits: pastVisits, kinds: kinds, now: day);
     final comparison = DriveComparison.from(pastTrips, pastEstimates);
     final pastSuggestions = [
-      for (final s in past)
+      for (final s in answered)
         if (s.madeAt.isBefore(day)) s,
     ];
     final suggested = <int>{};
@@ -140,12 +186,24 @@ ReplayReport replay(
     for (final stay in stays) {
       final from = stay.arrive.isAfter(day) ? stay.arrive : day;
       final until = stay.leave == null || stay.leave!.isAfter(next) ? next : stay.leave!;
+      // The only times worth checking: around a usual departure from here.
+      final windows = [
+        for (final r in routines)
+          if (r.type == RoutineType.trip &&
+              r.fromPlace == stay.placeId &&
+              r.weekdays.contains(day.weekday))
+            if (day.add(Duration(minutes: r.minuteOfDay)) case final usual)
+              (usual.subtract(speakBefore), usual.add(speakAfter)),
+      ];
+      if (windows.isEmpty) continue;
       QuietReason? last;
       for (var t = from; t.isBefore(until); t = t.add(step)) {
+        if (!windows.any((w) => !t.isBefore(w.$1) && !t.isAfter(w.$2))) continue;
         final decision = decide(
           SuggestInput(
             at: stay.placeId,
             now: t,
+            midnight: day,
             routines: routines,
             kinds: kinds,
             // Today's drives count once they have ended.
@@ -165,16 +223,27 @@ ReplayReport replay(
             suggestedToday: suggested,
             past: pastSuggestions,
             rule: rule,
+            settings: settings,
           ),
         );
         switch (decision) {
-          case Speak(:final suggestion):
+          case Speak(:final suggestion) || Defer(:final suggestion):
+            final deferred = decision is Defer;
+            final c = outcomeOf(suggestion, t, stay, data.trips);
             suggested.add(suggestion.stop);
-            cases.add(outcomeOf(suggestion, t, stay, data.trips));
-            last = null;
-          case Defer(:final suggestion):
-            suggested.add(suggestion.stop);
-            held.add(outcomeOf(suggestion, t, stay, data.trips));
+            (deferred ? held : cases).add(c);
+            if (respond != null) {
+              final a = respond(c, held: deferred);
+              answered.add(
+                recordOf(
+                  c,
+                  id: answered.length + 1,
+                  held: deferred,
+                  response: a.response,
+                  useful: a.useful,
+                ),
+              );
+            }
             last = null;
           case Quiet(:final reason):
             if (reason != QuietReason.noPlan && reason != QuietReason.alreadySuggested) {

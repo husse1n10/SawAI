@@ -332,19 +332,10 @@ class Simulated {
       for (final c in rep.cases) (c, false),
       for (final c in rep.held) (c, true),
     ].indexed)
-      SuggestionRecord(
+      recordOf(
+        c,
         id: i + 1,
-        madeAt: c.madeAt,
-        at: c.suggestion.at,
-        stop: c.suggestion.stop,
-        dest: c.suggestion.dest,
-        departAt: c.suggestion.departAt,
-        arriveAt: c.suggestion.arriveAt,
-        promised: c.suggestion.promised,
-        dwell: c.suggestion.dwell,
-        weekdays: c.suggestion.weekdays,
         held: held,
-        need: c.suggestion.need,
         response: switch (r.nextInt(10)) {
           final roll when roll < (held ? 7 : 2) => null,
           < 9 => c.stopped ? SuggestionResponse.add : SuggestionResponse.straight,

@@ -158,34 +158,39 @@ int clockGap(int a, int b) {
 /// Splits [items] into groups that fall within ±[window] minutes of one
 /// anchor time of day. Takes the biggest group first, then repeats.
 List<List<T>> _byTimeOfDay<T>(List<T> items, DateTime Function(T) at, int window) {
-  final left = [...items];
+  final left = [for (final x in items) (x, minuteOf(at(x)))];
   final groups = <List<T>>[];
   while (left.isNotEmpty) {
-    var best = <T>[];
-    for (final a in left) {
-      final m = minuteOf(at(a));
-      final g = [
-        for (final b in left)
-          if (clockGap(minuteOf(at(b)), m) <= window) b,
-      ];
-      if (g.length > best.length) best = g;
+    // Items at the same minute have the same group: the first one stands
+    // for all of them.
+    var anchor = left.first.$2, most = 0;
+    for (final m in {for (final (_, m) in left) m}) {
+      final n = left.where((b) => clockGap(b.$2, m) <= window).length;
+      if (n > most) (anchor, most) = (m, n);
     }
-    groups.add(best);
-    left.removeWhere(best.contains);
+    bool inGroup((T, int) b) => clockGap(b.$2, anchor) <= window;
+    groups.add([
+      for (final b in left)
+        if (inGroup(b)) b.$1,
+    ]);
+    left.removeWhere(inGroup);
   }
   return groups;
 }
 
-Set<DateTime> _distinctDays(Iterable<DateTime> times) => {
-  for (final t in times) DateTime(t.year, t.month, t.day),
+/// The weekday of each different date in [times], by date. The keys are
+/// plain numbers: making a local DateTime looks up the time zone, which is
+/// slow enough to matter in a replay of many days.
+Map<int, int> _distinctDays(Iterable<DateTime> times) => {
+  for (final t in times) (t.year * 100 + t.month) * 100 + t.day: t.weekday,
 };
 
 /// Weekdays seen at least twice; with too little data for that, every
 /// weekday seen.
-Set<int> _weekdayPattern(Set<DateTime> days) {
+Set<int> _weekdayPattern(Map<int, int> days) {
   final counts = <int, int>{};
-  for (final d in days) {
-    counts[d.weekday] = (counts[d.weekday] ?? 0) + 1;
+  for (final weekday in days.values) {
+    counts[weekday] = (counts[weekday] ?? 0) + 1;
   }
   final repeated = {
     for (final e in counts.entries)

@@ -81,20 +81,44 @@ class Visit {
 /// at least 3 of them. Campus: another place with the most weekdays (2+ hours
 /// between 08:00 and 17:00, Monday to Friday), at least 3 of them.
 Map<int, PlaceKind> inferKinds(List<Visit> visits, DateTime now) {
-  final nights = <int, Map<DateTime, Duration>>{};
-  final days = <int, Map<DateTime, Duration>>{};
+  final finder = KindFinder();
   for (final v in visits) {
-    final end = v.leave ?? now;
-    _addWindow(nights.putIfAbsent(v.placeId, () => {}), v.arrive, end, 22, 6);
-    _addWindow(days.putIfAbsent(v.placeId, () => {}), v.arrive, end, 8, 17, weekdaysOnly: true);
+    finder.add(v, until: v.leave ?? now);
+  }
+  return finder.kinds();
+}
+
+/// [inferKinds] one visit at a time, so a replay of many days doesn't count
+/// the earlier ones again on each of them.
+class KindFinder {
+  KindFinder() : _night = _Window(22, 6), _work = _Window(8, 17, weekdaysOnly: true);
+  KindFinder._(this._night, this._work);
+
+  final _Window _night, _work;
+  final _nights = <int, Map<DateTime, Duration>>{};
+  final _days = <int, Map<DateTime, Duration>>{};
+
+  void add(Visit v, {required DateTime until}) {
+    _night.addTo(_nights.putIfAbsent(v.placeId, () => {}), v.arrive, until);
+    _work.addTo(_days.putIfAbsent(v.placeId, () => {}), v.arrive, until);
   }
 
-  final kinds = <int, PlaceKind>{};
-  final home = _best(nights, const Duration(hours: 3), minDays: 3);
-  if (home != null) kinds[home] = PlaceKind.home;
-  final campus = _best(days, const Duration(hours: 2), minDays: 3, exclude: home);
-  if (campus != null) kinds[campus] = PlaceKind.campus;
-  return kinds;
+  /// A copy to add an unfinished visit to.
+  KindFinder copy() {
+    final c = KindFinder._(_night, _work);
+    _nights.forEach((place, perDate) => c._nights[place] = {...perDate});
+    _days.forEach((place, perDate) => c._days[place] = {...perDate});
+    return c;
+  }
+
+  Map<int, PlaceKind> kinds() {
+    final kinds = <int, PlaceKind>{};
+    final home = _best(_nights, const Duration(hours: 3), minDays: 3);
+    if (home != null) kinds[home] = PlaceKind.home;
+    final campus = _best(_days, const Duration(hours: 2), minDays: 3, exclude: home);
+    if (campus != null) kinds[campus] = PlaceKind.campus;
+    return kinds;
+  }
 }
 
 int? _best(
@@ -119,29 +143,34 @@ int? _best(
   return bestDays >= minDays ? best : null;
 }
 
-/// Adds the overlap of [from, to) with a daily window [fromHour, toHour) to
-/// [out], keyed by the date the window starts. The window may wrap midnight.
-void _addWindow(
-  Map<DateTime, Duration> out,
-  DateTime from,
-  DateTime to,
-  int fromHour,
-  int toHour, {
-  bool weekdaysOnly = false,
-}) {
-  if (!to.isAfter(from)) return;
-  var d = DateTime(from.year, from.month, from.day - 1);
-  final last = DateTime(to.year, to.month, to.day);
-  while (!d.isAfter(last)) {
-    if (!weekdaysOnly || d.weekday <= DateTime.friday) {
-      final wStart = DateTime(d.year, d.month, d.day, fromHour);
-      final wEnd = fromHour < toHour
-          ? DateTime(d.year, d.month, d.day, toHour)
-          : DateTime(d.year, d.month, d.day + 1, toHour);
-      final s = from.isAfter(wStart) ? from : wStart;
-      final e = to.isBefore(wEnd) ? to : wEnd;
+/// A window of the day, [fromHour, toHour), on each date. It may wrap
+/// midnight. Its times are kept once made: a local DateTime looks up the time
+/// zone, which is slow enough to matter over months of days.
+class _Window {
+  _Window(this.fromHour, this.toHour, {this.weekdaysOnly = false});
+
+  final int fromHour, toHour;
+  final bool weekdaysOnly;
+  final _times = <DateTime, (DateTime, DateTime)>{};
+
+  /// Adds the overlap of [from, to) with the window to [out], keyed by the
+  /// date the window starts, as a UTC date.
+  void addTo(Map<DateTime, Duration> out, DateTime from, DateTime to) {
+    if (!to.isAfter(from)) return;
+    final last = DateTime.utc(to.year, to.month, to.day);
+    for (
+      var d = DateTime.utc(from.year, from.month, from.day - 1);
+      !d.isAfter(last);
+      d = d.add(const Duration(days: 1))
+    ) {
+      if (weekdaysOnly && d.weekday > DateTime.friday) continue;
+      final (start, end) = _times[d] ??= (
+        DateTime(d.year, d.month, d.day, fromHour),
+        DateTime(d.year, d.month, fromHour < toHour ? d.day : d.day + 1, toHour),
+      );
+      final s = from.isAfter(start) ? from : start;
+      final e = to.isBefore(end) ? to : end;
       if (e.isAfter(s)) out[d] = (out[d] ?? Duration.zero) + e.difference(s);
     }
-    d = DateTime(d.year, d.month, d.day + 1);
   }
 }

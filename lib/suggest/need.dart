@@ -13,10 +13,29 @@ const needLookback = Duration(days: 56);
 const similarWindow = Duration(minutes: 60);
 
 /// Speak from this score...
-const speakFrom = 0.6;
+const needSpeakFrom = 0.6;
 
 /// ...defer from this one, and stay quiet below it.
-const deferFrom = 0.4;
+const needDeferFrom = 0.4;
+
+/// The choices behind the score and the decision. The app always uses the defaults;
+/// the evaluation tries others to see how much the results depend on them.
+class NeedSettings {
+  const NeedSettings({
+    this.halfLife = needHalfLife,
+    this.speakFrom = needSpeakFrom,
+    this.deferFrom = needDeferFrom,
+    this.fromFirstStop = true,
+  });
+
+  final Duration halfLife;
+  final double speakFrom;
+  final double deferFrom;
+
+  /// Count only from the first day the stop was made. The first version of
+  /// the score counted every similar day, which held new habits back.
+  final bool fromFirstStop;
+}
 
 /// How likely it is that the driver wants a usual stop today.
 class Need {
@@ -34,7 +53,9 @@ class Need {
 /// Scores [stop] for a departure from [from] at about [minuteOfDay].
 ///
 /// Looks at past days when the driver left the same place at about the same
-/// time, on the weekdays the stop happens on. Each dismissal of a suggestion
+/// time, on the weekdays the stop happens on, from the first day they made
+/// the stop: earlier days say nothing about a habit that didn't exist yet.
+/// Each dismissal of a suggestion
 /// for this stop counts as one more such day without it.
 Need needFor(
   Routine stop, {
@@ -43,11 +64,12 @@ Need needFor(
   required DateTime now,
   required List<TripRecord> trips,
   List<SuggestionRecord> past = const [],
+  NeedSettings settings = const NeedSettings(),
 }) {
   final today = DateTime.utc(now.year, now.month, now.day);
   int age(DateTime t) => today.difference(DateTime.utc(t.year, t.month, t.day)).inDays;
   bool counts(DateTime t) => age(t) > 0 && age(t) <= needLookback.inDays;
-  double weight(int days) => math.pow(0.5, days / needHalfLife.inDays).toDouble();
+  double weight(int days) => math.pow(0.5, days / settings.halfLife.inDays).toDouble();
 
   final sorted = [...trips]..sort((a, b) => a.start.compareTo(b.start));
   final stoppedByAge = <int, bool>{};
@@ -57,6 +79,14 @@ Need needFor(
     if (clockGap(minuteOf(t.start), minuteOfDay) > similarWindow.inMinutes) continue;
     final made = _madeStop(sorted, i, stop: stop.place, dest: stop.nextPlace);
     stoppedByAge.update(age(t.start), (before) => before || made, ifAbsent: () => made);
+  }
+
+  if (settings.fromFirstStop) {
+    final firstStop = [
+      for (final MapEntry(key: days, value: made) in stoppedByAge.entries)
+        if (made) days,
+    ].fold<int?>(null, (a, b) => a == null || b > a ? b : a);
+    if (firstStop != null) stoppedByAge.removeWhere((days, _) => days > firstStop);
   }
 
   var stopped = 0.0, all = 0.0;
