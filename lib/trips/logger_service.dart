@@ -12,6 +12,7 @@ import '../learn/learned.dart';
 import '../learn/places.dart';
 import '../suggest/context.dart';
 import '../suggest/engine.dart';
+import '../suggest/need.dart';
 import '../suggest/record.dart';
 import 'geo.dart';
 import 'segmenter.dart';
@@ -274,7 +275,7 @@ class LoggerTaskHandler extends TaskHandler {
     final data = await store.learnData();
     final learned = Learned.from(data, now);
     final estimates = await store.estimates();
-    final today = await store.suggestions(since: DateTime(now.year, now.month, now.day));
+    final past = await store.suggestions(since: now.subtract(needLookback));
     final decision = decide(
       suggestInputFor(
         at: at,
@@ -283,15 +284,19 @@ class LoggerTaskHandler extends TaskHandler {
         learned: learned,
         estimates: estimates,
         homeBy: await FlutterForegroundTask.getData<int>(key: LoggerMsg.homeByKey),
-        today: today,
+        past: past,
       ),
     );
-    if (decision is! Speak) return;
+    final (s, held) = switch (decision) {
+      Speak(:final suggestion) => (suggestion, false),
+      Defer(:final suggestion) => (suggestion, true),
+      Quiet() => (null, false),
+    };
+    if (s == null) return;
     // Left while this was being worked out: too late to say it.
     if (_seg.currentStay?.id != stayId) return;
-    final s = decision.suggestion;
-    final id = await store.addSuggestion(s, now);
-    _showSuggestion(id, s, learned);
+    final id = await store.addSuggestion(s, now, held: held);
+    if (!held) _showSuggestion(id, s, learned);
     FlutterForegroundTask.sendDataToMain({LoggerMsg.suggestion: id});
   }
 

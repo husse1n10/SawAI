@@ -174,6 +174,7 @@ class _SuggestionsScreenState extends State<SuggestionsScreen> {
     final r = v.replay;
     final unsure = r.quiet[QuietReason.unsure] ?? 0;
     final late = r.quiet[QuietReason.wouldBeLate] ?? 0;
+    final lowNeed = r.quiet[QuietReason.lowNeed] ?? 0;
     final error = r.typicalArrivalError;
     final lines = [
       context.tr(S.replayed(r.days, r.cases.length)),
@@ -182,6 +183,8 @@ class _SuggestionsScreenState extends State<SuggestionsScreen> {
       else
         context.tr(S.replayKept(r.stopped, r.kept)),
       if (error != null) context.tr(S.replayError(error)),
+      if (r.held.isNotEmpty) context.tr(S.replayHeld(r.held.length)),
+      if (lowNeed > 0) context.tr(S.quietLowNeed(lowNeed)),
       if (unsure > 0) context.tr(S.quietUnsure(unsure)),
       if (late > 0) context.tr(S.quietLate(late)),
     ];
@@ -219,6 +222,7 @@ class _RecentRow extends StatelessWidget {
     };
     final facts = [
       context.tr(S.promisedBy(clockBi(s.promised.hour * 60 + s.promised.minute))),
+      if (s.held) context.tr(S.heldShort),
       context.tr(answer),
       if (s.useful case final u?) context.tr(u ? S.useful : S.notUseful),
     ];

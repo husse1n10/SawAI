@@ -10,7 +10,7 @@ approval is needed (questions 1 and 2 in [PLAN.md](../PLAN.md)).
 |---|---|---|
 | RQ1 | Can a phone learn a driver's places and routines from passive logging? | Recording coverage and gaps; routines found, and how many the driver marks right or wrong; home and campus found. |
 | RQ2 | How close are drive-time estimates to real drives on Lebanese roads, by source? | Median absolute error and bias of past drives, OSRM, Google and Google with traffic, against each recorded drive. |
-| RQ3 | Are the stop suggestions right, and are they useful? | Suggestions per week; the driver's answer; whether they stopped; whether they arrived by the promised time; the "was it useful?" answer. The replay over every recorded day as a second view. |
+| RQ3 | Are the stop suggestions right, and are they useful? | Suggestions per week, with a notification or deferred (only waiting on Home); the driver's answer; whether they stopped; whether they arrived by the promised time; the "was it useful?" answer. The replay over every recorded day as a second view. |
 | RQ4 | How little can leave the phone while this works? | Requests per day by service, and which online features each driver turned on. |
 | RQ5 | How well are drivers' questions understood offline and by the language model, in English, Arabic and Arabizi? | Accuracy on a fixed, labelled question set; in the study, the share of questions understood and the "did this answer your question?" answers. |
 | — | Is it usable, and do drivers trust it? | System Usability Scale, a few trust and privacy items, and a short interview. |
@@ -62,7 +62,8 @@ cost the drivers little.
 
 The dry run shows the limit of this. With drivers who skip their stop one
 time in five, the one whose only stop is a Friday pharmacy got no suggestion
-in five weeks, while daily and twice-weekly stops gave 2 to 13. Hence the
+in five weeks, while daily and twice-weekly stops gave 2 to 13, two of them
+deferred: they waited on Home without a notification. Hence the
 recruiting aim above, and the replay as a second view: it counts what SawAI
 would have said on every recorded day, so a driver with few live suggestions
 still contributes.

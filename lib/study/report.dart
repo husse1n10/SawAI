@@ -12,10 +12,11 @@ import 'recording.dart';
 import 'records.dart';
 
 /// Bumped when the report's fields change; `evaluation/analyze.py` reads it.
-const studySchema = 1;
+/// 2: deferred suggestions counted apart from the ones with a notification.
+const studySchema = 2;
 
 /// The app build, so reports from different builds can be told apart.
-const studyAppVersion = '0.7';
+const studyAppVersion = '0.8';
 
 /// What one participant's phone knows, ready to become their study report.
 /// Nothing here leaves the phone until the participant shares [encode].
@@ -100,6 +101,8 @@ class StudyDraft {
       'replay': {
         'days': replay.days,
         'suggestions': replay.cases.length,
+        'deferred': replay.held.length,
+        'deferredStopped': replay.held.where((c) => c.stopped).length,
         'stopped': replay.stopped,
         'keptPromise': replay.kept,
         'typicalArrivalErrorMin': replay.typicalArrivalError == null
@@ -122,11 +125,21 @@ class StudyDraft {
           .convert(toJson(checks: checks, includeQuestions: includeQuestions));
 
   Map<String, Object?> _suggestions() {
-    final outcomes = [
-      for (final r in suggestions)
+    List<ReplayCase> outcomesOf(List<SuggestionRecord> records) => [
+      for (final r in records)
         if (_stayOf(r) case final stay?) outcomeOf(_asSuggestion(r), r.madeAt, stay, data.trips),
     ];
+    final held = [
+      for (final s in this.suggestions)
+        if (s.held) s,
+    ];
+    final suggestions = [
+      for (final s in this.suggestions)
+        if (!s.held) s,
+    ];
+    final outcomes = outcomesOf(suggestions);
     return {
+      // With a notification.
       'shown': suggestions.length,
       'answers': {
         for (final a in SuggestionResponse.values)
@@ -141,6 +154,16 @@ class StudyDraft {
         'notAnswered': suggestions.where((s) => s.useful == null).length,
       },
       'arrivalErrorsMin': _sorted([for (final o in outcomes) ?o.arrivalError]),
+      // Waited on Home only. Unanswered ones may never have been seen.
+      'deferred': {
+        'count': held.length,
+        'answers': {
+          for (final a in SuggestionResponse.values)
+            a.name: held.where((s) => s.response == a).length,
+          'none': held.where((s) => s.response == null).length,
+        },
+        'stopped': outcomesOf(held).where((o) => o.stopped).length,
+      },
     };
   }
 

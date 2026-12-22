@@ -58,7 +58,8 @@ class _HomeScreenState extends State<HomeScreen> {
     if (widget.live.version != old.live.version) _load();
   }
 
-  /// Suggestions already read aloud while the app was open.
+  /// Suggestions already read aloud while the app was open. Deferred ones
+  /// aren't: they wait to be seen.
   static final _spoken = <int>{};
 
   Future<void> _load() async {
@@ -66,7 +67,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (!mounted) return;
     setState(() => _v = v);
     final active = v.cards.active;
-    if (v.readAloud && active != null && _spoken.add(active.id)) {
+    if (v.readAloud && active != null && !active.held && _spoken.add(active.id)) {
       await _speak(context.tr(SuggestionCard.spokenText(active, v.learned)));
     }
   }

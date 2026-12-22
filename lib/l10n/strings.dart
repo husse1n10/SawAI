@@ -320,8 +320,10 @@ abstract final class S {
       'تغادر عادةً من هنا في مثل هذا الوقت في هذا اليوم.',
     ),
     Bi(
-      'You usually make a short stop on this way on this day.',
-      'تتوقف عادةً توقفًا قصيرًا على هذا الطريق في هذا اليوم.',
+      'You usually make a short stop on this way on this day. Recent weeks count more, and so '
+          'does turning a suggestion down.',
+      'تتوقف عادةً توقفًا قصيرًا على هذا الطريق في هذا اليوم. تُحسب الأسابيع الأخيرة أكثر، '
+          'ويُحسب رفضك لاقتراح سابق.',
     ),
     Bi(
       'Both drives have a known time, plus room for their usual error.',
@@ -329,7 +331,16 @@ abstract final class S {
     ),
     Bi('With the stop, you still arrive before your goal.', 'مع التوقف، تصل قبل هدفك.'),
   ];
-  static const otherwiseQuiet = Bi('Otherwise it says nothing.', 'وإلا فلا يقول شيئًا.');
+  static const otherwiseQuiet = Bi(
+    'If you make the stop only some of the time, the suggestion waits on Home without a '
+        'notification. Otherwise SawAI says nothing.',
+    'إن كنت تتوقف أحيانًا فقط، ينتظر الاقتراح في الرئيسية بلا إشعار. وإلا فلا يقول SawAI شيئًا.',
+  );
+  static const heldWhy = Bi(
+    'No notification for this one: you don’t make this stop every time.',
+    'بلا إشعار هذه المرة: لا تتوقف هنا في كل مرة.',
+  );
+  static const heldShort = Bi('No notification', 'بلا إشعار');
   static const onRecordedDays = Bi('On your recorded days', 'على أيامك المسجّلة');
   static Bi replayed(int days, int suggestions) => Bi(
     'Replayed on ${_en(days, 'day')}: ${_en(suggestions, 'suggestion')}.',
@@ -345,6 +356,12 @@ abstract final class S {
   static Bi replayError(Duration d) => Bi(
     'Trip time with the stop was typically off by ${duration(d).en}.',
     'الفرق المعتاد في مدة الرحلة مع التوقف ${duration(d).ar}.',
+  );
+  static Bi replayHeld(int n) =>
+      Bi('Waited on Home without a notification: $n', 'انتظر في الرئيسية بلا إشعار: $n');
+  static Bi quietLowNeed(int n) => Bi(
+    'Stayed quiet, you rarely made the stop lately: $n',
+    'بقي صامتًا لأنك نادرًا ما توقفت مؤخرًا: $n',
   );
   static Bi quietUnsure(int n) =>
       Bi('Stayed quiet, unsure of a drive time: $n', 'بقي صامتًا لعدم التأكد من مدة قيادة: $n');
@@ -442,6 +459,10 @@ abstract final class S {
   );
   static const hushSuggested = Bi('Today’s suggestion has been made.', 'قُدّم اقتراح اليوم.');
   static const hushStopped = Bi('You already made today’s stop.', 'توقفت اليوم بالفعل.');
+  static const hushLowNeed = Bi(
+    'You’ve rarely made your usual stop on this drive lately.',
+    'نادرًا ما توقفت في مكانك المعتاد في هذه الرحلة مؤخرًا.',
+  );
   static const hushUnsure = Bi(
     'It isn’t sure enough of the drive times yet.',
     'لم يتأكد بعد من مدد القيادة بما يكفي.',

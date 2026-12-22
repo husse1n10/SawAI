@@ -21,6 +21,8 @@ One page to keep. English first, Arabic after.
 - After about a week of a routine, SawAI starts suggesting stops, while you
   are parked. Answer if you like; the question "Was the suggestion to stop
   at … useful?" helps the study most.
+- If you make a stop only some of the time, its suggestion comes without a
+  notification and waits on Home.
 - A few times a week, try **Ask**: in English, Arabic or Arabizi, typed your
   own way. After each answer, tap **Yes** or **No** for "Did this answer your
   question?".
@@ -73,6 +75,8 @@ Questions or problems: [name], [phone or email].
 - بعد نحو أسبوع من تكرار عادة ما، يبدأ SawAI باقتراح توقّفات وأنت متوقّف.
   أجب إن شئت؛ وسؤال «هل كان اقتراح التوقف عند … مفيدًا؟» هو الأهم
   للدراسة.
+- إن كنت تتوقف في مكان ما أحيانًا فقط، يأتي اقتراحه بلا إشعار وينتظر في
+  الرئيسية.
 - بضع مرات في الأسبوع، جرّب **اسأل**: بالإنجليزية أو العربية أو العربيزي،
   وبطريقتك الخاصة. بعد كل جواب، اضغط **نعم** أو **لا** على سؤال «هل أجاب
   هذا عن سؤالك؟».

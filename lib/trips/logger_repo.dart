@@ -26,6 +26,7 @@ import '../stops/poi.dart';
 import '../study/recording.dart';
 import '../study/records.dart';
 import '../study/report.dart';
+import '../suggest/need.dart';
 import '../suggest/record.dart';
 import '../suggest/replay.dart';
 import '../suggest/views.dart';
@@ -46,14 +47,11 @@ class LoggerRepo {
     final store = await TripStore.open();
     final data = await store.learnData();
     final learned = Learned.from(data, now);
-    final recent = await store.suggestions(since: now.subtract(const Duration(hours: 24)));
+    final past = await store.suggestions(since: now.subtract(needLookback));
     return HomeView(
-      now: await _homeNow(store, data, learned, recent, now),
+      now: await _homeNow(store, data, learned, past, now),
       learned: learned,
-      cards: SuggestionCards(
-        active: recent.where((s) => s.activeAt(now)).firstOrNull,
-        ask: recent.where((s) => s.askFeedbackAt(now)).firstOrNull,
-      ),
+      cards: SuggestionCards.at(now, past),
       timeline: await store.timeline(_midnight()),
       readAloud: await readAloud(),
     );
@@ -63,10 +61,9 @@ class LoggerRepo {
     TripStore store,
     LearnData data,
     Learned learned,
-    List<SuggestionRecord> recent,
+    List<SuggestionRecord> past,
     DateTime now,
   ) async {
-    final midnight = _midnight();
     return home.homeNow(
       now: now,
       running: await isRunning(),
@@ -74,10 +71,7 @@ class LoggerRepo {
       learned: learned,
       estimates: await store.estimates(),
       homeBy: await homeBy(),
-      today: [
-        for (final s in recent)
-          if (!s.madeAt.isBefore(midnight)) s,
-      ],
+      past: past,
       suggestionsOn: await suggestionsOn(),
     );
   }
@@ -91,8 +85,8 @@ class LoggerRepo {
     final store = await TripStore.open();
     final data = await store.learnData();
     final learned = Learned.from(data, now);
-    final recent = await store.suggestions(since: now.subtract(const Duration(hours: 24)));
-    final homeNow = await _homeNow(store, data, learned, recent, now);
+    final past = await store.suggestions(since: now.subtract(needLookback));
+    final homeNow = await _homeNow(store, data, learned, past, now);
 
     final r = redact(text, learned, now);
     Map<String, Object?>? parsed;
@@ -160,6 +154,7 @@ class LoggerRepo {
     final data = await store.learnData();
     final estimates = await store.estimates();
     final goal = await homeBy();
+    final suggestions = await store.suggestions();
     return StudyDraft(
       participant: await studyCode() ?? '',
       made: now,
@@ -172,8 +167,8 @@ class LoggerRepo {
       data: data,
       learned: Learned.from(data, now),
       comparison: DriveComparison.from(data.trips, estimates),
-      suggestions: await store.suggestions(),
-      replay: replay(data, estimates, homeBy: goal),
+      suggestions: suggestions,
+      replay: replay(data, estimates, homeBy: goal, past: suggestions),
       asks: await store.asks(),
       sent: await store.sent(limit: null),
       settings: {
@@ -456,11 +451,16 @@ class LoggerRepo {
     final estimates = await store.estimates();
     final goal = await homeBy();
     final now = DateTime.now();
+    final suggestions = await store.suggestions();
+    final monthAgo = now.subtract(const Duration(days: 30));
     return SuggestionsView(
       learned: Learned.from(data, now),
       homeBy: goal,
-      recent: await store.suggestions(since: now.subtract(const Duration(days: 30))),
-      replay: replay(data, estimates, homeBy: goal),
+      recent: [
+        for (final s in suggestions)
+          if (!s.madeAt.isBefore(monthAgo)) s,
+      ],
+      replay: replay(data, estimates, homeBy: goal, past: suggestions),
     );
   }
 

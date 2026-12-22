@@ -45,29 +45,29 @@ Error = estimate − real drive time, pooled over all drives; negative means the
 
 ### Suggestions in the field (RQ3) (SIMULATED)
 
-| Participant | Shown | Add stop | Straight home | Never | No answer | Stopped | Kept promise | Useful | Not useful | Not rated |
-|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| P01 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| P02 | 13 | 10 | 0 | 3 | 0 | 13 | 13 | 7 | 6 | 0 |
-| P03 | 2 | 1 | 0 | 1 | 0 | 2 | 2 | 2 | 0 | 0 |
-| P04 | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 | 0 |
-| P05 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| P06 | 2 | 2 | 0 | 0 | 0 | 2 | 2 | 1 | 0 | 1 |
-| **Total** | **18** | **13** | **0** | **4** | **1** | **17** | **17** | **10** | **7** | **1** |
+| Participant | Shown | Add stop | Straight home | Never | No answer | Stopped | Kept promise | Useful | Not useful | Not rated | Deferred | Deferred, stopped |
+|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| P01 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| P02 | 13 | 10 | 0 | 3 | 0 | 13 | 13 | 7 | 6 | 0 | 0 | 0 |
+| P03 | 2 | 1 | 0 | 1 | 0 | 2 | 2 | 2 | 0 | 0 | 0 | 0 |
+| P04 | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
+| P05 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| P06 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 2 |
+| **Total** | **16** | **11** | **0** | **4** | **1** | **15** | **15** | **9** | **7** | **0** | **2** | **2** |
 
-Kept promise: arrived by the time the suggestion promised.
+Shown: with a notification. Deferred: only waited on Home, and not in the other columns. Kept promise: arrived by the time the suggestion promised.
 
 ### Replay: what SawAI would have said on every recorded day (RQ3) (SIMULATED)
 
-| Participant | Days | Suggestions | Stopped | Kept promise | Arrival error (min) | Quiet: noErrand |
-|:--|--:|--:|--:|--:|--:|--:|
-| P01 | 29 | 0 | 0 | 0 | – | 30 |
-| P02 | 29 | 13 | 13 | 13 | 0.8 | 26 |
-| P03 | 30 | 2 | 2 | 2 | 2.8 | 28 |
-| P04 | 15 | 1 | 0 | 0 | – | 11 |
-| P05 | 29 | 0 | 0 | 0 | – | 32 |
-| P06 | 29 | 2 | 2 | 2 | 4.5 | 24 |
-| **Total** | **161** | **18** | **17** | **17** | **–** | **151** |
+| Participant | Days | Suggestions | Stopped | Kept promise | Arrival error (min) | Deferred | Deferred, stopped | Quiet: noErrand |
+|:--|--:|--:|--:|--:|--:|--:|--:|--:|
+| P01 | 29 | 0 | 0 | 0 | – | 0 | 0 | 30 |
+| P02 | 29 | 13 | 13 | 13 | 0.8 | 0 | 0 | 26 |
+| P03 | 30 | 2 | 2 | 2 | 2.8 | 0 | 0 | 28 |
+| P04 | 15 | 1 | 0 | 0 | – | 0 | 0 | 11 |
+| P05 | 29 | 0 | 0 | 0 | – | 0 | 0 | 32 |
+| P06 | 29 | 0 | 0 | 0 | – | 2 | 2 | 24 |
+| **Total** | **161** | **16** | **15** | **15** | **–** | **2** | **2** | **151** |
 
 Each day is replayed with only what was known before it.
 

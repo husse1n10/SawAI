@@ -312,6 +312,54 @@ void main() {
     expect(await store.suggestions(), isEmpty);
   });
 
+  test('version 7 suggestions survive the upgrade; deferred ones are marked', () async {
+    final path = p.join(tmp.path, 'v7.db');
+    final v7 = await databaseFactoryFfiNoIsolate.openDatabase(
+      path,
+      options: OpenDatabaseOptions(version: 7, onCreate: TripStore.onCreate),
+    );
+    final t = DateTime(2026, 12, 18, 15, 10).millisecondsSinceEpoch;
+    await v7.insert('suggestions', {
+      'made_at': t,
+      'at_place': 1,
+      'stop_place': 2,
+      'dest_place': 3,
+      'depart_at': t,
+      'arrive_at': t,
+      'promised_at': t,
+      'dwell_s': 480,
+      'weekdays': '5',
+      'response': 'straight',
+    });
+    await v7.close();
+
+    final db = await openCurrent(path);
+    addTearDown(db.close);
+    final store = TripStore.forDatabase(db);
+    final old = (await store.suggestions()).single;
+    expect((old.held, old.need, old.dismissed), (false, null, true));
+
+    final friday = DateTime(2026, 12, 25, 15, 10);
+    await store.addSuggestion(
+      Suggestion(
+        at: 1,
+        stop: 2,
+        dest: 3,
+        departAt: friday,
+        arriveAt: friday,
+        promised: friday,
+        dwell: const Duration(minutes: 8),
+        weekdays: const {DateTime.friday},
+        need: 0.52,
+      ),
+      friday,
+      held: true,
+    );
+    final r = (await store.suggestions()).first;
+    expect((r.held, r.need, r.dismissed), (true, 0.52, false));
+    expect(r.activeAt(friday), isTrue, reason: 'it waits on Home');
+  });
+
   test('renaming, export quoting and delete all', () async {
     final db = await openCurrent(p.join(tmp.path, 'names.db'));
     addTearDown(db.close);

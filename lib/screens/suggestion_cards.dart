@@ -74,6 +74,10 @@ class SuggestionCard extends StatelessWidget {
             context.tr(S.suggestWhy(S.days(s.weekdays), s.extra, clockBi(_minutes(s.departAt)))),
             style: context.tSmall,
           ),
+          if (s.held) ...[
+            const SizedBox(height: Gap.xs),
+            Text(context.tr(S.heldWhy), style: context.tSmall),
+          ],
           const SizedBox(height: Gap.l),
           SolidButton(
             label: context.tr(S.addStop),
