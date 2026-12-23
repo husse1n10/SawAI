@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- For themed launcher icons (Android 13+). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="1536"
+    android:viewportHeight="1536">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M424.1,1038 L583.6,1038 L768,748.4 L768,498 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M1111.8,1038 L952.4,1038 L768,748.4 L768,498 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M749.3,969.9 a18.7,18.7 0 0 1 37.4,0 v37.9 a18.7,18.7 0 0 1 -37.4,0 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M753.8,878.5 a14.2,14.2 0 0 1 28.4,0 v29.5 a14.2,14.2 0 0 1 -28.4,0 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M757.5,805.3 a10.5,10.5 0 0 1 21.0,0 v22.4 a10.5,10.5 0 0 1 -21.0,0 Z" />
+</vector>
