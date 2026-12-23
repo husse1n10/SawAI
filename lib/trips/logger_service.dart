@@ -54,6 +54,9 @@ abstract final class LoggerMsg {
   static const downloadsKey = 'downloads_on';
   static const readAloudKey = 'read_aloud';
 
+  /// Saved setting: true when student offers count for this driver.
+  static const studentKey = 'student';
+
   /// The participant code in study mode (P01 …), absent otherwise.
   static const studyKey = 'study_code';
 

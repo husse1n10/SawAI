@@ -5,6 +5,7 @@ import '../l10n/strings.dart';
 import '../learn/learned.dart';
 import '../stops/offers.dart';
 import '../stops/poi.dart';
+import '../stops/rank.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
 
@@ -17,11 +18,12 @@ IconData categoryIcon(Category? c) => switch (c) {
   Category.supermarket || null => AppIcons.store,
 };
 
-/// A shop on the way: its name, the extra time, and the arrival with it.
+/// A shop on the way: its name, the extra time, the arrival with it, and
+/// what else speaks for it.
 class WayRow extends StatelessWidget {
   const WayRow({super.key, required this.option, required this.to, required this.learned});
 
-  final WayOption option;
+  final StopChoice option;
   final int? to;
   final Learned learned;
 
@@ -30,11 +32,19 @@ class WayRow extends StatelessWidget {
     final facts = [
       context.tr(S.askAdds(option.way.added)),
       if (option.arriveBy case final t?) context.tr(S.askReachBy(learned.label(to), clockOf(t))),
+      if (option.late) context.tr(S.laterThanGoal),
+    ];
+    final reasons = [
+      if (option.times > 0) context.tr(S.stoppedHere(option.times)),
+      if (option.offer case final o?)
+        o.eligibility == Eligibility.students
+            ? '${context.tr(o.headline)} (${context.tr(S.forStudents)})'
+            : context.tr(o.headline),
     ];
     return ListRow(
       leading: RowIcon(categoryIcon(option.way.poi.category)),
-      title: context.tr(poiName(option.way.poi)),
-      subtitle: facts.join(' · '),
+      title: context.tr(stopName(option)),
+      subtitle: [facts, reasons].where((l) => l.isNotEmpty).map((l) => l.join(' · ')).join('\n'),
     );
   }
 }

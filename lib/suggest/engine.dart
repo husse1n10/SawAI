@@ -6,6 +6,7 @@ import '../drive/route_time.dart';
 import '../learn/places.dart';
 import '../learn/routines.dart';
 import '../learn/schedule.dart';
+import '../stops/corridor.dart';
 import 'need.dart';
 import 'plan.dart';
 import 'record.dart';
@@ -161,9 +162,16 @@ class Defer extends Decision {
 }
 
 class Quiet extends Decision {
-  Quiet(this.reason);
+  Quiet(this.reason, {this.late});
   final QuietReason reason;
+
+  /// The usual stop that would make them late, for [QuietReason.wouldBeLate]
+  /// and [QuietReason.lateForClass]: another one on the way may still fit.
+  final LateStop? late;
 }
+
+/// A usual stop there isn't time for, on the way to [dest].
+typedef LateStop = ({int stop, int dest, DateTime departAt});
 
 /// How [decide] judges whether a usual stop is wanted.
 enum SuggestRule {
@@ -306,6 +314,7 @@ Decision decide(SuggestInput i) {
   if (errands.isEmpty) return Quiet(QuietReason.noErrand);
 
   QuietReason? why;
+  LateStop? late;
   for (final (s, need) in errands) {
     final dest = s.nextPlace!;
     QuietReason? skip;
@@ -346,12 +355,13 @@ Decision decide(SuggestInput i) {
           .sqrt(math.pow(toStop.margin.inSeconds, 2) + math.pow(onward.margin.inSeconds, 2))
           .ceil(),
     );
-    final promised = _ceilTo5(arriveAt.add(margin));
+    final promised = ceilTo5(arriveAt.add(margin));
 
     // 6. The goal, and the class.
     final goal = i.homeBy;
     if (goal != null && (i.kinds[dest] ?? PlaceKind.other) == PlaceKind.home) {
       if (promised.isAfter(today.add(Duration(minutes: goal)))) {
+        if (why == null) late = (stop: s.place, dest: dest, departAt: departAt);
         why ??= QuietReason.wouldBeLate;
         continue;
       }
@@ -359,6 +369,7 @@ Decision decide(SuggestInput i) {
     if (i.kinds[dest] == PlaceKind.campus) {
       final start = i.schedule.classFor(departAt);
       if (start != null && promised.isAfter(start)) {
+        if (why == null) late = (stop: s.place, dest: dest, departAt: departAt);
         why ??= QuietReason.lateForClass;
         continue;
       }
@@ -379,11 +390,16 @@ Decision decide(SuggestInput i) {
     );
     return need != null && need < i.settings.speakFrom ? Defer(suggestion) : Speak(suggestion);
   }
-  return Quiet(why ?? QuietReason.noErrand);
+  return Quiet(why ?? QuietReason.noErrand, late: late);
 }
 
+/// When they would arrive with a stop at [w], on a drive that takes
+/// [direct] without it: the time SawAI says, margin included.
+DateTime arriveWith(OnTheWay w, DateTime depart, Leg direct) =>
+    ceilTo5(depart.add(direct.longest + w.added));
+
 /// Rounds up to the next five minutes: 5:51 → 5:55, 5:55 → 5:55.
-DateTime _ceilTo5(DateTime t) {
+DateTime ceilTo5(DateTime t) {
   final base = DateTime(t.year, t.month, t.day, t.hour, t.minute);
   final up = base.isBefore(t) ? base.add(const Duration(minutes: 1)) : base;
   final over = up.minute % 5;

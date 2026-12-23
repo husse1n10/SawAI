@@ -17,6 +17,7 @@ import '../drive/estimator.dart';
 import '../drive/google_routes.dart';
 import '../drive/route_time.dart';
 import '../home/now.dart' as home;
+import '../home/other_stop.dart';
 import '../home/views.dart';
 import '../learn/learned.dart';
 import '../learn/places.dart';
@@ -52,12 +53,41 @@ class LoggerRepo {
     final data = await store.learnData();
     final learned = Learned.from(data, now);
     final past = await store.suggestions(since: now.subtract(needLookback));
+    final homeNow = await _homeNow(store, data, learned, past, now);
+    final cards = SuggestionCards.at(now, past);
     return HomeView(
-      now: await _homeNow(store, data, learned, past, now),
+      now: homeNow,
       learned: learned,
-      cards: SuggestionCards.at(now, past),
+      cards: cards,
+      other: await _otherStop(store, data, learned, homeNow, cards.active, now),
       timeline: await store.timeline(_midnight()),
       readAloud: await readAloud(),
+    );
+  }
+
+  /// Reads the lists only when there is a stop to compare with.
+  Future<OtherStop?> _otherStop(
+    TripStore store,
+    LearnData data,
+    Learned learned,
+    home.HomeNow homeNow,
+    SuggestionRecord? active,
+    DateTime now,
+  ) async {
+    if (active == null && homeNow.late == null) return null;
+    final pois = await _pois(store);
+    if (pois.isEmpty) return null;
+    return otherStop(
+      active: active,
+      home: homeNow,
+      data: data,
+      learned: learned,
+      estimates: await store.estimates(),
+      pois: pois,
+      paths: await _paths(store, data, learned, active?.at ?? homeNow.place),
+      offers: await _offers(store),
+      now: now,
+      student: await student(),
     );
   }
 
@@ -123,6 +153,8 @@ class LoggerRepo {
         paths: await _paths(store, data, learned, here),
         offers: await _offers(store),
         downloads: await downloadsOn(),
+        position: homeNow.activity == home.Activity.moving ? await store.lastPosition() : null,
+        student: await student(),
       ),
     );
     watch.stop();
@@ -354,6 +386,7 @@ class LoggerRepo {
       readAloud: await readAloud(),
       studyCode: await studyCode(),
       classes: (await (await TripStore.open()).schedule()).classes.length,
+      student: await student(),
       granted: {
         if (location == LocationPermission.whileInUse || location == LocationPermission.always)
           Perm.location,
@@ -403,6 +436,13 @@ class LoggerRepo {
 
   Future<void> setReadAloud(bool on) =>
       FlutterForegroundTask.saveData(key: LoggerMsg.readAloudKey, value: on);
+
+  /// Off until the user turns it on.
+  Future<bool> student() async =>
+      await FlutterForegroundTask.getData<bool>(key: LoggerMsg.studentKey) ?? false;
+
+  Future<void> setStudent(bool on) =>
+      FlutterForegroundTask.saveData(key: LoggerMsg.studentKey, value: on);
 
   /// Reads [text] aloud on the phone. False when there's no voice for it.
   Future<bool> speak(String text, {required bool arabic}) =>

@@ -292,6 +292,24 @@ abstract final class S {
   static const addStop = Bi('Add stop', 'إضافة التوقف');
   static const goStraightHome = Bi('Go straight home', 'إلى البيت مباشرةً');
   static const goStraight = Bi('Go straight', 'مباشرةً');
+
+  /// Another shop on the way, under a suggestion: it has an offer.
+  static Bi otherWithOffer(Bi shop, Bi offer, Bi place, Bi time) => Bi(
+    'Also on your way: ${shop.en}, ${offer.en}. ${place.en} by ${time.en}.',
+    'على طريقك أيضًا: ${shop.ar}، ${offer.ar}. ${place.ar} قبل ${time.ar}.',
+  );
+  static Bi offerThere(Bi offer) => Bi('Offer there: ${offer.en}.', 'عرض هناك: ${offer.ar}.');
+
+  /// When there's no time for the usual stop.
+  static Bi otherFits(Bi shop, Bi place, Bi time) => Bi(
+    '${shop.en} is on your way too. With a stop there you’d reach ${place.en} by ${time.en}.',
+    '${shop.ar} على طريقك أيضًا. مع التوقف هناك تصل إلى ${place.ar} قبل ${time.ar}.',
+  );
+  static const student = Bi('I’m a student', 'أنا طالب أو طالبة');
+  static const studentSub = Bi(
+    'Student offers count when SawAI ranks stops. This stays on your phone.',
+    'تُحتسب عروض الطلاب حين يرتّب SawAI التوقفات. يبقى هذا على هاتفك.',
+  );
   static const dontSuggest = Bi('Don’t suggest this place', 'عدم اقتراح هذا المكان');
   static Bi stopAdded(Bi time) =>
       Bi('Stop added. Arriving by ${time.en}.', 'أُضيف التوقف. الوصول قبل ${time.ar}.');
@@ -544,16 +562,16 @@ abstract final class S {
     'لم يتأكد بعد من مدد القيادة بما يكفي.',
   );
   static const hushLate = Bi(
-    'A stop would get you home after your goal.',
-    'التوقف سيوصلك إلى البيت بعد هدفك.',
+    'Your usual stop would get you home after your goal.',
+    'توقفك المعتاد سيوصلك إلى البيت بعد هدفك.',
   );
   static const hushInClass = Bi(
     'You’re in class. SawAI waits until it ends.',
     'أنت في محاضرة. ينتظر SawAI حتى تنتهي.',
   );
   static const hushLateForClass = Bi(
-    'A stop would make you late for class.',
-    'التوقف سيؤخّرك عن محاضرتك.',
+    'Your usual stop would make you late for class.',
+    'توقفك المعتاد سيؤخّرك عن محاضرتك.',
   );
 
   // ── Privacy ─────────────────────────────────────────────────────────
@@ -895,6 +913,27 @@ abstract final class S {
     'Within 300 m of the road you drove last time. Times include a usual stop.',
     'على بُعد 300 م أو أقل من الطريق الذي سلكته آخر مرة. الأوقات تشمل توقفًا عاديًا.',
   );
+  static const askCatOrder = Bi(
+    'Ordered by extra time, where you usually stop, and verified offers you can use.',
+    'مرتّبة حسب الوقت الإضافي، والمكان الذي تتوقف فيه عادةً، والعروض الموثّقة التي تناسبك.',
+  );
+  static Bi askNoneAhead(Category c, Bi place) => Bi(
+    'No more ${categories(c).en} ahead on your usual road to ${place.en}.',
+    'لم يبقَ أيٌّ من ${categories(c).ar} أمامك على طريقك المعتاد إلى ${place.ar}.',
+  );
+  static Bi askOffRoad(Bi place) => Bi(
+    'You’re not on your usual road to ${place.en}, so I can’t tell what’s ahead.',
+    'لستَ على طريقك المعتاد إلى ${place.ar}، لذا لا يمكنني معرفة ما أمامك.',
+  );
+  static Bi stoppedHere(int n) => Bi(
+    n == 1 ? 'You’ve stopped here once' : 'You’ve stopped here $n times',
+    n == 1
+        ? 'توقفت هنا مرة واحدة'
+        : n == 2
+        ? 'توقفت هنا مرتين'
+        : 'عدد توقفاتك هنا: $n',
+  );
+  static const laterThanGoal = Bi('too late for your plan', 'متأخر عن خطتك');
   static Bi askNoUsual(Bi from, Bi days) => Bi(
     'I haven’t seen a usual drive from ${from.en} on ${days.en} yet.',
     'لم أرَ بعد رحلة معتادة من ${from.ar} في ${days.ar}.',

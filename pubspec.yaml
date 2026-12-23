@@ -39,6 +39,7 @@ dependencies:
   geolocator: ^14.2.0
   flutter_foreground_task: ^11.0.3
   sqflite_sqlcipher: ^3.4.1
+  sqflite_common: ^2.5.19
   flutter_secure_storage: ^11.2.0
   path: ^1.9.1
   path_provider: ^2.1.7

@@ -8,6 +8,7 @@ import 'package:sawai/ask/question.dart';
 import 'package:sawai/ask/redact.dart';
 import 'package:sawai/drive/route_time.dart';
 import 'package:sawai/home/now.dart';
+import 'package:sawai/home/other_stop.dart';
 import 'package:sawai/l10n/strings.dart';
 import 'package:sawai/learn/learned.dart';
 import 'package:sawai/learn/places.dart';
@@ -15,6 +16,7 @@ import 'package:sawai/learn/schedule.dart';
 import 'package:sawai/stops/corridor.dart';
 import 'package:sawai/stops/offers.dart';
 import 'package:sawai/stops/poi.dart';
+import 'package:sawai/suggest/record.dart';
 import 'package:sawai/trips/geo.dart';
 import 'package:sawai/trips/store.dart';
 
@@ -67,6 +69,7 @@ AskContext ctx(
   int sentToday = 0,
   int sentTotal = 0,
   Schedule schedule = Schedule.none,
+  LatLng? position,
 }) {
   final d = asOf(t, schedule: schedule);
   final learned = Learned.from(d, t);
@@ -90,6 +93,7 @@ AskContext ctx(
     downloads: downloads,
     sentToday: sentToday,
     sentTotal: sentTotal,
+    position: position,
   );
 }
 
@@ -330,6 +334,58 @@ void main() {
       );
     });
 
+    test('every shop on the way is checked against the goal, not just the first three', () {
+      // The road drops towards [mid]; [off] is degrees north of it.
+      Poi fuel(int id, double lng, double off) => Poi(
+        id: id,
+        category: Category.fuel,
+        lat: mid.lat + (campus.lat - mid.lat) * (mid.lng - lng) / (mid.lng - campus.lng) + off,
+        lng: lng,
+        name: 'F$id',
+      );
+      // Three on side roads, 260 m off, before the one right on the road.
+      final list = [
+        for (final (i, lng) in [35.690, 35.693, 35.696].indexed) fuel(i + 1, lng, 0.0024),
+        fuel(4, 35.7, 0),
+      ];
+      // Arrivals are rounded up to 5 min. On a day she is still there at
+      // 4:07, the longer detour takes 5:25 to 5:30.
+      final c = [
+        for (var day = 14; day <= 31; day++)
+          ctx(DateTime(2026, 12, day, 16, 7), pois: {Category.fuel: list}),
+      ].firstWhere((c) => c.home.place == campusId && c.home.activity == Activity.parked);
+      final all = ask('Fuel on the way?', c);
+      expect(all.ways, hasLength(3));
+      expect(all.ways.first.poi.id, 4);
+      expect(all.detail!.en, contains('Ordered by extra time'));
+      // Only the fourth one makes it.
+      final a = ask('Can I get fuel and still be home by 5:25?', c);
+      expect(a.text.en, startsWith('Yes. F4 is on your way'));
+      expect([for (final w in a.ways) w.late], [false, true, true]);
+    });
+
+    test('while driving: only what is ahead, and nothing off the usual road', () {
+      final fuel = [
+        Poi(id: 1, category: Category.fuel, lat: mid.lat, lng: mid.lng, name: 'Behind'),
+        Poi(id: 2, category: Category.fuel, lat: 33.8138, lng: 35.8500, name: 'Ahead'),
+      ];
+      // 40 minutes into the drive home, past the first one.
+      final driving = DateTime(2026, 12, 31, 16, 50);
+      AskContext at(LatLng? p) => ctx(driving, pois: {Category.fuel: fuel}, position: p);
+      expect(at(null).home.activity, Activity.moving);
+      List<String?> names(Answer a) => [for (final w in a.ways) w.poi.name];
+      expect(names(ask('Fuel on the way?', at(const LatLng(33.8046, 35.75)))), ['Ahead']);
+      expect(names(ask('Fuel on the way?', at(null))), ['Behind', 'Ahead']);
+      expect(
+        ask('Fuel on the way?', at(const LatLng(33.835, 35.885))).text.en,
+        S.askNoneAhead(Category.fuel, S.home).en,
+      );
+      expect(
+        ask('Fuel on the way?', at(const LatLng(33.9, 35.75))).text.en,
+        S.askOffRoad(S.home).en,
+      );
+    });
+
     test('usual drives on a weekday', () {
       final c = ctx(thursday);
       expect(
@@ -383,6 +439,110 @@ void main() {
       expect([for (final m in a.offers) m.offer.id], ['road', 'home']);
       expect(a.offers.first.toPlace, homeId);
       expect(a.offers.last.atPlace, homeId);
+    });
+  });
+
+  group('another shop, on Home', () {
+    // Fridays: the usual pharmacy, a detour, makes home later than a shop on
+    // the road itself.
+    final usual = Poi(id: 1, category: Category.pharmacy, lat: pharmacy.lat, lng: pharmacy.lng);
+    final onRoad = Poi(
+      id: 2,
+      category: Category.pharmacy,
+      lat: mid.lat,
+      lng: mid.lng,
+      name: 'Mid Pharmacy',
+    );
+    final cafe = Poi(id: 3, category: Category.cafe, lat: mid.lat, lng: mid.lng, name: 'Café');
+    final all = {
+      Category.pharmacy: [usual, onRoad],
+      Category.cafe: [cafe],
+    };
+    Offer deal(Poi at, {bool students = false}) => Offer(
+      id: 'o${at.id}',
+      business: const Bi.same('Mid Pharmacy'),
+      headline: const Bi.same('10% off'),
+      lat: at.lat,
+      lng: at.lng,
+      category: at.category,
+      eligibility: students ? Eligibility.students : Eligibility.everyone,
+      verified: true,
+    );
+    OtherStop? other(
+      AskContext c, {
+      SuggestionRecord? active,
+      List<Offer> offers = const [],
+      Map<Category, List<Poi>>? pois,
+      bool student = false,
+    }) => otherStop(
+      active: active,
+      home: c.home,
+      data: c.data,
+      learned: c.learned,
+      estimates: const [],
+      pois: pois ?? all,
+      paths: c.paths,
+      offers: offers,
+      now: c.now,
+      student: student,
+    );
+    SuggestionRecord suggested(AskContext c) => SuggestionRecord(
+      id: 1,
+      madeAt: c.now,
+      at: campusId,
+      stop: pharmacyId,
+      dest: homeId,
+      departAt: friday.add(const Duration(minutes: 25)),
+      arriveAt: friday.add(const Duration(minutes: 110)),
+      promised: friday.add(const Duration(minutes: 120)),
+      dwell: const Duration(minutes: 8),
+      weekdays: const {DateTime.friday},
+    );
+
+    test('no time for the usual pharmacy: one that still fits', () {
+      final relaxed = ctx(friday, homeBy: 20 * 60);
+      expect(relaxed.home.late, isNull);
+      expect(other(relaxed), isNull);
+
+      final tight = ctx(friday, homeBy: 17 * 60 + 5);
+      expect(tight.home.hush, Hush.wouldBeLate);
+      expect(tight.home.late?.stop, pharmacyId);
+      final o = other(tight)!;
+      expect(o.choice.poi, same(onRoad));
+      expect(o.choice.arriveBy!.isAfter(DateTime(2027, 1, 1, 17, 5)), isFalse);
+      expect(o.dest, homeId);
+
+      expect(other(ctx(friday, homeBy: 16 * 60)), isNull, reason: 'nothing makes it');
+      expect(
+        other(
+          tight,
+          pois: {
+            Category.cafe: [cafe],
+          },
+        ),
+        isNull,
+        reason: 'what the usual stop is isn’t known',
+      );
+    });
+
+    test('with a suggestion: only a shop with an offer they can use', () {
+      final c = ctx(friday);
+      final active = suggested(c);
+      expect(other(c, active: active), isNull);
+      final o = other(c, active: active, offers: [deal(onRoad)])!;
+      expect((o.choice.poi, o.same), (onRoad, false));
+      expect(other(c, active: active, offers: [deal(onRoad, students: true)]), isNull);
+      expect(
+        other(c, active: active, offers: [deal(onRoad, students: true)], student: true),
+        isNotNull,
+      );
+      final here = other(c, active: active, offers: [deal(onRoad), deal(usual)])!;
+      expect((here.choice.poi, here.same), (usual, true));
+      expect(
+        other(c, active: active, offers: [deal(cafe)]),
+        isNull,
+        reason: 'another kind',
+      );
     });
   });
 

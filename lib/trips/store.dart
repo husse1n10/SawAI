@@ -6,6 +6,9 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+// Only for the rollback in [TripStore._open].
+// ignore: implementation_imports
+import 'package:sqflite_common/src/open_options.dart' show SqfliteOpenDatabaseOptions;
 import 'package:sqflite_sqlcipher/sqflite.dart';
 
 import '../drive/compare.dart';
@@ -19,6 +22,7 @@ import '../study/records.dart';
 import '../suggest/engine.dart';
 import '../suggest/record.dart';
 import 'geo.dart';
+import 'open_shared.dart';
 import 'segmenter.dart';
 
 /// One row of the day's timeline: a stop or a movement between stops.
@@ -116,18 +120,36 @@ class TripStore {
   static const _fileName = 'sawai_trips.db';
   static Future<TripStore>? _opening;
 
-  /// Opens (or creates) the store. Safe to call repeatedly.
-  static Future<TripStore> open() => _opening ??= _open();
+  /// Opens (or creates) the store. Safe to call repeatedly: after a failure
+  /// the next call tries again.
+  static Future<TripStore> open() => _opening ??= _open().onError((Object e, StackTrace s) {
+    _opening = null;
+    Error.throwWithStackTrace(e, s);
+  });
 
   static Future<TripStore> _open() async {
     final key = await _key();
     final path = p.join(await getDatabasesPath(), _fileName);
-    final db = await openDatabase(
-      path,
-      password: key,
-      version: schemaVersion,
-      onCreate: onCreate,
-      onUpgrade: onUpgrade,
+    final db = await openShared(
+      open: () => openDatabase(
+        path,
+        password: key,
+        version: schemaVersion,
+        onCreate: onCreate,
+        onUpgrade: onUpgrade,
+      ),
+      // The plugin's own options can't ask for the rollback, and the ones
+      // that can have no password field, so it goes in as an extra argument.
+      undoAndOpen: () => databaseFactory.openDatabase(
+        path,
+        options: SqfliteOpenDatabaseOptions(
+          version: schemaVersion,
+          onCreate: onCreate,
+          onUpgrade: onUpgrade,
+          rollbackActiveTransactionOnOpen: true,
+          extraOpenArguments: {'password': key},
+        ),
+      ),
     );
     return TripStore._(db);
   }
@@ -628,6 +650,14 @@ class TripStore {
     ))
       Fix.fromRow(r),
   ];
+
+  /// Where the phone was last.
+  Future<LatLng?> lastPosition() async {
+    final rows = await _db.query('fixes', orderBy: 't DESC', limit: 1);
+    if (rows.isEmpty) return null;
+    final f = Fix.fromRow(rows.single);
+    return LatLng(f.lat, f.lng);
+  }
 
   /// How many requests left the phone since [since] (ever, if null).
   Future<int> sentCount({DateTime? since}) async {

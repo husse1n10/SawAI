@@ -6,6 +6,7 @@ import '../stops/offers.dart';
 import '../suggest/views.dart';
 import '../trips/store.dart';
 import 'now.dart';
+import 'other_stop.dart';
 
 /// Everything the Home tab shows.
 class HomeView {
@@ -14,6 +15,7 @@ class HomeView {
     required this.learned,
     required this.cards,
     required this.timeline,
+    this.other,
     this.readAloud = false,
   });
 
@@ -30,6 +32,10 @@ class HomeView {
 
   /// Today's stops and drives, newest first.
   final List<TimelineItem> timeline;
+
+  /// Another shop on the way that fits when the usual stop doesn't, or that
+  /// has an offer.
+  final OtherStop? other;
 
   /// Read a new suggestion aloud when it shows up.
   final bool readAloud;
@@ -145,6 +151,7 @@ class SettingsView {
     this.readAloud = false,
     this.studyCode,
     this.classes = 0,
+    this.student = false,
   });
 
   /// Minutes after midnight, or null for no goal.
@@ -157,6 +164,9 @@ class SettingsView {
 
   /// How many classes the schedule has.
   final int classes;
+
+  /// Student offers count for this driver.
+  final bool student;
 
   /// Which permissions are granted (battery: not restricted).
   final Set<Perm> granted;

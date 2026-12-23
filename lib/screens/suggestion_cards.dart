@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../ask/answer.dart' show clockOf, stopName;
+import '../home/other_stop.dart';
 import '../l10n/strings.dart';
 import '../learn/learned.dart';
 import '../learn/places.dart';
@@ -18,11 +20,15 @@ class SuggestionCard extends StatelessWidget {
     required this.suggestion,
     required this.learned,
     required this.onAnswer,
+    this.other,
     this.onSpeak,
   });
 
   final SuggestionRecord suggestion;
   final Learned learned;
+
+  /// An offer at this stop, or at another shop on the way.
+  final OtherStop? other;
   final ValueChanged<SuggestionResponse> onAnswer;
 
   /// Reads the title and message aloud.
@@ -74,6 +80,23 @@ class SuggestionCard extends StatelessWidget {
             context.tr(S.suggestWhy(S.days(s.weekdays), s.extra, clockBi(_minutes(s.departAt)))),
             style: context.tSmall,
           ),
+          if (other case OtherStop(choice: final c, :final dest, :final same)?
+              when c.offer != null) ...[
+            const SizedBox(height: Gap.xs),
+            Text(
+              context.tr(
+                same
+                    ? S.offerThere(c.offer!.headline)
+                    : S.otherWithOffer(
+                        stopName(c),
+                        c.offer!.headline,
+                        learned.label(dest),
+                        clockOf(c.arriveBy!),
+                      ),
+              ),
+              style: context.tBody,
+            ),
+          ],
           if (s.held) ...[
             const SizedBox(height: Gap.xs),
             Text(context.tr(S.heldWhy), style: context.tSmall),

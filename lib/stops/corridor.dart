@@ -28,6 +28,9 @@ const maxOffM = 300.0;
 /// they are next to a place the driver is at anyway.
 const endsM = 200.0;
 
+/// While driving, a shop closer than this may already be behind.
+const aheadM = 200.0;
+
 /// Speed for the short detour off the road, in town.
 const detourSpeedMs = 25 / 3.6;
 
@@ -56,16 +59,19 @@ List<LatLng> thinPath(List<Fix> fixes, {double everyM = 50}) {
   return out;
 }
 
+/// How far [p] is from [path], in metres.
+double offRoadM(List<LatLng> path, LatLng p) => _onPath(path, _along(path), p.lat, p.lng).$1;
+
 /// The shops within [maxOffM] of [path], in the order the driver passes
-/// them. Everything here runs on the phone: the path never leaves it.
-List<OnTheWay> onTheWay(List<LatLng> path, List<Poi> pois) {
+/// them. With their [position] while driving, only those still ahead.
+/// Everything here runs on the phone: the path never leaves it.
+List<OnTheWay> onTheWay(List<LatLng> path, List<Poi> pois, {LatLng? position}) {
   if (path.length < 2) return const [];
-  // Cumulative distance at each point.
-  final along = <double>[0];
-  for (var i = 1; i < path.length; i++) {
-    along.add(along.last + distanceM(path[i - 1].lat, path[i - 1].lng, path[i].lat, path[i].lng));
-  }
+  final along = _along(path);
   final total = along.last;
+  final from = position == null
+      ? endsM
+      : _onPath(path, along, position.lat, position.lng).$2 + aheadM;
 
   // A box around the path first: most of the country is far from it.
   var minLat = 90.0, maxLat = -90.0, minLng = 180.0, maxLng = -180.0;
@@ -86,15 +92,8 @@ List<OnTheWay> onTheWay(List<LatLng> path, List<Poi> pois) {
         poi.lng > maxLng + padLng) {
       continue;
     }
-    var bestOff = double.infinity, bestAlong = 0.0;
-    for (var i = 1; i < path.length; i++) {
-      final (off, t) = _toSegment(poi.lat, poi.lng, path[i - 1], path[i]);
-      if (off < bestOff) {
-        bestOff = off;
-        bestAlong = along[i - 1] + t * (along[i] - along[i - 1]);
-      }
-    }
-    if (bestOff > maxOffM || bestAlong < endsM || bestAlong > total - endsM) continue;
+    final (bestOff, bestAlong) = _onPath(path, along, poi.lat, poi.lng);
+    if (bestOff > maxOffM || bestAlong < from || bestAlong > total - endsM) continue;
     out.add(
       OnTheWay(
         poi,
@@ -106,6 +105,28 @@ List<OnTheWay> onTheWay(List<LatLng> path, List<Poi> pois) {
   }
   out.sort((a, b) => a.alongM.compareTo(b.alongM));
   return out;
+}
+
+/// The distance from the start at each point of [path].
+List<double> _along(List<LatLng> path) {
+  final along = <double>[0];
+  for (var i = 1; i < path.length; i++) {
+    along.add(along.last + distanceM(path[i - 1].lat, path[i - 1].lng, path[i].lat, path[i].lng));
+  }
+  return along;
+}
+
+/// How far a point is from [path], and how far along it the closest point is.
+(double, double) _onPath(List<LatLng> path, List<double> along, double lat, double lng) {
+  var bestOff = double.infinity, bestAlong = 0.0;
+  for (var i = 1; i < path.length; i++) {
+    final (off, t) = _toSegment(lat, lng, path[i - 1], path[i]);
+    if (off < bestOff) {
+      bestOff = off;
+      bestAlong = along[i - 1] + t * (along[i] - along[i - 1]);
+    }
+  }
+  return (bestOff, bestAlong);
 }
 
 /// Distance in metres from a point to the segment a–b, and how far along

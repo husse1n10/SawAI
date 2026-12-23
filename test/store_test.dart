@@ -484,6 +484,8 @@ void main() {
       await store.addFix(f);
       await store.apply(seg.add(f));
     }
+    final last = await store.lastPosition();
+    expect((last!.lat, last.lng), (fixes.last.lat, fixes.last.lng));
     final data = await store.learnData();
     final trip = data.trips.single;
     final path = thinPath(await store.fixesBetween(trip.start, trip.end));
