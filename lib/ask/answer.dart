@@ -32,6 +32,7 @@ class AskContext {
     this.paths = const {},
     this.offers = const [],
     this.downloads = false,
+    this.privateMode = false,
     this.position,
     this.student = false,
   });
@@ -57,6 +58,9 @@ class AskContext {
 
   /// The driver allowed downloading the lists.
   final bool downloads;
+
+  /// Private mode is on: a missing list can't be downloaded.
+  final bool privateMode;
 
   /// The phone's last location, while driving.
   final LatLng? position;
@@ -300,7 +304,15 @@ class _Answerer {
     if (from == null) return const Answer(S.askWhereAreYou);
     if (from == to) return Answer(S.askAlreadyThere(name(to)));
     final pois = c.pois[cat];
-    if (pois == null) return Answer(c.downloads ? S.askNoList(cat) : S.askTurnOnLists(cat));
+    if (pois == null) {
+      return Answer(
+        c.privateMode
+            ? S.askNoListPrivate(cat)
+            : c.downloads
+            ? S.askNoList(cat)
+            : S.askTurnOnLists(cat),
+      );
+    }
     final path = c.paths[(from, to)];
     if (path == null) return Answer(S.askNoPath(name(from), name(to)));
     // While driving, part of the road is behind.
@@ -421,7 +433,13 @@ class _Answerer {
 
   Answer offers() {
     if (c.offers.isEmpty) {
-      return Answer(c.downloads ? S.askNoOffersYet : S.askTurnOnOffers);
+      return Answer(
+        c.privateMode
+            ? S.askNoOffersPrivate
+            : c.downloads
+            ? S.askNoOffersYet
+            : S.askTurnOnOffers,
+      );
     }
     final found = matchOffers(
       c.offers,

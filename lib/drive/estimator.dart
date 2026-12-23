@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart' show debugPrint;
 
 import '../learn/places.dart';
+import '../privacy/gate.dart';
 import '../privacy/sent.dart';
 import '../trips/store.dart';
 import 'compare.dart';
@@ -68,7 +69,7 @@ class Estimator {
   Future<bool> _ask(RouteProvider provider, Place from, Place to, DateTime at) async {
     final a = LatLng(from.lat, from.lng);
     final b = LatLng(to.lat, to.lng);
-    var ok = false;
+    var ok = false, stopped = false;
     final watch = Stopwatch()..start();
     try {
       final r = await provider.route(a, b);
@@ -87,23 +88,29 @@ class Estimator {
         ),
       );
       return true;
+    } on PrivateModeOn {
+      stopped = true;
+      return false;
     } on Object catch (e) {
       // Offline, a server error or a bad key: skip it, try again next time.
       debugPrint('SawAI drive times: ${provider.source.name}: $e');
       return false;
     } finally {
-      // Logged whether it worked or not: either way it left the phone.
-      await _store.logSent(
-        SentRecord(
-          at: DateTime.now(),
-          service: provider.source.name,
-          payload: '${a.coarseLat},${a.coarseLng} → ${b.coarseLat},${b.coarseLng}',
-          ok: ok,
-          fromPlace: from.id,
-          toPlace: to.id,
-          took: watch.elapsed,
-        ),
-      );
+      // Logged whether it worked or not: either way it left the phone,
+      // unless private mode stopped it.
+      if (!stopped) {
+        await _store.logSent(
+          SentRecord(
+            at: DateTime.now(),
+            service: provider.source.name,
+            payload: '${a.coarseLat},${a.coarseLng} → ${b.coarseLat},${b.coarseLng}',
+            ok: ok,
+            fromPlace: from.id,
+            toPlace: to.id,
+            took: watch.elapsed,
+          ),
+        );
+      }
     }
   }
 }

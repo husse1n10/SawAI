@@ -45,6 +45,10 @@ Dates are targets, to be confirmed against the faculty's FYP calendar.
   - When the phone's location is switched off, the driver is told and the
     current stop or drive ends at the last known location. Waiting it out would
     record a stop that never happened, or one drive hours long.
+  - When the phone closes SawAI without warning (a dead battery, a restart, an
+    update), the stop it was in ends when it was last seen there. Left open, it
+    would count until today: one short stop at campus could become "home".
+    If Android brings SawAI back by itself at the same place, the stop goes on.
 - **Drive-time comparison:**
   - *Past drives* are the median of earlier drives between the same two places,
     preferring the same time of day and the same kind of day (weekday or
@@ -65,6 +69,13 @@ Dates are targets, to be confirmed against the faculty's FYP calendar.
     gives the departure instead, SawAI stays quiet in class, and a stop must
     not make the driver late for class. Details and a simulated comparison in
     [schedule.md](schedule.md).
+  - A suggestion is a notification of its own, with a sound and a pop-up. It
+    used to replace the text of the recording notification, which Android keeps
+    silent, so it was easy to miss in the few minutes it is good for. It comes
+    at most once a day for each stop, goes away when the driver leaves, answers
+    or runs out of time, and can be silenced by itself in Android's settings.
+    A locked phone set to hide sensitive content shows only "SawAI has a
+    suggestion", without the place or the time.
   - The stop must be a usual short stop on that weekday on the way to the
     usual next place. Not today if it was already suggested, already visited,
     or turned off by the user.
@@ -135,6 +146,11 @@ Dates are targets, to be confirmed against the faculty's FYP calendar.
   - Every request that leaves the phone (online maps, the SawAI server) is
     logged on the phone, sent or failed, with exactly what it carried.
     Privacy shows the log and the total.
+  - Private mode blocks all of them with one switch, in the app and in the
+    recording service. Every request goes through one gate, which refuses while
+    it is on, or if the setting can't be read. A refused request is not in the
+    log: it never left. The other switches keep their positions for later.
+    Lists already downloaded still work.
   - A fresh install sends nothing by itself. Checked on an Android 14 emulator
     (23 Dec 2026) with Android's per-app data counters: no traffic from SawAI
     through the first screen, in both languages. The fonts used to be

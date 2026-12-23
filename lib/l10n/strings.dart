@@ -225,6 +225,10 @@ abstract final class S {
     'Off. Turn on the comparison below.',
     'متوقف. فعّل المقارنة أدناه.',
   );
+  static const onlineIsPrivate = Bi(
+    'Off while private mode is on.',
+    'متوقفة ما دام الوضع الخاص مفعّلًا.',
+  );
   static const needsKey = Bi(
     'Not set up: this build has no Google API key.',
     'غير مُعدّ: هذا الإصدار بلا مفتاح Google API.',
@@ -582,6 +586,19 @@ abstract final class S {
   );
   static const recordingLabel = Bi('Recording', 'التسجيل');
   static const leftPhone = Bi('What left your phone', 'ما خرج من هاتفك');
+  static const privateMode = Bi('Private mode', 'الوضع الخاص');
+  static const privateModeSub = Bi(
+    'SawAI sends and downloads nothing at all, until you turn it off.',
+    'لا يُرسل SawAI ولا يُنزّل أي شيء إلى أن توقفه.',
+  );
+  static const privateModeNote = Bi(
+    'Private mode is on, so these stay off. Your choices come back when you turn it off.',
+    'الوضع الخاص مفعّل، لذا تبقى هذه الخيارات متوقفة. تعود كما كانت حين توقفه.',
+  );
+  static const privateModeOnline = Bi(
+    'Off while private mode is on. You can change that in Privacy.',
+    'متوقفة ما دام الوضع الخاص مفعّلًا. يمكنك تغيير ذلك في الخصوصية.',
+  );
   static const nothingLeft = Bi('Nothing has left your phone.', 'لم يخرج شيء من هاتفك.');
   static Bi sentWhat(String payload) => Bi('sent ${_iso(payload)}', 'أُرسل ${_iso(payload)}');
   static const failed = Bi('failed', 'فشل');
@@ -877,6 +894,10 @@ abstract final class S {
         'in Privacy.',
     'ليست لديّ لائحة ${categories(c).ar} بعد. فعّل «تنزيل العروض والأماكن» في الخصوصية.',
   );
+  static Bi askNoListPrivate(Category c) => Bi(
+    'I don’t have the list of ${categories(c).en}, and private mode is on, so I can’t download it.',
+    'ليست لديّ لائحة ${categories(c).ar}، والوضع الخاص مفعّل، فلا يمكنني تنزيلها.',
+  );
   static Bi askNoList(Category c) => Bi(
     'I don’t have the list of ${categories(c).en} yet. It downloads when you’re online.',
     'ليست لديّ لائحة ${categories(c).ar} بعد. تُنزَّل حين تكون متصلًا بالإنترنت.',
@@ -975,6 +996,10 @@ abstract final class S {
   static const askTurnOnOffers = Bi(
     'I don’t have the list of offers yet. Turn on “Download offers and places” in Privacy.',
     'ليست لديّ لائحة العروض بعد. فعّل «تنزيل العروض والأماكن» في الخصوصية.',
+  );
+  static const askNoOffersPrivate = Bi(
+    'I don’t have the list of offers, and private mode is on, so I can’t download it.',
+    'ليست لديّ لائحة العروض، والوضع الخاص مفعّل، فلا يمكنني تنزيلها.',
   );
   static const askNoOffersYet = Bi(
     'I don’t have the list of offers yet. It downloads when you’re online.',

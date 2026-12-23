@@ -132,6 +132,7 @@ class DriveTimes {
     required this.learned,
     required this.online,
     required this.googleReady,
+    this.privateMode = false,
   });
 
   final DriveComparison comparison;
@@ -144,4 +145,7 @@ class DriveTimes {
 
   /// This build has a Google key.
   final bool googleReady;
+
+  /// Private mode is on: no request gets out, whatever [online] says.
+  final bool privateMode;
 }

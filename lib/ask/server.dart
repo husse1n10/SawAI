@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../privacy/gate.dart';
 import '../privacy/sent.dart';
 import 'redact.dart';
 
@@ -11,10 +12,11 @@ import 'redact.dart';
 const serverUrl = String.fromEnvironment('SAWAI_SERVER');
 
 /// Talks to the SawAI server. Every request is logged on the phone, sent or
-/// failed, with exactly what it carried.
+/// failed, with exactly what it carried. One that private mode stopped was
+/// neither, and isn't logged.
 class SawaiServer {
   SawaiServer(this.base, {required this.log, http.Client? client})
-    : _client = client ?? http.Client();
+    : _client = client ?? PrivacyGate();
 
   final String base;
   final Future<void> Function(SentRecord) log;
@@ -26,7 +28,7 @@ class SawaiServer {
   /// Asks the server which question this is. Sends only the redacted text.
   /// Null when it can't answer; the phone's own parser takes over.
   Future<Map<String, Object?>?> parse(Redacted r, {required String lang}) async {
-    var ok = false;
+    var ok = false, stopped = false;
     final watch = Stopwatch()..start();
     try {
       final res = await _client
@@ -40,18 +42,23 @@ class SawaiServer {
       final j = jsonDecode(utf8.decode(res.bodyBytes));
       ok = true;
       return j is Map<String, Object?> ? j : null;
+    } on PrivateModeOn {
+      stopped = true;
+      return null;
     } catch (_) {
       return null;
     } finally {
-      await log(
-        SentRecord(
-          at: DateTime.now(),
-          service: askService,
-          payload: r.text,
-          ok: ok,
-          took: watch.elapsed,
-        ),
-      );
+      if (!stopped) {
+        await log(
+          SentRecord(
+            at: DateTime.now(),
+            service: askService,
+            payload: r.text,
+            ok: ok,
+            took: watch.elapsed,
+          ),
+        );
+      }
     }
   }
 
@@ -59,7 +66,7 @@ class SawaiServer {
   /// "pois/pharmacy"). Sends nothing about the driver. [body] is null when
   /// the list hasn't changed since [etag]; the result is null on failure.
   Future<({String? body, String? etag})?> download(String name, {String? etag}) async {
-    var ok = false;
+    var ok = false, stopped = false;
     final watch = Stopwatch()..start();
     try {
       final res = await _client
@@ -69,18 +76,23 @@ class SawaiServer {
       if (res.statusCode == 304) return (body: null, etag: etag);
       if (res.statusCode != 200) return null;
       return (body: utf8.decode(res.bodyBytes), etag: res.headers['etag']);
+    } on PrivateModeOn {
+      stopped = true;
+      return null;
     } catch (_) {
       return null;
     } finally {
-      await log(
-        SentRecord(
-          at: DateTime.now(),
-          service: listService,
-          payload: name,
-          ok: ok,
-          took: watch.elapsed,
-        ),
-      );
+      if (!stopped) {
+        await log(
+          SentRecord(
+            at: DateTime.now(),
+            service: listService,
+            payload: name,
+            ok: ok,
+            took: watch.elapsed,
+          ),
+        );
+      }
     }
   }
 }

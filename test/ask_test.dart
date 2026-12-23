@@ -66,6 +66,7 @@ AskContext ctx(
   Map<Category, List<Poi>> pois = const {},
   List<Offer> offers = const [],
   bool downloads = false,
+  bool privateMode = false,
   int sentToday = 0,
   int sentTotal = 0,
   Schedule schedule = Schedule.none,
@@ -91,6 +92,7 @@ AskContext ctx(
     paths: {(campusId, homeId): road},
     offers: offers,
     downloads: downloads,
+    privateMode: privateMode,
     sentToday: sentToday,
     sentTotal: sentTotal,
     position: position,
@@ -332,6 +334,15 @@ void main() {
         ask('Pharmacy on the way?', ctx(thursday, downloads: true)).text.en,
         S.askNoList(Category.pharmacy).en,
       );
+    });
+
+    test('in private mode, a missing list isn’t promised', () {
+      final c = ctx(thursday, downloads: true, privateMode: true);
+      expect(
+        ask('Pharmacy on the way?', c).text.en,
+        'I don’t have the list of pharmacies, and private mode is on, so I can’t download it.',
+      );
+      expect(ask('Any offers?', c).text, S.askNoOffersPrivate);
     });
 
     test('every shop on the way is checked against the goal, not just the first three', () {

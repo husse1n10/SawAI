@@ -67,6 +67,12 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
     }
   }
 
+  Future<void> _setPrivate(bool on) async {
+    await widget.repo.setPrivateMode(on);
+    widget.onChanged();
+    await _load();
+  }
+
   Future<void> _setAskOnline(bool on) async {
     await widget.repo.setAskOnline(on);
     await _load();
@@ -112,6 +118,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
   @override
   Widget build(BuildContext context) {
     final live = widget.live;
+    final private = _v.privateMode;
     const indent = Gap.l + 30 + Gap.m;
     return Scaffold(
       backgroundColor: AppColors.bg,
@@ -157,11 +164,26 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
                     ListGroup(
                       children: [
                         ListRow(
+                          title: context.tr(S.privateMode),
+                          subtitle: context.tr(S.privateModeSub),
+                          trailing: AppSwitch(
+                            value: private,
+                            onChanged: _setPrivate,
+                            semanticLabel: context.tr(S.privateMode),
+                          ),
+                          chevron: false,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: Gap.m),
+                    ListGroup(
+                      children: [
+                        ListRow(
                           title: context.tr(S.onlineTitle),
                           subtitle: context.tr(_checking ? S.checkingOnline : S.onlineSub),
                           trailing: AppSwitch(
-                            value: _v.online,
-                            onChanged: _setOnline,
+                            value: _v.online && !private,
+                            onChanged: private ? null : _setOnline,
                             semanticLabel: context.tr(S.onlineTitle),
                           ),
                           chevron: false,
@@ -170,8 +192,8 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
                           title: context.tr(S.askOnlineTitle),
                           subtitle: context.tr(S.askOnlineSub),
                           trailing: AppSwitch(
-                            value: _v.askOnline,
-                            onChanged: _v.hasServer ? _setAskOnline : (_) {},
+                            value: _v.askOnline && !private,
+                            onChanged: _v.hasServer && !private ? _setAskOnline : null,
                             semanticLabel: context.tr(S.askOnlineTitle),
                           ),
                           chevron: false,
@@ -180,17 +202,20 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
                           title: context.tr(S.downloadsTitle),
                           subtitle: context.tr(S.downloadsSub),
                           trailing: AppSwitch(
-                            value: _v.downloads,
-                            onChanged: _v.hasServer ? _setDownloads : (_) {},
+                            value: _v.downloads && !private,
+                            onChanged: _v.hasServer && !private ? _setDownloads : null,
                             semanticLabel: context.tr(S.downloadsTitle),
                           ),
                           chevron: false,
                         ),
                       ],
                     ),
-                    if (!_v.hasServer) ...[
+                    if (private || !_v.hasServer) ...[
                       const SizedBox(height: Gap.s),
-                      Text(context.tr(S.noServer), style: context.tSmall),
+                      Text(
+                        context.tr(private ? S.privateModeNote : S.noServer),
+                        style: context.tSmall,
+                      ),
                     ],
                     const SizedBox(height: Gap.m),
                     if (_v.sent.isEmpty)

@@ -174,6 +174,14 @@ class FakeRepo extends LoggerRepo {
   @override
   Future<void> setStudent(bool on) async => studentFlag = on;
 
+  bool privateFlag = false;
+
+  @override
+  Future<bool> privateMode() async => privateFlag;
+
+  @override
+  Future<void> setPrivateMode(bool on) async => privateFlag = on;
+
   @override
   Future<PrivacyView> privacyView() async => PrivacyView(
     today: DaySummary(fixes: 412, stops: 3, drives: 2, lastFix: DateTime(2026, 12, 18, 17, 55)),
@@ -184,6 +192,7 @@ class FakeRepo extends LoggerRepo {
     askOnline: askOnlineFlag,
     downloads: downloads,
     hasServer: server,
+    privateMode: privateFlag,
   );
 
   @override
@@ -300,6 +309,7 @@ class FakeRepo extends LoggerRepo {
     matches: downloads && downloadsRun > 0 ? offerMatches : const [],
     elsewhere: downloads && downloadsRun > 0 ? 3 : 0,
     sample: true,
+    privateMode: privateFlag,
   );
 
   @override
@@ -438,6 +448,7 @@ class FakeRepo extends LoggerRepo {
       learned: await learned(),
       online: online,
       googleReady: false,
+      privateMode: privateFlag,
     );
   }
 
@@ -1137,6 +1148,67 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('Private mode overrides the other switches, which come back after', (tester) async {
+    final repo = FakeRepo(items: day)
+      ..online = true
+      ..downloads = true;
+    await pump(tester, 'en', repo);
+    await tab(tester, 'Privacy');
+    AppSwitch of(String label) =>
+        tester.widget(find.byWidgetPredicate((w) => w is AppSwitch && w.semanticLabel == label));
+    const note =
+        'Private mode is on, so these stay off. Your choices come back when you turn it off.';
+    expect(of('Compare with online maps').value, isTrue);
+    expect(find.text(note), findsNothing);
+
+    Future<void> toggle() async {
+      final s = find.byWidgetPredicate((w) => w is AppSwitch && w.semanticLabel == 'Private mode');
+      await tester.ensureVisible(s);
+      await tester.tap(s);
+      await tester.pumpAndSettle();
+    }
+
+    await toggle();
+    expect(repo.privateFlag, isTrue);
+    expect(find.text(note), findsOneWidget);
+    for (final label in [
+      'Compare with online maps',
+      'Understand questions online',
+      'Download offers and places',
+    ]) {
+      expect(of(label).value, isFalse, reason: label);
+      expect(of(label).onChanged, isNull, reason: label);
+    }
+    expect((repo.online, repo.downloads), (true, true), reason: 'the choices are kept');
+
+    await toggle();
+    expect(repo.privateFlag, isFalse);
+    expect(of('Compare with online maps').value, isTrue);
+    expect(of('Download offers and places').value, isTrue);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('In private mode, Offers doesn’t offer to download', (tester) async {
+    final repo = FakeRepo(items: day)..privateFlag = true;
+    await pump(tester, 'en', repo);
+    await tab(tester, 'Offers');
+    expect(find.text('Offers are off'), findsOneWidget);
+    expect(
+      find.text('Off while private mode is on. You can change that in Privacy.'),
+      findsOneWidget,
+    );
+    expect(find.text('Turn on'), findsNothing);
+
+    // Turned on earlier, but never downloaded.
+    repo.downloads = true;
+    await tab(tester, 'Home');
+    await tab(tester, 'Offers');
+    await tester.drag(find.byType(ListView).last, const Offset(0, 400));
+    await tester.pumpAndSettle();
+    expect(repo.downloadsRun, 0);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Offers without a server say so, and Privacy shows server requests', (tester) async {
     final repo = FakeRepo(items: day)
       ..server = false
@@ -1232,6 +1304,49 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Home → Campus'), findsNWidgets(3));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Drive times in private mode: the comparison can’t be turned on here', (
+    tester,
+  ) async {
+    final repo = FakeRepo(items: day)..privateFlag = true;
+    await pump(tester, 'en', repo);
+    await openDriveTimes(tester, 'Drive times');
+    expect(find.text('Off. Turn on the comparison below.'), findsNothing);
+    expect(find.text('Off while private mode is on.'), findsOneWidget);
+
+    final toggle = find.byType(AppSwitch);
+    await tester.scrollUntilVisible(toggle, 200);
+    expect(tester.widget<AppSwitch>(toggle).value, isFalse);
+    expect(
+      find.text('Off while private mode is on. You can change that in Privacy.'),
+      findsOneWidget,
+    );
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect((repo.online, repo.fetches), (false, 0), reason: 'the tap did nothing');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Private mode keeps the comparisons made before it, and asks for no more', (
+    tester,
+  ) async {
+    final repo = FakeRepo(items: day)
+      ..online = true
+      ..privateFlag = true;
+    await pump(tester, 'en', repo);
+    await openDriveTimes(tester, 'Drive times');
+    expect(
+      find.text(
+        'Typically off by 32\u00A0min · usually 32\u00A0min too short\nCompared on 3 drives',
+      ),
+      findsOneWidget,
+    );
+    final toggle = find.byType(AppSwitch);
+    await tester.scrollUntilVisible(toggle, 200);
+    expect(tester.widget<AppSwitch>(toggle).value, isFalse);
+    expect((repo.online, repo.fetches), (true, 0));
     expect(tester.takeException(), isNull);
   });
 

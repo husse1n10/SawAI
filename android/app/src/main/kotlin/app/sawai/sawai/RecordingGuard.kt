@@ -133,7 +133,7 @@ object RecordingGuard {
     }
 
     /** In the language chosen in the app, or else the phone's. */
-    private fun localized(context: Context): Context {
+    fun localized(context: Context): Context {
         val lang = context.getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
             .getString("flutter.com.pravera.flutter_foreground_task.prefs.lang", null)
             ?: return context

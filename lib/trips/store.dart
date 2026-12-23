@@ -326,7 +326,7 @@ class TripStore {
   /// When [mergeIfClose] is set and the last stay is the same place, left
   /// less than 30 minutes ago (or never closed), that stay is reopened
   /// instead. This covers the service restarting and short GPS gaps without
-  /// splitting one visit in two.
+  /// splitting one visit in two. Otherwise nothing before it stays open.
   Future<int> openStay(Stay s, {required bool mergeIfClose}) async {
     if (mergeIfClose) {
       final last = await _db.query('stays', orderBy: 'id DESC', limit: 1);
@@ -344,6 +344,7 @@ class TripStore {
         }
       }
     }
+    await closeOpenStays(before: s.arrive);
     return _db.insert('stays', {
       'arrive': s.arrive.millisecondsSinceEpoch,
       'leave': s.leave?.millisecondsSinceEpoch,
@@ -352,6 +353,23 @@ class TripStore {
       'place_id': await _assignPlace(_db, s.lat, s.lng),
     });
   }
+
+  /// Ends every stay left open, when the phone was last seen there.
+  ///
+  /// A stay is left open when the phone closes SawAI without warning: a dead
+  /// battery, a restart, an update. Open, it would count until today, and a
+  /// single stop at campus could become "home".
+  Future<void> closeOpenStays({DateTime? before}) => _db.rawUpdate(
+    'UPDATE stays SET leave = COALESCE((SELECT MAX(f.t) FROM fixes f '
+    'WHERE f.t >= stays.arrive AND f.t < ? '
+    'AND f.t < COALESCE((SELECT MIN(n.arrive) FROM stays n WHERE n.arrive > stays.arrive), ?) '
+    // Within about 165 m: the next drive's points are not there.
+    'AND ABS(f.lat - stays.lat) < 0.0015 AND ABS(f.lng - stays.lng) < 0.0018), arrive) '
+    'WHERE leave IS NULL',
+    [before?.millisecondsSinceEpoch ?? _farFuture, _farFuture],
+  );
+
+  static const _farFuture = 1 << 52;
 
   /// Saves what the segmenter reported, in order.
   Future<void> apply(List<SegmentEvent> events) async {
@@ -789,9 +807,15 @@ class TripStore {
 
   // ── Study ─────────────────────────────────────────────────────────
 
-  /// The recording service started.
-  Future<void> startSession(DateTime at, {required bool bySystem}) =>
-      _db.insert('sessions', {'start': at.millisecondsSinceEpoch, 'by_system': bySystem ? 1 : 0});
+  /// The recording service started. If Android restarted it by itself, a stay
+  /// left open may still be going on: [openStay] finds out.
+  Future<void> startSession(DateTime at, {required bool bySystem}) async {
+    if (!bySystem) await closeOpenStays();
+    await _db.insert('sessions', {
+      'start': at.millisecondsSinceEpoch,
+      'by_system': bySystem ? 1 : 0,
+    });
+  }
 
   /// The recording service stopped normally.
   Future<void> stopSession(DateTime at) => _db.rawUpdate(

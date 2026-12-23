@@ -242,52 +242,59 @@ class AppSwitch extends StatelessWidget {
   });
 
   final bool value;
-  final ValueChanged<bool> onChanged;
+
+  /// Null when it can't be changed now: faded, and taps do nothing.
+  final ValueChanged<bool>? onChanged;
   final Color activeColor;
   final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
+    final onChanged = this.onChanged;
     return Semantics(
       toggled: value,
+      enabled: onChanged != null,
       label: semanticLabel,
       button: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: () => onChanged(!value),
+        onTap: onChanged == null ? null : () => onChanged(!value),
         child: SizedBox(
           width: 60,
           height: Tap.min,
           child: Center(
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              curve: Curves.easeOut,
-              width: 51,
-              height: 31,
-              padding: const EdgeInsets.all(2),
-              decoration: BoxDecoration(
-                color: value ? activeColor : const Color(0xFFE3E3E3),
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: AnimatedAlign(
+            child: Opacity(
+              opacity: onChanged == null ? 0.45 : 1,
+              child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
                 curve: Curves.easeOut,
-                alignment: value
-                    ? AlignmentDirectional.centerEnd
-                    : AlignmentDirectional.centerStart,
-                child: Container(
-                  width: 27,
-                  height: 27,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.15),
-                        blurRadius: 4,
-                        offset: const Offset(0, 1),
-                      ),
-                    ],
+                width: 51,
+                height: 31,
+                padding: const EdgeInsets.all(2),
+                decoration: BoxDecoration(
+                  color: value ? activeColor : const Color(0xFFE3E3E3),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: AnimatedAlign(
+                  duration: const Duration(milliseconds: 200),
+                  curve: Curves.easeOut,
+                  alignment: value
+                      ? AlignmentDirectional.centerEnd
+                      : AlignmentDirectional.centerStart,
+                  child: Container(
+                    width: 27,
+                    height: 27,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.15),
+                          blurRadius: 4,
+                          offset: const Offset(0, 1),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

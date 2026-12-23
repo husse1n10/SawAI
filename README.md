@@ -42,7 +42,8 @@ flutter run
 ```
 
 Go through the first-run screens, tap **Start recording**, allow location, then
-go about your day. A notification shows while recording is on.
+go about your day. A silent notification shows while recording is on. A
+suggestion comes as its own notification, with a sound.
 
 Google drive times need a Google Routes API key at build time:
 
@@ -107,7 +108,9 @@ stop background apps to save battery, so it is a good first test.
   closed, in `android/.../res/values` and `values-ar`. Check Arabic screens for mixed-direction text (codes, numbers).
 - Database changes go in a new schema version in `lib/trips/store.dart`, with
   its own migration. Never edit an old one: phones already have that data.
-- Anything new that leaves the phone is logged in the privacy log
+- Every request goes through `PrivacyGate` (`lib/privacy/gate.dart`), so that
+  private mode stops it; a test fails if anything else opens a connection.
+  Anything new that leaves the phone is also logged in the privacy log
   (`lib/privacy/sent.dart`) with exactly what it carried, and stays off until
   the user turns it on.
 - No keys in the code or in commits: the app gets them through
@@ -135,7 +138,8 @@ stop background apps to save battery, so it is a good first test.
   arrived, the next drive, why SawAI is quiet). Pure Dart, unit-tested.
 - `lib/home/other_stop.dart`: another shop of the same kind, when there is no
   time for the usual stop or one on the way has an offer.
-- `lib/privacy/sent.dart`: the log of every request that left the phone.
+- `lib/privacy/`: `gate.dart` is the only way out of the phone, closed in private
+  mode; `sent.dart` is the log of every request that left.
 - `lib/ask/`: Ask SawAI. `redact.dart` swaps place names and times for tokens
   (P1, T1), `local_parser.dart` reads English, Arabic and Arabizi questions
   offline, `question.dart` checks what came back, `answer.dart` works out the
@@ -145,6 +149,8 @@ stop background apps to save battery, so it is a good first test.
   driver when recording stopped by itself (the phone restarted, the app was
   updated, Android closed it) or the phone's location is off, and start again
   on a tap.
+- `android/.../SuggestionNotice.kt` and `lib/trips/suggestion_notice.dart`: a
+  suggestion's own notification, with its two answers.
 - `lib/trips/battery_reader.dart` and `android/.../SawaiApp.kt`: the battery
   level, for the recording service. Study mode only.
 - `lib/voice/voice.dart` and `android/.../MainActivity.kt`: reading aloud with

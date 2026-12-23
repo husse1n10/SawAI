@@ -8,4 +8,6 @@
     <string name="recording_keep_off">إبقاؤه متوقفًا</string>
     <string name="recording_paused">لا يستطيع SawAI التسجيل</string>
     <string name="recording_location_off">خدمة الموقع متوقفة على هذا الهاتف. اضغط لتشغيلها.</string>
+    <string name="suggestion_channel">الاقتراحات</string>
+    <string name="suggestion_hidden">لدى SawAI اقتراح</string>
 </resources>
