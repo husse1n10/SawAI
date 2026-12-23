@@ -129,9 +129,19 @@ abstract final class AppTheme {
           borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.sheet)),
         ),
       ),
+      // Greys: the defaults are lilac and pink.
       timePickerTheme: TimePickerThemeData(
         backgroundColor: AppColors.card,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        hourMinuteColor: _picked(AppColors.ink, AppColors.muted),
+        hourMinuteTextColor: _picked(Colors.white, AppColors.ink),
+        dayPeriodColor: _picked(AppColors.ink, AppColors.card),
+        dayPeriodTextColor: _picked(Colors.white, AppColors.ink),
+        dayPeriodBorderSide: const BorderSide(color: AppColors.line),
+        dialBackgroundColor: AppColors.muted,
+        dialHandColor: AppColors.ink,
+        dialTextColor: _picked(Colors.white, AppColors.ink),
+        entryModeIconColor: AppColors.ink,
       ),
       textSelectionTheme: TextSelectionThemeData(
         cursorColor: AppColors.ink,
@@ -141,3 +151,7 @@ abstract final class AppTheme {
     );
   }
 }
+
+/// One colour when chosen, another when not.
+Color _picked(Color on, Color off) =>
+    WidgetStateColor.resolveWith((states) => states.contains(WidgetState.selected) ? on : off);
