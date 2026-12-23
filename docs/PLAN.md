@@ -110,6 +110,10 @@ Dates are targets, to be confirmed against the faculty's FYP calendar.
   - A shop is on the way if it is within 300 m of the road last driven between
     the two places, away from the first and last 200 m. The extra time is the
     detour at 25 km/h plus a usual stop for that kind of shop.
+  - Shops are ranked by extra time, the driver's own habit and verified
+    offers they can use (O3). Those that miss the goal go last. When there is
+    no time for the usual stop, Home names one of its kind that still fits.
+    Rules and a simulated comparison in [ranking.md](ranking.md).
   - The offers are samples for now, and the app says so.
 - **Voice:**
   - Suggestions and answers can be read aloud with the phone's own speech

@@ -651,6 +651,14 @@ class TripStore {
       Fix.fromRow(r),
   ];
 
+  /// Where the phone was last.
+  Future<LatLng?> lastPosition() async {
+    final rows = await _db.query('fixes', orderBy: 't DESC', limit: 1);
+    if (rows.isEmpty) return null;
+    final f = Fix.fromRow(rows.single);
+    return LatLng(f.lat, f.lng);
+  }
+
   /// How many requests left the phone since [since] (ever, if null).
   Future<int> sentCount({DateTime? since}) async {
     final r = await _db.rawQuery(

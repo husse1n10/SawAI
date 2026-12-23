@@ -11,6 +11,7 @@ import 'package:sawai/ask/server.dart';
 import 'package:sawai/drive/compare.dart';
 import 'package:sawai/drive/route_time.dart';
 import 'package:sawai/home/now.dart';
+import 'package:sawai/home/other_stop.dart';
 import 'package:sawai/home/views.dart';
 import 'package:sawai/l10n/strings.dart';
 import 'package:sawai/learn/learned.dart';
@@ -24,6 +25,7 @@ import 'package:sawai/screens/splash_screen.dart';
 import 'package:sawai/stops/corridor.dart';
 import 'package:sawai/stops/offers.dart';
 import 'package:sawai/stops/poi.dart';
+import 'package:sawai/stops/rank.dart';
 import 'package:sawai/study/recording.dart';
 import 'package:sawai/study/records.dart';
 import 'package:sawai/study/report.dart';
@@ -55,6 +57,37 @@ SuggestionRecord fridayPharmacy({SuggestionResponse? response, bool? useful, boo
       useful: useful,
       held: held,
     );
+
+const studentOffer = Offer(
+  id: 'b',
+  business: Bi('Bean Corner', 'بين كورنر'),
+  headline: Bi('15% off any coffee', 'خصم 15% على كل أنواع القهوة'),
+  lat: 0,
+  lng: 0,
+  category: Category.cafe,
+  eligibility: Eligibility.students,
+  verified: true,
+);
+
+/// A shop on the way, six extra minutes.
+StopChoice onRoad(
+  String? name, {
+  DateTime? arriveBy,
+  int times = 0,
+  Offer? offer,
+  bool late = false,
+}) => StopChoice(
+  OnTheWay(
+    Poi(id: 9, category: Category.fuel, lat: 0, lng: 0, name: name),
+    offM: 90,
+    alongM: 20000,
+    added: const Duration(minutes: 6),
+  ),
+  arriveBy: arriveBy,
+  times: times,
+  offer: offer,
+  late: late,
+);
 
 ReplayCase replayed(DateTime left, DateTime arrived) => ReplayCase(
   suggestion: Suggestion(
@@ -130,8 +163,16 @@ class FakeRepo extends LoggerRepo {
     learned: await learned(),
     cards: cards,
     timeline: items,
+    other: other,
     readAloud: readAloudFlag,
   );
+
+  /// Another shop on the way, on Home.
+  OtherStop? other;
+  bool studentFlag = false;
+
+  @override
+  Future<void> setStudent(bool on) async => studentFlag = on;
 
   @override
   Future<PrivacyView> privacyView() async => PrivacyView(
@@ -153,6 +194,7 @@ class FakeRepo extends LoggerRepo {
     readAloud: readAloudFlag,
     studyCode: study,
     classes: classes.length,
+    student: studentFlag,
   );
 
   // Voice.
@@ -617,6 +659,59 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('Home: no time for the usual stop, but another shop still fits', (tester) async {
+    final now = DateTime.now();
+    final repo = FakeRepo(items: day)
+      ..running = true
+      ..other = OtherStop(onRoad('Nour Pharmacy', arriveBy: DateTime(2026, 12, 18, 17)), dest: 1)
+      ..homeState = HomeNow(
+        activity: Activity.parked,
+        place: 2,
+        since: DateTime(now.year, now.month, now.day, 7, 50),
+        hush: Hush.wouldBeLate,
+        late: (stop: 3, dest: 1, departAt: now),
+      );
+    await pump(tester, 'en', repo);
+    // Only the usual stop: the next line names one that does fit.
+    expect(find.text('Your usual stop would get you home after your goal.'), findsOneWidget);
+    const fits = 'Nour Pharmacy is on your way too. With a stop there you’d reach Home by 5:00 PM.';
+    expect(find.text(fits), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    // The offer that moved the shop up is named.
+    final choice = onRoad(
+      'Nour Pharmacy',
+      arriveBy: DateTime(2026, 12, 18, 17),
+      offer: studentOffer,
+    );
+    await tester.pumpWidget(const SizedBox());
+    await pump(tester, 'en', repo..other = OtherStop(choice, dest: 1));
+    expect(find.text('$fits Offer there: ${studentOffer.headline.en}.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('A suggestion says when another shop on the way has an offer', (tester) async {
+    final repo = FakeRepo(items: day)
+      ..cards = SuggestionCards(active: fridayPharmacy())
+      ..other = OtherStop(
+        onRoad(null, arriveBy: DateTime(2026, 12, 18, 17), offer: studentOffer),
+        dest: 1,
+      );
+    const also = 'Also on your way: Bean Corner, 15% off any coffee. Home by 5:00 PM.';
+    await pump(tester, 'en', repo);
+    expect(find.text(also), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    repo.other = OtherStop(
+      onRoad('Usual', arriveBy: DateTime(2026, 12, 18, 17), offer: studentOffer),
+      dest: 1,
+      same: true,
+    );
+    await pump(tester, 'ar', repo);
+    expect(find.text('عرض هناك: خصم 15% على كل أنواع القهوة.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Home, driving: where to, and SawAI waits until you park', (tester) async {
     final left = DateTime.now().subtract(const Duration(minutes: 25));
     final repo = FakeRepo(items: day)
@@ -858,6 +953,10 @@ void main() {
     await tester.tap(find.byType(AppSwitch).at(1));
     await tester.pumpAndSettle();
     expect(repo.readAloudFlag, isTrue);
+    await tester.tap(find.byType(AppSwitch).at(2));
+    await tester.pumpAndSettle();
+    expect(repo.studentFlag, isTrue);
+    expect(find.text('I’m a student'), findsOneWidget);
 
     final notifications = find.text('Notifications');
     await tester.ensureVisible(notifications);
@@ -935,15 +1034,9 @@ void main() {
               detail: S.askCatDetail,
               to: 1,
               ways: [
-                WayOption(
-                  const OnTheWay(
-                    Poi(id: 9, category: Category.fuel, lat: 0, lng: 0, name: 'Total'),
-                    offM: 90,
-                    alongM: 20000,
-                    added: Duration(minutes: 6),
-                  ),
-                  DateTime(2026, 12, 18, 17, 25),
-                ),
+                onRoad('Total', arriveBy: DateTime(2026, 12, 18, 17, 25), times: 4),
+                onRoad(null, offer: studentOffer),
+                onRoad('Medco', arriveBy: DateTime(2026, 12, 18, 18, 5), late: true),
               ],
             )
           : Answer(Hush.noPlan.why, detail: S.askQuietRule);
@@ -964,7 +1057,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('One fuel station on your usual road to Home.'), findsOneWidget);
     expect(find.text('Total'), findsOneWidget);
-    expect(find.text('adds about 6\u00A0min · Home by 5:25 PM'), findsOneWidget);
+    expect(
+      find.text('adds about 6\u00A0min · Home by 5:25 PM\nYou’ve stopped here 4 times'),
+      findsOneWidget,
+    );
+    expect(find.text('Bean Corner'), findsOneWidget, reason: 'the map has no name for it');
+    expect(find.text('adds about 6\u00A0min\n15% off any coffee (Students)'), findsOneWidget);
+    expect(
+      find.text('adds about 6\u00A0min · Home by 6:05 PM · too late for your plan'),
+      findsOneWidget,
+    );
     expect(find.text('Sent as: \u2068redacted: Fuel on the way?\u2069'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

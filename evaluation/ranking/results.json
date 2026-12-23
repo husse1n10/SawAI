@@ -1,0 +1,161 @@
+{
+ "simulated": true,
+ "drivers": 400,
+ "firstDriver": 1,
+ "rows": [
+  {
+   "version": "Road order",
+   "earlierStops": null,
+   "first": 0.1025,
+   "inThree": 0.3875,
+   "minutesLost": 3.691
+  },
+  {
+   "version": "Closest to the road",
+   "earlierStops": null,
+   "first": 0.2075,
+   "inThree": 0.5075,
+   "minutesLost": 2.825
+  },
+  {
+   "version": "SawAI",
+   "earlierStops": 0,
+   "first": 0.285,
+   "inThree": 0.5875,
+   "minutesLost": 2.144
+  },
+  {
+   "version": "SawAI",
+   "earlierStops": 1,
+   "first": 0.535,
+   "inThree": 0.7825,
+   "minutesLost": 0.94
+  },
+  {
+   "version": "SawAI",
+   "earlierStops": 3,
+   "first": 0.6075,
+   "inThree": 0.8725,
+   "minutesLost": 0.71
+  },
+  {
+   "version": "SawAI",
+   "earlierStops": 10,
+   "first": 0.7075,
+   "inThree": 0.905,
+   "minutesLost": 0.547
+  },
+  {
+   "version": "without the habit",
+   "earlierStops": 0,
+   "first": 0.285,
+   "inThree": 0.5875,
+   "minutesLost": 2.144
+  },
+  {
+   "version": "without the habit",
+   "earlierStops": 1,
+   "first": 0.285,
+   "inThree": 0.5875,
+   "minutesLost": 2.144
+  },
+  {
+   "version": "without the habit",
+   "earlierStops": 3,
+   "first": 0.285,
+   "inThree": 0.5875,
+   "minutesLost": 2.144
+  },
+  {
+   "version": "without the habit",
+   "earlierStops": 10,
+   "first": 0.285,
+   "inThree": 0.5875,
+   "minutesLost": 2.144
+  },
+  {
+   "version": "without offers",
+   "earlierStops": 0,
+   "first": 0.205,
+   "inThree": 0.505,
+   "minutesLost": 2.826
+  },
+  {
+   "version": "without offers",
+   "earlierStops": 1,
+   "first": 0.53,
+   "inThree": 0.7,
+   "minutesLost": 0.887
+  },
+  {
+   "version": "without offers",
+   "earlierStops": 3,
+   "first": 0.5775,
+   "inThree": 0.8075,
+   "minutesLost": 0.772
+  },
+  {
+   "version": "without offers",
+   "earlierStops": 10,
+   "first": 0.67,
+   "inThree": 0.845,
+   "minutesLost": 0.613
+  },
+  {
+   "version": "weights halved",
+   "earlierStops": 0,
+   "first": 0.285,
+   "inThree": 0.5875,
+   "minutesLost": 2.144
+  },
+  {
+   "version": "weights halved",
+   "earlierStops": 1,
+   "first": 0.5525,
+   "inThree": 0.7775,
+   "minutesLost": 0.872
+  },
+  {
+   "version": "weights halved",
+   "earlierStops": 3,
+   "first": 0.6175,
+   "inThree": 0.855,
+   "minutesLost": 0.7
+  },
+  {
+   "version": "weights halved",
+   "earlierStops": 10,
+   "first": 0.675,
+   "inThree": 0.875,
+   "minutesLost": 0.569
+  },
+  {
+   "version": "weights doubled",
+   "earlierStops": 0,
+   "first": 0.285,
+   "inThree": 0.5875,
+   "minutesLost": 2.144
+  },
+  {
+   "version": "weights doubled",
+   "earlierStops": 1,
+   "first": 0.5225,
+   "inThree": 0.7775,
+   "minutesLost": 0.987
+  },
+  {
+   "version": "weights doubled",
+   "earlierStops": 3,
+   "first": 0.6025,
+   "inThree": 0.87,
+   "minutesLost": 0.766
+  },
+  {
+   "version": "weights doubled",
+   "earlierStops": 10,
+   "first": 0.695,
+   "inThree": 0.9075,
+   "minutesLost": 0.588
+  }
+ ]
+}

@@ -90,7 +90,7 @@ Roni on an iPhone.
 | Who | Area | Next |
 |---|---|---|
 | Roni | iOS, maps, security, server model | Send Google requests through the server so the key isn't in the app; run the model with llama.cpp; check every request with a network inspector; iOS, or agree with the supervisor to drop it. |
-| Georges | Interface, voice, offers, usability | Voice input on the phone (sherpa-onnx); a signed offer catalog; budget and opening hours in the stop ranking; the user trials. |
+| Georges | Interface, voice, offers, usability | Voice input on the phone (sherpa-onnx); a signed offer catalog; budget and opening hours in the stop ranking, where [docs/ranking.md](docs/ranking.md) says; the user trials. |
 | Hussein | Android, routines, need estimation | Tune the need score ([docs/need-score.md](docs/need-score.md)) on real drives. Map-only, fixed rule and SawAI are compared on simulated journeys ([docs/baselines.md](docs/baselines.md)); satisfaction needs the user trials. Battery use and response times are measured in study mode ([docs/performance.md](docs/performance.md)) and need real drives (O5). |
 
 Before any of that: a week or two of real drives on the Samsung, to catch
@@ -133,6 +133,8 @@ stop background apps to save battery, so it is a good first test.
   days. Pure Dart, unit-tested on a simulated month of drives.
 - `lib/home/now.dart`: what Home shows right now (parked, driving, just
   arrived, the next drive, why SawAI is quiet). Pure Dart, unit-tested.
+- `lib/home/other_stop.dart`: another shop of the same kind, when there is no
+  time for the usual stop or one on the way has an offer.
 - `lib/privacy/sent.dart`: the log of every request that left the phone.
 - `lib/ask/`: Ask SawAI. `redact.dart` swaps place names and times for tokens
   (P1, T1), `local_parser.dart` reads English, Arabic and Arabizi questions
@@ -153,7 +155,8 @@ stop background apps to save battery, so it is a good first test.
   report (counts and minutes only) that the driver checks and shares.
   Unit-tested.
 - `lib/stops/`: shops and offers on the way. `corridor.dart` finds shops within
-  300 m of a recorded drive, `offers.dart` matches offers to places and drives.
+  300 m of a recorded drive, `offers.dart` matches offers to places and drives,
+  `rank.dart` puts the best shop first ([docs/ranking.md](docs/ranking.md)).
   Pure Dart, unit-tested.
 - `lib/screens/app_shell.dart`: the five tabs and the recording state they
   share.
@@ -191,6 +194,8 @@ stop background apps to save battery, so it is a good first test.
 - `tool/baselines_test.dart` and `evaluation/baselines.py`: the O5 comparison on
   simulated journeys ([docs/baselines.md](docs/baselines.md)), output in
   `evaluation/baselines/`. Not part of `flutter test` either (two minutes).
+- `tool/ranking_test.dart`: whether the best shop on the way comes first, on
+  simulated drivers and the real shop lists ([docs/ranking.md](docs/ranking.md)).
 - `tool/schedule_test.dart`: how often the expected departure is right with and
   without a class schedule, on simulated students
   ([docs/schedule.md](docs/schedule.md)), output in `evaluation/schedule/`.

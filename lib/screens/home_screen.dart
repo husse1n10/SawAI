@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../ask/answer.dart' show clockOf, stopName;
 import '../home/now.dart';
+import '../home/other_stop.dart';
 import '../home/views.dart';
 import '../l10n/strings.dart';
 import '../learn/learned.dart';
@@ -173,13 +175,17 @@ class _HomeScreenState extends State<HomeScreen> {
                 SuggestionCard(
                   suggestion: active,
                   learned: l,
+                  other: _v.other,
                   onAnswer: (r) => _answer(active, r),
                   onSpeak: _speak,
                 ),
                 gap,
               ],
               if (_TripCard.has(now)) ...[_TripCard(now: now, learned: l), gap],
-              if (now.hush case final hush? when active == null) ...[_QuietCard(hush), gap],
+              if (now.hush case final hush? when active == null) ...[
+                _QuietCard(hush, other: now.late == null ? null : _v.other, learned: l),
+                gap,
+              ],
               if (ask != null) ...[
                 FeedbackCard(suggestion: ask, learned: l, onAnswer: (u) => _rate(ask, u)),
                 gap,
@@ -335,9 +341,13 @@ class _TripCard extends StatelessWidget {
 
 /// Why SawAI says nothing right now.
 class _QuietCard extends StatelessWidget {
-  const _QuietCard(this.hush);
+  const _QuietCard(this.hush, {required this.learned, this.other});
 
   final Hush hush;
+  final Learned learned;
+
+  /// A shop that still fits, when the usual one doesn't.
+  final OtherStop? other;
 
   @override
   Widget build(BuildContext context) {
@@ -349,6 +359,16 @@ class _QuietCard extends StatelessWidget {
           Text(context.tr(S.quietTitle), style: context.tTitle),
           const SizedBox(height: 2),
           Text(context.tr(why), style: context.tBody),
+          if (other case OtherStop(:final choice, :final dest)?) ...[
+            const SizedBox(height: Gap.s),
+            Text(
+              [
+                S.otherFits(stopName(choice), learned.label(dest), clockOf(choice.arriveBy!)),
+                if (choice.offer case final offer?) S.offerThere(offer.headline),
+              ].map(context.tr).join(' '),
+              style: AppText.of(context, 16, height: 1.4),
+            ),
+          ],
         ],
       ),
     );

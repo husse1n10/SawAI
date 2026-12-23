@@ -10,6 +10,7 @@ import '../learn/routines.dart';
 import '../stops/corridor.dart';
 import '../stops/offers.dart';
 import '../stops/poi.dart';
+import '../stops/rank.dart';
 import '../suggest/engine.dart';
 import '../trips/segmenter.dart' show TripMode;
 import '../trips/store.dart';
@@ -31,6 +32,8 @@ class AskContext {
     this.paths = const {},
     this.offers = const [],
     this.downloads = false,
+    this.position,
+    this.student = false,
   });
 
   final DateTime now;
@@ -54,16 +57,12 @@ class AskContext {
 
   /// The driver allowed downloading the lists.
   final bool downloads;
-}
 
-/// A stop on the way, and when the driver would arrive with it.
-class WayOption {
-  const WayOption(this.way, this.arriveBy);
+  /// The phone's last location, while driving.
+  final LatLng? position;
 
-  final OnTheWay way;
-
-  /// Null when SawAI can't time the drive.
-  final DateTime? arriveBy;
+  /// The driver said they are a student, so student offers count.
+  final bool student;
 }
 
 /// What SawAI says back. Every time and place in it comes from the phone.
@@ -81,7 +80,9 @@ class Answer {
 
   /// How SawAI knows: which drive times, what it counted.
   final Bi? detail;
-  final List<WayOption> ways;
+
+  /// The best stops on the way, the first one first.
+  final List<StopChoice> ways;
 
   /// Where [ways] lead.
   final int? to;
@@ -272,7 +273,7 @@ class _Answerer {
           .sqrt(math.pow(toStop.margin.inSeconds, 2) + math.pow(onward.margin.inSeconds, 2))
           .ceil(),
     );
-    final promised = _ceil5(depart.add(total + margin));
+    final promised = ceilTo5(depart.add(total + margin));
     final goal = goalFor(to);
     final direct = leg(from, to, depart);
     var detail = S.askStopCounts(dwell, name(stop));
@@ -291,7 +292,7 @@ class _Answerer {
     );
   }
 
-  /// Shops of one kind on the road the driver drove last time.
+  /// Shops of one kind on the road the driver drove last time, ranked.
   Answer onTheWayFor(Category cat, {required bool checkGoal}) {
     final to = dest;
     if (to == null) return const Answer(S.askNoDest);
@@ -302,32 +303,50 @@ class _Answerer {
     if (pois == null) return Answer(c.downloads ? S.askNoList(cat) : S.askTurnOnLists(cat));
     final path = c.paths[(from, to)];
     if (path == null) return Answer(S.askNoPath(name(from), name(to)));
-    final found = onTheWay(path, pois);
-    if (found.isEmpty) return Answer(S.askNoneOnWay(cat, name(to)));
+    // While driving, part of the road is behind.
+    final position = moving ? c.position : null;
+    if (position != null && offRoadM(path, position) > offRoadLimitM) {
+      return Answer(S.askOffRoad(name(to)));
+    }
 
-    // Times only when parked: while driving, part of the road is behind.
+    // Times only when parked: SawAI doesn't know how much of the drive is left.
     final depart = departFor(to);
     final direct = parked ? leg(from, to, depart) : null;
-    final options = [
-      for (final w in found.take(3))
-        WayOption(
-          w,
-          direct == null ? null : _ceil5(depart.add(direct.duration + w.added + direct.margin)),
-        ),
-    ];
     final goal = goalFor(to);
-    if (checkGoal && goal != null && direct != null) {
-      final fit = options.where((o) => !o.arriveBy!.isAfter(at(goal))).firstOrNull;
-      final text = fit == null
-          ? S.askCatNo(cat, name(to), clockBi(goal))
-          : S.askCatYes(poiName(fit.way.poi), name(to), clockOf(fit.arriveBy!));
-      return Answer(text, detail: S.askCatDetail, ways: options, to: to);
+    final found = rankStops(
+      cat,
+      path: path,
+      position: position,
+      pois: pois,
+      offers: c.offers,
+      places: c.data.places,
+      kinds: c.learned.kinds,
+      visits: c.data.visits,
+      now: now,
+      student: c.student,
+      arriveBy: (w) => direct == null ? null : arriveWith(w, depart, direct),
+      goal: goal == null ? null : at(goal),
+    );
+    if (found.isEmpty) {
+      return Answer(
+        position == null ? S.askNoneOnWay(cat, name(to)) : S.askNoneAhead(cat, name(to)),
+      );
     }
-    final quickest = found.map((w) => w.added).reduce((a, b) => a < b ? a : b);
+
+    final first = found.first;
+    final best = found.take(3).toList();
+    final detail = found.length == 1 ? S.askCatDetail : _join(S.askCatDetail, S.askCatOrder);
+    if (checkGoal && goal != null && direct != null) {
+      final text = first.late
+          ? S.askCatNo(cat, name(to), clockBi(goal))
+          : S.askCatYes(stopName(first), name(to), clockOf(first.arriveBy!));
+      return Answer(text, detail: detail, ways: best, to: to);
+    }
+    final quickest = found.map((c) => c.way.added).reduce((a, b) => a < b ? a : b);
     return Answer(
       S.askCatFound(found.length, cat, name(to), quickest),
-      detail: S.askCatDetail,
-      ways: options,
+      detail: detail,
+      ways: best,
       to: to,
     );
   }
@@ -426,15 +445,14 @@ Bi poiName(Poi p) {
   return Bi(en ?? ar!, ar ?? en!);
 }
 
+/// The same for a ranked stop: an offer may know a name the map doesn't.
+Bi stopName(StopChoice c) => c.poi.name == null && c.poi.nameAr == null && c.offer != null
+    ? c.offer!.business
+    : poiName(c.poi);
+
 /// "4:35 PM" / "4:35 م".
 Bi clockOf(DateTime t) => clockBi(minuteOf(t));
 
 Bi _join(Bi a, Bi b) => Bi('${a.en} ${b.en}', '${a.ar} ${b.ar}');
-
-DateTime _ceil5(DateTime t) {
-  final m = DateTime(t.year, t.month, t.day, t.hour, t.minute);
-  final up = m.isBefore(t) ? m.add(const Duration(minutes: 1)) : m;
-  return up.add(Duration(minutes: (5 - up.minute % 5) % 5));
-}
 
 DateTime _floor5(DateTime t) => DateTime(t.year, t.month, t.day, t.hour, t.minute - t.minute % 5);

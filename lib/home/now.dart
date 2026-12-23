@@ -131,6 +131,7 @@ class HomeNow {
     this.drive,
     this.arrival,
     this.hush,
+    this.late,
     this.homeBy,
     this.kinds = const {},
     this.schedule = Schedule.none,
@@ -149,9 +150,24 @@ class HomeNow {
 
   /// Null when recording is off, or when SawAI is about to speak.
   final Hush? hush;
+
+  /// The usual stop there isn't time for, when that is why.
+  final LateStop? late;
   final int? homeBy;
   final Map<int, PlaceKind> kinds;
   final Schedule schedule;
+
+  /// When they need to be at [place] for a drive leaving at [depart]: their
+  /// goal for home, the next class for campus. Null without either.
+  DateTime? goalAt(int place, DateTime depart) => switch (kinds[place]) {
+    PlaceKind.home when homeBy != null => DateTime(
+      depart.year,
+      depart.month,
+      depart.day,
+    ).add(Duration(minutes: homeBy!)),
+    PlaceKind.campus => schedule.classFor(depart),
+    _ => null,
+  };
 
   /// Time to spare before the "be home by" goal when arriving at [place] at
   /// [at]; negative when late. Null without a goal, or if [place] isn't home.
@@ -274,6 +290,7 @@ HomeNow homeNow({
   }
 
   Hush? hush;
+  LateStop? late;
   if (!suggestionsOn) {
     hush = Hush.suggestionsOff;
   } else {
@@ -289,6 +306,7 @@ HomeNow homeNow({
       ),
     );
     if (d is Quiet) {
+      late = d.late;
       hush = learned.routines.isEmpty && d.reason != QuietReason.inClass
           ? Hush.learning
           : Hush.of(d.reason);
@@ -302,6 +320,7 @@ HomeNow homeNow({
     next: next,
     arrival: arrival,
     hush: hush,
+    late: late,
     homeBy: homeBy,
     kinds: learned.kinds,
     schedule: data.schedule,
