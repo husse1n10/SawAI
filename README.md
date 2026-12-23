@@ -117,7 +117,8 @@ stop background apps to save battery, so it is a good first test.
 
 - `lib/trips/segmenter.dart`: turns location fixes into stops and trips. Pure Dart,
   unit-tested.
-- `lib/trips/store.dart`: the encrypted SQLite store.
+- `lib/trips/store.dart`: the encrypted SQLite store. `open_shared.dart` opens it
+  even when the last screen was closed in the middle of a write.
 - `lib/trips/logger_service.dart`: the foreground service that records in the
   background.
 - `lib/learn/`: places (home and campus from where nights and weekdays are
