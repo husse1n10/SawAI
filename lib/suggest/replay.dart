@@ -4,6 +4,7 @@ import '../learn/routines.dart';
 import '../trips/store.dart';
 import 'engine.dart';
 import 'need.dart';
+import 'plan.dart';
 import 'record.dart';
 
 /// One suggestion the replay made, next to what the driver really did.
@@ -169,7 +170,8 @@ ReplayReport replay(
     for (final v in notEnded) {
       if (v.arrive.isBefore(day)) soFar.add(v, until: day);
     }
-    final kinds = soFar.kinds();
+    final schedule = data.schedule.knownBy(day);
+    final kinds = schedule.applyTo(soFar.kinds(), pastVisits);
     final routines = findRoutines(trips: pastTrips, visits: pastVisits, kinds: kinds, now: day);
     final comparison = DriveComparison.from(pastTrips, pastEstimates);
     final pastSuggestions = [
@@ -186,14 +188,25 @@ ReplayReport replay(
     for (final stay in stays) {
       final from = stay.arrive.isAfter(day) ? stay.arrive : day;
       final until = stay.leave == null || stay.leave!.isAfter(next) ? next : stay.leave!;
-      // The only times worth checking: around a usual departure from here.
+      // The only times worth checking: around an expected departure from here.
       final windows = [
-        for (final r in routines)
-          if (r.type == RoutineType.trip &&
-              r.fromPlace == stay.placeId &&
-              r.weekdays.contains(day.weekday))
-            if (day.add(Duration(minutes: r.minuteOfDay)) case final usual)
-              (usual.subtract(speakBefore), usual.add(speakAfter)),
+        for (final p in plannedDrives(
+          from: stay.placeId,
+          midnight: day,
+          routines: routines,
+          trips: pastTrips,
+          schedule: schedule,
+          kinds: kinds,
+          longestTo: (campus, depart) => legTime(
+            stay.placeId,
+            campus,
+            depart,
+            trips: pastTrips,
+            estimates: pastEstimates,
+            comparison: comparison,
+          )?.longest,
+        ))
+          (p.opens, p.closes),
       ];
       if (windows.isEmpty) continue;
       QuietReason? last;
@@ -219,6 +232,7 @@ ReplayReport replay(
             ],
             estimates: pastEstimates,
             comparison: comparison,
+            schedule: schedule,
             homeBy: homeBy,
             suggestedToday: suggested,
             past: pastSuggestions,

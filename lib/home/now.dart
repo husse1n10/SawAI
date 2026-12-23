@@ -3,9 +3,10 @@ import '../drive/history.dart';
 import '../l10n/strings.dart';
 import '../learn/learned.dart';
 import '../learn/places.dart';
-import '../learn/routines.dart';
+import '../learn/schedule.dart';
 import '../suggest/context.dart';
 import '../suggest/engine.dart';
+import '../suggest/plan.dart';
 import '../suggest/record.dart';
 import '../trips/store.dart';
 
@@ -30,6 +31,7 @@ enum Hush {
   learning,
 
   // The rest come from [QuietReason].
+  inClass,
   noPlan,
   noErrand,
   turnedOff,
@@ -37,7 +39,8 @@ enum Hush {
   alreadyStopped,
   lowNeed,
   unsure,
-  wouldBeLate;
+  wouldBeLate,
+  lateForClass;
 
   static Hush of(QuietReason r) => Hush.values.byName(r.name);
 }
@@ -48,6 +51,7 @@ extension HushWhy on Hush {
     Hush.moving => S.hushMoving,
     Hush.suggestionsOff => S.hushOff,
     Hush.learning => S.hushLearning,
+    Hush.inClass => S.hushInClass,
     Hush.noPlan => S.hushNoPlan,
     Hush.noErrand => S.hushNoErrand,
     Hush.turnedOff => S.hushTurnedOff,
@@ -56,16 +60,25 @@ extension HushWhy on Hush {
     Hush.lowNeed => S.hushLowNeed,
     Hush.unsure => S.hushUnsure,
     Hush.wouldBeLate => S.hushLate,
+    Hush.lateForClass => S.hushLateForClass,
   };
 }
 
-/// The usual next drive from where the driver is parked.
+/// The next drive expected from where the driver is parked.
 class NextDrive {
-  const NextDrive({required this.to, required this.usual, required this.leaveAt, this.leg});
+  const NextDrive({
+    required this.to,
+    required this.usual,
+    required this.leaveAt,
+    this.leg,
+    this.due,
+    this.latest,
+    this.afterClass = false,
+  });
 
   final int to;
 
-  /// The usual departure time today.
+  /// The usual departure time today, or the one the schedule gives.
   final DateTime usual;
 
   /// [usual], or now if that has passed.
@@ -73,6 +86,12 @@ class NextDrive {
 
   /// Null when the drive time isn't known yet.
   final Leg? leg;
+
+  /// The class it goes to, and the latest departure that makes it.
+  final DateTime? due, latest;
+
+  /// Leaves after the day's last class.
+  final bool afterClass;
 
   DateTime? get arriveAt => leg == null ? null : leaveAt.add(leg!.duration);
 }
@@ -114,6 +133,7 @@ class HomeNow {
     this.hush,
     this.homeBy,
     this.kinds = const {},
+    this.schedule = Schedule.none,
   });
 
   static const off = HomeNow(activity: Activity.off);
@@ -131,6 +151,7 @@ class HomeNow {
   final Hush? hush;
   final int? homeBy;
   final Map<int, PlaceKind> kinds;
+  final Schedule schedule;
 
   /// Time to spare before the "be home by" goal when arriving at [place] at
   /// [at]; negative when late. Null without a goal, or if [place] isn't home.
@@ -139,6 +160,11 @@ class HomeNow {
     if (goal == null || kinds[place] != PlaceKind.home) return null;
     return DateTime(at.year, at.month, at.day).add(Duration(minutes: goal)).difference(at);
   }
+
+  /// Time to spare before class when arriving at [place] at [at]; negative
+  /// when late. Null if [place] isn't campus, or without a class then.
+  Duration? classSpare(int place, DateTime at) =>
+      kinds[place] == PlaceKind.campus ? schedule.classFor(at)?.difference(at) : null;
 }
 
 /// A drive that ended this long ago still shows as the arrival.
@@ -166,24 +192,36 @@ HomeNow homeNow({
   for (final v in data.visits) {
     if (last == null || v.arrive.isAfter(last.arrive)) last = v;
   }
-  final waiting = HomeNow(activity: Activity.waiting, homeBy: homeBy, kinds: learned.kinds);
+  final waiting = HomeNow(
+    activity: Activity.waiting,
+    homeBy: homeBy,
+    kinds: learned.kinds,
+    schedule: data.schedule,
+  );
+  List<PlannedDrive> planned(int from, DateTime day) => plannedDrives(
+    from: from,
+    midnight: DateTime(day.year, day.month, day.day),
+    routines: learned.routines,
+    trips: data.trips,
+    schedule: data.schedule,
+    kinds: learned.kinds,
+    longestTo: (campus, depart) => leg(from, campus, depart)?.longest,
+  );
   if (last == null) return waiting;
 
   final left = last.leave;
   if (left != null) {
     if (now.difference(left) > longestMove) return waiting;
     final from = last.placeId;
-    // Today's routine first (Fridays to the pharmacy, other days home), then
+    // Today's plan first (Fridays to the pharmacy, other days home), then
     // wherever they drive most from here at this time.
-    Routine? usual;
-    for (final r in learned.routines) {
-      if (r.type != RoutineType.trip || r.fromPlace != from) continue;
-      if (!r.weekdays.contains(left.weekday)) continue;
-      final gap = clockGap(r.minuteOfDay, minuteOf(left));
-      if (gap > 60) continue;
-      if (usual == null || gap < clockGap(usual.minuteOfDay, minuteOf(left))) usual = r;
+    PlannedDrive? usual;
+    for (final p in planned(from, left)) {
+      final gap = p.leaveAt.difference(left).abs();
+      if (gap > const Duration(hours: 1)) continue;
+      if (usual == null || gap < usual.leaveAt.difference(left).abs()) usual = p;
     }
-    final to = usual?.place ?? likelyDestinations(data.trips, from, left, max: 1).firstOrNull;
+    final to = usual?.to ?? likelyDestinations(data.trips, from, left, max: 1).firstOrNull;
     return HomeNow(
       activity: Activity.moving,
       place: from,
@@ -197,6 +235,7 @@ HomeNow homeNow({
       hush: Hush.moving,
       homeBy: homeBy,
       kinds: learned.kinds,
+      schedule: data.schedule,
     );
   }
 
@@ -217,24 +256,26 @@ HomeNow homeNow({
     }
   }
 
-  // The earliest usual drive from here today that hasn't been missed.
+  // The earliest drive expected from here today that hasn't been missed.
   NextDrive? next;
-  final midnight = DateTime(now.year, now.month, now.day);
-  for (final r in learned.routines) {
-    if (r.type != RoutineType.trip || r.fromPlace != at || r.place == at) continue;
-    if (!r.weekdays.contains(now.weekday)) continue;
-    final usual = midnight.add(Duration(minutes: r.minuteOfDay));
-    if (usual.add(speakAfter).isBefore(now)) continue;
-    if (next != null && !usual.isBefore(next.usual)) continue;
-    final leaveAt = usual.isBefore(now) ? now : usual;
-    next = NextDrive(to: r.place, usual: usual, leaveAt: leaveAt, leg: leg(at, r.place, leaveAt));
+  for (final p in planned(at, now)) {
+    if (p.closes.isBefore(now)) continue;
+    if (next != null && !p.leaveAt.isBefore(next.usual)) continue;
+    final leaveAt = p.leaveAt.isBefore(now) ? now : p.leaveAt;
+    next = NextDrive(
+      to: p.to,
+      usual: p.leaveAt,
+      leaveAt: leaveAt,
+      leg: leg(at, p.to, leaveAt),
+      due: p.due,
+      latest: p.latest,
+      afterClass: p.afterClass,
+    );
   }
 
   Hush? hush;
   if (!suggestionsOn) {
     hush = Hush.suggestionsOff;
-  } else if (learned.routines.isEmpty) {
-    hush = Hush.learning;
   } else {
     final d = decide(
       suggestInputFor(
@@ -247,7 +288,11 @@ HomeNow homeNow({
         past: past,
       ),
     );
-    if (d is Quiet) hush = Hush.of(d.reason);
+    if (d is Quiet) {
+      hush = learned.routines.isEmpty && d.reason != QuietReason.inClass
+          ? Hush.learning
+          : Hush.of(d.reason);
+    }
   }
 
   return HomeNow(
@@ -259,5 +304,6 @@ HomeNow homeNow({
     hush: hush,
     homeBy: homeBy,
     kinds: learned.kinds,
+    schedule: data.schedule,
   );
 }

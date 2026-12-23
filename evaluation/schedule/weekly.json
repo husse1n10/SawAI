@@ -1,0 +1,176 @@
+{
+ "simulated": true,
+ "students": 40,
+ "newTermInWeek": 7,
+ "withinMinutes": 15,
+ "weeks": [
+  {
+   "leaving": "campus",
+   "week": 1,
+   "drives": 161,
+   "learned": 0.0,
+   "schedule": 0.34782608695652173
+  },
+  {
+   "leaving": "campus",
+   "week": 2,
+   "drives": 161,
+   "learned": 0.031055900621118012,
+   "schedule": 0.7763975155279503
+  },
+  {
+   "leaving": "campus",
+   "week": 3,
+   "drives": 161,
+   "learned": 0.2857142857142857,
+   "schedule": 0.7391304347826086
+  },
+  {
+   "leaving": "campus",
+   "week": 4,
+   "drives": 161,
+   "learned": 0.5031055900621118,
+   "schedule": 0.782608695652174
+  },
+  {
+   "leaving": "campus",
+   "week": 5,
+   "drives": 161,
+   "learned": 0.5838509316770186,
+   "schedule": 0.7142857142857143
+  },
+  {
+   "leaving": "campus",
+   "week": 6,
+   "drives": 161,
+   "learned": 0.6583850931677019,
+   "schedule": 0.7639751552795031
+  },
+  {
+   "leaving": "campus",
+   "week": 7,
+   "drives": 166,
+   "learned": 0.13253012048192772,
+   "schedule": 0.42771084337349397
+  },
+  {
+   "leaving": "campus",
+   "week": 8,
+   "drives": 166,
+   "learned": 0.1927710843373494,
+   "schedule": 0.7228915662650602
+  },
+  {
+   "leaving": "campus",
+   "week": 9,
+   "drives": 166,
+   "learned": 0.39759036144578314,
+   "schedule": 0.7710843373493976
+  },
+  {
+   "leaving": "campus",
+   "week": 10,
+   "drives": 166,
+   "learned": 0.5301204819277109,
+   "schedule": 0.8072289156626506
+  },
+  {
+   "leaving": "campus",
+   "week": 11,
+   "drives": 166,
+   "learned": 0.6867469879518072,
+   "schedule": 0.8493975903614458
+  },
+  {
+   "leaving": "campus",
+   "week": 12,
+   "drives": 166,
+   "learned": 0.7168674698795181,
+   "schedule": 0.8072289156626506
+  },
+  {
+   "leaving": "home",
+   "week": 1,
+   "drives": 161,
+   "learned": 0.0,
+   "schedule": 0.4658385093167702
+  },
+  {
+   "leaving": "home",
+   "week": 2,
+   "drives": 161,
+   "learned": 0.049689440993788817,
+   "schedule": 0.8322981366459627
+  },
+  {
+   "leaving": "home",
+   "week": 3,
+   "drives": 161,
+   "learned": 0.5838509316770186,
+   "schedule": 0.9006211180124224
+  },
+  {
+   "leaving": "home",
+   "week": 4,
+   "drives": 161,
+   "learned": 1.0,
+   "schedule": 1.0
+  },
+  {
+   "leaving": "home",
+   "week": 5,
+   "drives": 161,
+   "learned": 1.0,
+   "schedule": 1.0
+  },
+  {
+   "leaving": "home",
+   "week": 6,
+   "drives": 161,
+   "learned": 1.0,
+   "schedule": 1.0
+  },
+  {
+   "leaving": "home",
+   "week": 7,
+   "drives": 166,
+   "learned": 0.23493975903614459,
+   "schedule": 0.8975903614457831
+  },
+  {
+   "leaving": "home",
+   "week": 8,
+   "drives": 166,
+   "learned": 0.25301204819277107,
+   "schedule": 0.8493975903614458
+  },
+  {
+   "leaving": "home",
+   "week": 9,
+   "drives": 166,
+   "learned": 0.8795180722891566,
+   "schedule": 0.9819277108433735
+  },
+  {
+   "leaving": "home",
+   "week": 10,
+   "drives": 166,
+   "learned": 1.0,
+   "schedule": 1.0
+  },
+  {
+   "leaving": "home",
+   "week": 11,
+   "drives": 166,
+   "learned": 1.0,
+   "schedule": 1.0
+  },
+  {
+   "leaving": "home",
+   "week": 12,
+   "drives": 166,
+   "learned": 1.0,
+   "schedule": 1.0
+  }
+ ]
+}

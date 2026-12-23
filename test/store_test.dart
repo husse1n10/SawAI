@@ -17,6 +17,7 @@ import 'package:sawai/drive/route_time.dart';
 import 'package:sawai/learn/learned.dart';
 import 'package:sawai/learn/places.dart';
 import 'package:sawai/learn/routines.dart';
+import 'package:sawai/learn/schedule.dart';
 import 'package:sawai/privacy/sent.dart';
 import 'package:sawai/stops/corridor.dart';
 import 'package:sawai/study/battery.dart';
@@ -432,6 +433,43 @@ void main() {
 
     await store.deleteAll();
     expect((await store.learnData()).places, isEmpty);
+  });
+
+  test('classes: added, changed, removed, and deleted with everything else', () async {
+    final db = await openCurrent(p.join(tmp.path, 'classes.db'));
+    addTearDown(db.close);
+    final store = TripStore.forDatabase(db);
+    final t = DateTime(2027, 2, 1, 9), later = DateTime(2027, 2, 8, 9);
+    ClassTime cls(int weekday, int start, int end, DateTime since, {int? id}) =>
+        ClassTime(id: id, weekday: weekday, start: start, end: end, since: since);
+    Future<List<(int, int, int, DateTime)>> stored() async => [
+      for (final c in (await store.learnData()).schedule.classes)
+        (c.weekday, c.start, c.end, c.since),
+    ];
+
+    expect((await store.schedule()).isEmpty, isTrue);
+    await store.saveClass(cls(1, 510, 600, t));
+    await store.saveClass(cls(3, 510, 600, t));
+    await store.saveClass(cls(3, 510, 600, later));
+    expect(await stored(), [(1, 510, 600, t), (3, 510, 600, t)], reason: 'the same class once');
+
+    final [a, b] = (await store.schedule()).classes;
+    await store.saveClass(cls(1, 510, 600, later, id: a.id));
+    expect((await stored()).first, (1, 510, 600, t), reason: 'saved without a change');
+    await store.saveClass(cls(1, 540, 630, later, id: a.id));
+    expect((await stored()).first, (1, 540, 630, later));
+    await store.saveClass(cls(3, 510, 600, later, id: a.id));
+    expect(await stored(), [(3, 510, 600, t)], reason: 'changed into one that exists');
+
+    await store.removeClass(b.id!);
+    expect(await stored(), isEmpty);
+    await store.saveClass(cls(5, 510, 600, t));
+    await store.saveClass(cls(4, 510, 600, t));
+    await store.removeClasses();
+    expect(await stored(), isEmpty);
+    await store.saveClass(cls(5, 510, 600, t));
+    await store.deleteAll();
+    expect(await stored(), isEmpty);
   });
 
   test('a drive\'s recorded path finds the shops on it', () async {

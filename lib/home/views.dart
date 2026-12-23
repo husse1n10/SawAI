@@ -1,5 +1,6 @@
 import '../ask/answer.dart';
 import '../learn/learned.dart';
+import '../learn/schedule.dart';
 import '../privacy/sent.dart';
 import '../stops/offers.dart';
 import '../suggest/views.dart';
@@ -125,6 +126,14 @@ class OffersView {
   final bool sample;
 }
 
+/// The weekly classes, and whether SawAI knows where they are.
+class ScheduleView {
+  const ScheduleView({required this.schedule, required this.campusKnown});
+
+  final Schedule schedule;
+  final bool campusKnown;
+}
+
 enum Perm { location, notifications, battery }
 
 /// Everything Settings shows.
@@ -135,6 +144,7 @@ class SettingsView {
     required this.granted,
     this.readAloud = false,
     this.studyCode,
+    this.classes = 0,
   });
 
   /// Minutes after midnight, or null for no goal.
@@ -144,6 +154,9 @@ class SettingsView {
 
   /// The participant code in study mode.
   final String? studyCode;
+
+  /// How many classes the schedule has.
+  final int classes;
 
   /// Which permissions are granted (battery: not restricted).
   final Set<Perm> granted;

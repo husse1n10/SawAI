@@ -12,6 +12,7 @@ import '../drive/compare.dart';
 import '../drive/route_time.dart';
 import '../learn/places.dart';
 import '../learn/routines.dart';
+import '../learn/schedule.dart';
 import '../privacy/sent.dart';
 import '../study/battery.dart';
 import '../study/records.dart';
@@ -79,6 +80,7 @@ class LearnData {
     required this.visits,
     required this.trips,
     required this.daysRecorded,
+    this.schedule = Schedule.none,
   });
 
   final List<Place> places;
@@ -87,6 +89,9 @@ class LearnData {
   /// Drives only: SawAI is about the car.
   final List<TripRecord> trips;
   final int daysRecorded;
+
+  /// The classes the driver typed in, if any.
+  final Schedule schedule;
 }
 
 /// Encrypted on-device store for raw fixes, stays, trips, places and
@@ -138,8 +143,8 @@ class TripStore {
   /// turned suggestions off for. 5: a log of every request sent.
   /// 6: downloaded lists. 7: study sessions and questions. 8: deferred
   /// suggestions, and the need score behind each one. 9: battery samples,
-  /// and how long requests and answers took.
-  static const schemaVersion = 9;
+  /// and how long requests and answers took. 10: the class schedule.
+  static const schemaVersion = 10;
 
   @visibleForTesting
   static Future<void> createV1(Database db) async {
@@ -240,6 +245,14 @@ class TripStore {
       );
       await db.execute('ALTER TABLE sent ADD COLUMN took_ms INTEGER');
       await db.execute('ALTER TABLE asks ADD COLUMN took_ms INTEGER');
+    }
+    if (from < 10 && to >= 10) {
+      // Weekly classes, typed in by the driver. Times are minutes after
+      // midnight; since is when the row was entered or last changed.
+      await db.execute(
+        'CREATE TABLE classes(id INTEGER PRIMARY KEY AUTOINCREMENT, weekday INTEGER NOT NULL, '
+        'start_min INTEGER NOT NULL, end_min INTEGER NOT NULL, since INTEGER NOT NULL)',
+      );
     }
   }
 
@@ -502,8 +515,53 @@ class TripStore {
           ),
       ],
       daysRecorded: (days.single['n'] as int?) ?? 0,
+      schedule: await schedule(),
     );
   }
+
+  Future<Schedule> schedule() async => Schedule([
+    for (final r in await _db.query('classes', orderBy: 'id'))
+      ClassTime(
+        id: r['id']! as int,
+        weekday: r['weekday']! as int,
+        start: r['start_min']! as int,
+        end: r['end_min']! as int,
+        since: DateTime.fromMillisecondsSinceEpoch(r['since']! as int),
+      ),
+  ]);
+
+  /// Adds [c], or changes the class with its id. The same class twice stays
+  /// one, and saving it unchanged keeps what was learned since it was entered.
+  Future<void> saveClass(ClassTime c) => _db.transaction((tx) async {
+    final id = c.id;
+    final same = await tx.query(
+      'classes',
+      columns: ['id'],
+      where: 'weekday = ? AND start_min = ? AND end_min = ?',
+      whereArgs: [c.weekday, c.start, c.end],
+    );
+    if (same.isNotEmpty) {
+      if (id != null && same.every((r) => r['id'] != id)) {
+        await tx.delete('classes', where: 'id = ?', whereArgs: [id]);
+      }
+      return;
+    }
+    final row = {
+      'weekday': c.weekday,
+      'start_min': c.start,
+      'end_min': c.end,
+      'since': c.since.millisecondsSinceEpoch,
+    };
+    if (id == null) {
+      await tx.insert('classes', row);
+    } else {
+      await tx.update('classes', row, where: 'id = ?', whereArgs: [id]);
+    }
+  });
+
+  Future<void> removeClass(int id) => _db.delete('classes', where: 'id = ?', whereArgs: [id]);
+
+  Future<void> removeClasses() => _db.delete('classes');
 
   Future<List<Estimate>> estimates() async => [
     for (final r in await _db.query('estimates', orderBy: 'asked_at'))
@@ -642,12 +700,14 @@ class TripStore {
       'estimates',
       'suggestions',
       'sent',
+      'classes',
     ]) {
       final rows = await _db.query(table);
       final cols = switch (table) {
         'fixes' => const ['t', 'lat', 'lng', 'acc', 'speed'],
         'stays' => const ['id', 'arrive', 'leave', 'lat', 'lng', 'place_id'],
         'places' => const ['id', 'lat', 'lng', 'visits', 'name', 'no_suggest'],
+        'classes' => const ['id', 'weekday', 'start_min', 'end_min', 'since'],
         'sent' => const [
           'id',
           'at',
@@ -790,6 +850,7 @@ class TripStore {
     await tx.delete('sessions');
     await tx.delete('asks');
     await tx.delete('battery');
+    await tx.delete('classes');
   });
 }
 

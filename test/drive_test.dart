@@ -12,6 +12,7 @@ import 'package:sawai/drive/history.dart';
 import 'package:sawai/drive/osrm.dart';
 import 'package:sawai/drive/route_time.dart';
 import 'package:sawai/learn/routines.dart';
+import 'package:sawai/suggest/engine.dart';
 
 const hadath = LatLng(33.83664, 35.54081);
 const zahle = LatLng(33.84631, 35.90198);
@@ -150,6 +151,30 @@ void main() {
       final noon = historyTime(trips, 1, 2, DateTime(2026, 12, 14, 12, 0))!;
       expect(noon.sameTime, isFalse);
       expect(noon.samples, 5);
+    });
+
+    test('two matching drives when asked for: the closest match with that many', () {
+      HistoryTime at(DateTime t) => historyTime(trips, 1, 2, t, minSamples: 2)!;
+      expect(at(DateTime(2026, 12, 14, 7, 50)).samples, 3, reason: 'enough on weekdays');
+      // One Saturday drive isn't: any day at that time, then.
+      final saturday = at(DateTime(2026, 12, 19, 8, 0));
+      expect(saturday.samples, greaterThanOrEqualTo(4));
+      expect(saturday.sameTime, isTrue);
+    });
+
+    test('a first drive at a new hour doesn’t make the drive time unknown', () {
+      final all = [...trips, drive(1, 2, DateTime(2026, 12, 14, 13, 0), 65)];
+      Leg? leg(List<TripRecord> t) => legTime(
+        1,
+        2,
+        DateTime(2026, 12, 15, 13, 0),
+        trips: t,
+        estimates: const [],
+        comparison: DriveComparison.from(t, const []),
+      );
+      expect(leg(trips), isNotNull);
+      expect(leg(all), isNotNull);
+      expect(leg([trips.first]), isNull, reason: 'one drive in all is still not enough');
     });
 
     test('only drives that ended before', () {

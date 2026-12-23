@@ -19,7 +19,7 @@ class Learned {
        };
 
   factory Learned.from(LearnData d, DateTime now) {
-    final kinds = inferKinds(d.visits, now);
+    final kinds = d.schedule.applyTo(inferKinds(d.visits, now), d.visits);
     return Learned(
       places: d.places,
       kinds: kinds,

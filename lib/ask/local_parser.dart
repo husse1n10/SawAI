@@ -125,6 +125,7 @@ final _categories = {
 final _home = _w(['home', 'house', 'beit', 'el beit', 'lbeit', 'بيت', 'منزل']);
 final _campus = _w([
   'campus', 'university', 'uni', 'college', 'jem3a', 'jam3a', 'جامعه', 'كليه', //
+  'class', 'classes', 'lecture', 'lectures', 'محاضره', 'محاضرتي', 'محاضرات', //
 ]);
 
 final _token = RegExp(r'(?<![a-z])p(\d)', unicode: true);
@@ -179,7 +180,7 @@ final _leave = _w(['لازم', 'انطلق', 'اغادر', 'اطلع', 'امشي
 final _onTime = _w([
   'on time', 'make it', 'be home by', 'get home by', 'be at', 'arrive by', 'be there by', //
   'in time', 'late', 'بالوقت', 'بالموعد', 'في الموعد', 'بوقتي', 'الحق', 'لحق', 'بوصل', 'اوصل',
-  'متاخر', 'اتاخر', 'l7a2', 'wsel',
+  'متاخر', 'اتاخر', 'l7a2', 'wsel', 'علي الوقت', 'عالوقت',
 ]);
 final _howLong = _w([
   'how long', 'how much time', 'how far', 'drive time', 'how many minutes', //

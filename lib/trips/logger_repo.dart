@@ -19,7 +19,9 @@ import '../drive/route_time.dart';
 import '../home/now.dart' as home;
 import '../home/views.dart';
 import '../learn/learned.dart';
+import '../learn/places.dart';
 import '../learn/routines.dart';
+import '../learn/schedule.dart';
 import '../stops/corridor.dart';
 import '../stops/offers.dart';
 import '../stops/poi.dart';
@@ -184,6 +186,7 @@ class LoggerRepo {
       settings: {
         'suggestions': await suggestionsOn(),
         'homeBy': goal != null,
+        'schedule': !data.schedule.isEmpty,
         'onlineEstimates': await onlineEstimates(),
         'askOnline': await askOnline(),
         'downloads': await downloadsOn(),
@@ -350,6 +353,7 @@ class LoggerRepo {
       suggestionsOn: await suggestionsOn(),
       readAloud: await readAloud(),
       studyCode: await studyCode(),
+      classes: (await (await TripStore.open()).schedule()).classes.length,
       granted: {
         if (location == LocationPermission.whileInUse || location == LocationPermission.always)
           Perm.location,
@@ -360,6 +364,21 @@ class LoggerRepo {
       },
     );
   }
+
+  Future<ScheduleView> scheduleView() async {
+    final data = await (await TripStore.open()).learnData();
+    final kinds = Learned.from(data, DateTime.now()).kinds;
+    return ScheduleView(
+      schedule: data.schedule,
+      campusKnown: kinds.containsValue(PlaceKind.campus),
+    );
+  }
+
+  Future<void> saveClass(ClassTime c) async => (await TripStore.open()).saveClass(c);
+
+  Future<void> removeClass(int id) async => (await TripStore.open()).removeClass(id);
+
+  Future<void> removeClasses() async => (await TripStore.open()).removeClasses();
 
   /// Asks Android for [p], or opens the app's settings once it can't ask.
   Future<void> askPermission(Perm p) async {

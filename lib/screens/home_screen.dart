@@ -261,13 +261,16 @@ class _TripCard extends StatelessWidget {
       ),
     );
     void spare(int place, DateTime at) {
-      final d = now.spare(place, at);
-      if (d == null) return;
-      final late = d.isNegative;
-      line(
-        context.tr(late ? S.afterGoal(-d) : S.beforeGoal(d)),
-        color: late ? AppColors.redInk : AppColors.greenInk,
-      );
+      void show(Duration? d, Bi Function(Duration) before, Bi Function(Duration) after) {
+        if (d == null) return;
+        line(
+          context.tr(d.isNegative ? after(-d) : before(d)),
+          color: d.isNegative ? AppColors.redInk : AppColors.greenInk,
+        );
+      }
+
+      show(now.spare(place, at), S.beforeGoal, S.afterGoal);
+      show(now.classSpare(place, at), S.beforeClass, S.afterClassStarts);
     }
 
     final String head;
@@ -298,7 +301,19 @@ class _TripCard extends StatelessWidget {
     } else if (next != null) {
       final leg = next.leg;
       head = context.tr(leg == null ? S.driveTimeUnknown : S.duration(leg.duration));
-      line(context.tr(S.toPlaceUsually(learned.label(next.to), clockAt(next.usual))));
+      final to = learned.label(next.to), usual = clockAt(next.usual);
+      if (next.due case final due?) {
+        line(context.tr(S.toClassAt(to, clockAt(due))));
+        final latest = next.latest;
+        if (latest != null) line(context.tr(S.leaveBy(clockAt(latest))), color: AppColors.ink);
+        if (next.usual != latest) line(context.tr(S.usuallyLeaveAt(usual)));
+      } else {
+        line(
+          context.tr(
+            next.afterClass ? S.toPlaceAfterClass(to, usual) : S.toPlaceUsually(to, usual),
+          ),
+        );
+      }
       if (next.arriveAt case final arrive?) {
         line(context.tr(S.arriveAround(clockAt(arrive))));
         spare(next.to, arrive);

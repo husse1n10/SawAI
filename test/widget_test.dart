@@ -16,6 +16,7 @@ import 'package:sawai/l10n/strings.dart';
 import 'package:sawai/learn/learned.dart';
 import 'package:sawai/learn/places.dart';
 import 'package:sawai/learn/routines.dart';
+import 'package:sawai/learn/schedule.dart';
 import 'package:sawai/main.dart';
 import 'package:sawai/privacy/sent.dart';
 import 'package:sawai/screens/ask_screen.dart';
@@ -30,6 +31,7 @@ import 'package:sawai/suggest/engine.dart';
 import 'package:sawai/suggest/record.dart';
 import 'package:sawai/suggest/replay.dart';
 import 'package:sawai/suggest/views.dart';
+import 'package:sawai/theme/app_theme.dart';
 import 'package:sawai/trips/logger_repo.dart';
 import 'package:sawai/trips/segmenter.dart';
 import 'package:sawai/trips/store.dart';
@@ -90,6 +92,36 @@ class FakeRepo extends LoggerRepo {
   HomeNow homeState = const HomeNow(activity: Activity.waiting);
   List<SentRecord> sentLog = const [];
   bool suggestOn = true;
+
+  /// The class schedule, and whether campus is known.
+  final classes = <ClassTime>[];
+  bool campusKnown = false;
+
+  @override
+  Future<ScheduleView> scheduleView() async =>
+      ScheduleView(schedule: Schedule([...classes]), campusKnown: campusKnown);
+
+  @override
+  Future<void> saveClass(ClassTime c) async {
+    classes
+      ..removeWhere((x) => c.id != null && x.id == c.id)
+      ..add(
+        ClassTime(
+          id: c.id ?? classes.length + 1,
+          weekday: c.weekday,
+          start: c.start,
+          end: c.end,
+          since: c.since,
+        ),
+      );
+  }
+
+  @override
+  Future<void> removeClass(int id) async => classes.removeWhere((c) => c.id == id);
+
+  @override
+  Future<void> removeClasses() async => classes.clear();
+
   final granted = {Perm.location};
 
   @override
@@ -120,6 +152,7 @@ class FakeRepo extends LoggerRepo {
     granted: {...granted},
     readAloud: readAloudFlag,
     studyCode: study,
+    classes: classes.length,
   );
 
   // Voice.
@@ -705,6 +738,110 @@ void main() {
     expect(find.text('ما خرج من هاتفك'), findsOneWidget);
     expect(find.text('لم يخرج شيء من هاتفك.'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Class schedule: added on two days, changed, removed', (tester) async {
+    final repo = FakeRepo(items: day);
+    await pump(tester, 'en', repo);
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Class schedule'));
+    await tester.pumpAndSettle();
+    expect(find.text('None'), findsOneWidget);
+    await tester.tap(find.text('Class schedule'));
+    await tester.pumpAndSettle();
+    expect(find.text('Remove all classes'), findsNothing);
+
+    await tester.tap(find.text('Add a class'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(repo.classes, isEmpty, reason: 'no day chosen yet');
+    for (final d in ['Mon', 'Wed', 'Thu', 'Thu']) {
+      await tester.tap(find.text(d));
+    }
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(
+      [for (final c in repo.classes) (c.weekday, c.start, c.end)],
+      [(DateTime.monday, 510, 600), (DateTime.wednesday, 510, 600)],
+    );
+    expect(find.text('Monday'), findsOneWidget);
+    expect(find.text('8:30 – 10:00 AM'), findsNWidgets(2));
+    expect(find.textContaining('recorded you at two classes'), findsOneWidget);
+
+    // Changing a class moves it to one other day.
+    await tester.tap(find.text('8:30 – 10:00 AM').first);
+    await tester.pumpAndSettle();
+
+    // The time picker in the app's own colours.
+    await tester.tap(find.text('Starts'));
+    await tester.pumpAndSettle();
+    final picker = TimePickerTheme.of(tester.element(find.byType(TimePickerDialog)));
+    const chosen = {WidgetState.selected};
+    expect(WidgetStateProperty.resolveAs(picker.hourMinuteColor, chosen), AppColors.ink);
+    expect(WidgetStateProperty.resolveAs(picker.dayPeriodColor, chosen), AppColors.ink);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tue'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.text('Monday'), findsNothing);
+    expect(find.text('Tuesday'), findsOneWidget);
+
+    await tester.tap(find.text('8:30 – 10:00 AM').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Remove class'));
+    await tester.pumpAndSettle();
+    expect(repo.classes, hasLength(1));
+
+    repo.campusKnown = true;
+    await tester.tap(find.text('Remove all classes'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(repo.classes, hasLength(1));
+    await tester.tap(find.text('Remove all classes'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Remove'));
+    await tester.pumpAndSettle();
+    expect(repo.classes, isEmpty);
+    expect(find.text('Remove all classes'), findsNothing);
+  });
+
+  testWidgets('Home: when to leave for class, in both languages', (tester) async {
+    DateTime at(int h, int m) => DateTime(2027, 1, 4, h, m);
+    final repo = FakeRepo(items: day)
+      ..running = true
+      ..homeState = HomeNow(
+        activity: Activity.parked,
+        place: 1,
+        since: at(0, 0),
+        next: NextDrive(
+          to: 2,
+          usual: at(7, 50),
+          leaveAt: at(7, 50),
+          due: at(9, 30),
+          latest: at(8, 15),
+          leg: const Leg(Duration(minutes: 70), Duration(minutes: 5), DriveSource.history),
+        ),
+        kinds: const {1: PlaceKind.home, 2: PlaceKind.campus},
+        schedule: Schedule([
+          ClassTime(weekday: DateTime.monday, start: 570, end: 720, since: at(0, 0)),
+        ]),
+      );
+    await pump(tester, 'en', repo);
+    expect(find.text('To Campus · class at 9:30 AM'), findsOneWidget);
+    expect(find.text('Leave by 8:15 AM'), findsOneWidget);
+    expect(find.text('You usually leave at 7:50 AM'), findsOneWidget);
+    expect(find.text('${S.duration(const Duration(minutes: 30)).en} before class'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await pump(tester, 'ar', repo);
+    expect(find.text('إلى الجامعة · المحاضرة عند 9:30 ص'), findsOneWidget);
+    expect(find.text('انطلق قبل 8:15 ص'), findsOneWidget);
   });
 
   testWidgets('Settings: suggestions, the goal, permissions, and the language', (tester) async {

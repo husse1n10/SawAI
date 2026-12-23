@@ -61,6 +61,10 @@ Dates are targets, to be confirmed against the faculty's FYP calendar.
 - **Suggestions:**
   - SawAI speaks only while parked, from 30 min before to 20 min after the
     usual departure from that place on that weekday.
+  - With a class schedule (optional, typed in), the end of the last class
+    gives the departure instead, SawAI stays quiet in class, and a stop must
+    not make the driver late for class. Details and a simulated comparison in
+    [schedule.md](schedule.md).
   - The stop must be a usual short stop on that weekday on the way to the
     usual next place. Not today if it was already suggested, already visited,
     or turned off by the user.
@@ -72,7 +76,8 @@ Dates are targets, to be confirmed against the faculty's FYP calendar.
     The first rule, which always spoke, stays as the fixed-rule baseline.
     Map-only, the fixed rule and SawAI are compared on the same simulated
     journeys (O5) in [baselines.md](baselines.md).
-  - Each leg uses past drives (2+), with a 10 min margin until 3 drives have
+  - Each leg uses past drives (2+, at that time of day if there are enough,
+    else at any time), with a 10 min margin until 3 drives have
     been compared, then their typical error. Otherwise an online estimate
     corrected by its measured bias, only once 3 drives have been compared.
     A margin over 15 min means unsure, and SawAI stays quiet.

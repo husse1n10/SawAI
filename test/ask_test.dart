@@ -11,6 +11,7 @@ import 'package:sawai/home/now.dart';
 import 'package:sawai/l10n/strings.dart';
 import 'package:sawai/learn/learned.dart';
 import 'package:sawai/learn/places.dart';
+import 'package:sawai/learn/schedule.dart';
 import 'package:sawai/stops/corridor.dart';
 import 'package:sawai/stops/offers.dart';
 import 'package:sawai/stops/poi.dart';
@@ -33,7 +34,8 @@ List<Place> places({String? pharmacyName}) => [
 ];
 
 /// What the phone would have stored by [t].
-LearnData asOf(DateTime t, {String? pharmacyName}) => LearnData(
+LearnData asOf(DateTime t, {String? pharmacyName, Schedule schedule = Schedule.none}) => LearnData(
+  schedule: schedule,
   places: places(pharmacyName: pharmacyName),
   visits: [
     for (final v in month.visits)
@@ -64,8 +66,9 @@ AskContext ctx(
   bool downloads = false,
   int sentToday = 0,
   int sentTotal = 0,
+  Schedule schedule = Schedule.none,
 }) {
-  final d = asOf(t);
+  final d = asOf(t, schedule: schedule);
   final learned = Learned.from(d, t);
   return AskContext(
     now: t,
@@ -250,6 +253,30 @@ void main() {
       );
       expect(ask('When should I leave to be home by 4?', c).text.en, startsWith('You’d have'));
       expect(ask('When should I leave?', ctx(thursday)).text, S.askByWhen);
+    });
+
+    test('class: the schedule gives the time to beat', () {
+      final monday = DateTime(2026, 12, 28, 7);
+      Schedule at(int start) => Schedule([
+        ClassTime(
+          weekday: DateTime.monday,
+          start: start,
+          end: start + 180,
+          since: DateTime(2026, 11, 29),
+        ),
+      ]);
+      final c = ctx(monday, schedule: at(9 * 60 + 30));
+      expect(
+        ask('When should I leave for class?', c).text.en,
+        startsWith('Leave by 8:15 AM to reach Campus by 9:30 AM.'),
+      );
+      expect(ask('Will I make it to class on time?', c).text.en, startsWith('Yes.'));
+      expect(
+        ask('Will I make it to class on time?', ctx(monday, schedule: at(8 * 60))).text.en,
+        startsWith('Probably not.'),
+      );
+      expect(ask('هل أصل إلى المحاضرة على الوقت؟', c).text.ar, startsWith('نعم.'));
+      expect(ask('When should I leave for class?', ctx(monday)).text, S.askByWhen);
     });
 
     test('drive time, and a drive SawAI hasn’t seen enough of', () {

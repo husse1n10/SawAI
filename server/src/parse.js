@@ -11,7 +11,8 @@ export const CATEGORIES = ['pharmacy', 'fuel', 'bakery', 'cafe', 'atm', 'superma
 const SYSTEM = `You turn a driver's question into JSON for a road assistant in Lebanon.
 The question may be in English, Arabic, Lebanese Arabic or Arabizi (Arabic in Latin letters,
 with 2, 3, 7 for ء, ع, ح). The driver's place names were replaced with P1, P2…, and clock
-times with T1, T2…. "home" and "campus" mean the driver's home and university.
+times with T1, T2…. "home" and "campus" mean the driver's home and university; going to a class
+or a lecture means going to campus.
 
 Reply with one JSON object and nothing else:
 {"ask": "...", "place": ..., "to": ..., "by": ..., "category": ..., "weekday": ...}
