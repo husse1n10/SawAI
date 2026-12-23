@@ -186,6 +186,8 @@ class FakeRepo extends LoggerRepo {
   @override
   Future<StudyDraft> studyDraft() async => StudyDraft(
     participant: study ?? '',
+    platform: 'android',
+    battery: null,
     made: DateTime(2027, 5, 20),
     recording: RecordingStats.empty,
     data: const LearnData(places: [], visits: [], trips: [], daysRecorded: 35),

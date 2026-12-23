@@ -76,10 +76,12 @@ Only the study report, a JSON file the driver reviews before sharing
 - no coordinates, place names, or times of day;
 - drive-time errors as minutes, without when or where the drive was;
 - questions only if the driver ticks the box, and then only with places and
-  times already replaced by P1, T1 (what the server would have seen).
+  times already replaced by P1, T1 (what the server would have seen);
+- the phone's battery drain while recording, and how long answers and requests
+  took ([performance.md](../performance.md)).
 
-Battery use is read off Android's battery screen at wrap-up, since an app can't
-measure its own share.
+SawAI's own share of the battery is read off Android's battery screen at
+wrap-up, since an app can't measure it.
 
 ## Materials
 

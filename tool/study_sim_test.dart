@@ -20,6 +20,7 @@ import 'package:sawai/learn/learned.dart';
 import 'package:sawai/learn/places.dart';
 import 'package:sawai/learn/routines.dart';
 import 'package:sawai/privacy/sent.dart';
+import 'package:sawai/study/battery.dart';
 import 'package:sawai/study/recording.dart';
 import 'package:sawai/study/records.dart';
 import 'package:sawai/study/report.dart';
@@ -379,6 +380,48 @@ class Simulated {
         ),
   ];
 
+  /// Response times and battery draw from their own random numbers, so that
+  /// adding them left everything else in the dry run as it was.
+  late final _extra = math.Random(d.seed * 31);
+
+  Duration _took(int typical) =>
+      Duration(milliseconds: (typical * (0.6 + 0.8 * _extra.nextDouble())).round());
+
+  SentRecord timed(SentRecord s) => SentRecord(
+    at: s.at,
+    service: s.service,
+    payload: s.payload,
+    ok: s.ok,
+    took: _took(s.service == 'ask' ? 900 : 400),
+  );
+
+  AskRecord timedAsk(AskRecord a) => AskRecord(
+    at: a.at,
+    redacted: a.redacted,
+    ask: a.ask,
+    source: a.source,
+    helped: a.helped,
+    took: _took(switch (a.source) {
+      AskSource.local => 120,
+      AskSource.online => 1000,
+      AskSource.fallback => 10000,
+    }),
+  );
+
+  /// Every 5 minutes: 1% an hour parked, 5% driving, charged from 11 pm.
+  List<BatterySample> battery() {
+    final out = <BatterySample>[];
+    var level = 100.0;
+    for (var t = first; t.isBefore(made); t = t.add(const Duration(minutes: 5))) {
+      final plugged = t.hour >= 23 || t.hour < 6;
+      final still = !trips.any((x) => !t.isBefore(x.start) && t.isBefore(x.end));
+      out.add(BatterySample(at: t, percent: level.round(), plugged: plugged, still: still));
+      level += (plugged ? 25 : (still ? -1 : -5) * (0.7 + 0.6 * _extra.nextDouble())) / 12;
+      level = level.clamp(1, 100);
+    }
+    return out;
+  }
+
   /// The routines checked on the report screen: most right.
   Map<int, bool> checks(int routines) => {
     for (var i = 0; i < routines; i++)
@@ -401,6 +444,8 @@ void main() {
       final asks = s.asks();
       final draft = StudyDraft(
         participant: d.code,
+        platform: 'android',
+        battery: batteryUse(s.battery(), s.sessions),
         made: made,
         recording: recordingStats(s.sessions, s.fixes, running: true, now: made),
         data: data,
@@ -408,17 +453,19 @@ void main() {
         comparison: DriveComparison.from(data.trips, s.estimates),
         suggestions: s.suggestionsFrom(rep),
         replay: rep,
-        asks: asks,
+        asks: [for (final a in asks) s.timedAsk(a)],
         sent: [
-          ...s.sent,
+          for (final x in s.sent) s.timed(x),
           // Sent only with "Ask online" on; a fallback is a request that failed.
           for (final a in asks)
             if (a.source != AskSource.local)
-              SentRecord(
-                at: a.at,
-                service: 'ask',
-                payload: a.redacted,
-                ok: a.source == AskSource.online,
+              s.timed(
+                SentRecord(
+                  at: a.at,
+                  service: 'ask',
+                  payload: a.redacted,
+                  ok: a.source == AskSource.online,
+                ),
               ),
         ],
         settings: {

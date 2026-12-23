@@ -605,10 +605,12 @@ abstract final class S {
   static Bi studyOnAs(String code) => Bi('On, as $code', 'مفعّل، بالرمز $code');
   static const studyIntro = Bi(
     'For drivers taking part in the SawAI study. While it’s on, SawAI also keeps your questions, '
-        'with places and times taken out, and asks whether each answer helped. At the end you '
+        'with places and times taken out, asks whether each answer helped, and keeps your '
+        'phone’s battery level while recording. At the end you '
         'make a report, check everything in it, and share it yourself.',
     'للسائقين المشاركين في دراسة SawAI. أثناء تفعيله، يحتفظ SawAI أيضًا بأسئلتك بعد حذف الأماكن '
-        'والأوقات منها، ويسألك إن كانت كل إجابة مفيدة. في النهاية تُعدّ تقريرًا، وتراجع كل ما فيه، '
+        'والأوقات منها، ويسألك إن كانت كل إجابة مفيدة، ويحفظ مستوى بطارية هاتفك أثناء التسجيل. '
+        'في النهاية تُعدّ تقريرًا، وتراجع كل ما فيه، '
         'وتشاركه بنفسك.',
   );
   static const studyCode = Bi('Participant code', 'رمز المشارك');
@@ -621,9 +623,9 @@ abstract final class S {
   static const makeReport = Bi('Make my study report', 'إعداد تقرير الدراسة');
   static const reportTitle = Bi('Study report', 'تقرير الدراسة');
   static const reportSub = Bi(
-    'Check it, then share it with the researcher. It has counts and minutes only: no locations, '
-        'place names or times of day.',
-    'راجعه، ثم شاركه مع الباحث. فيه أعداد ودقائق فقط: لا مواقع ولا أسماء أماكن ولا أوقات من اليوم.',
+    'Check it, then share it with the researcher. It has counts, durations and battery use only: no '
+        'locations, place names or times of day.',
+    'راجعه، ثم شاركه مع الباحث. فيه أعداد ومُدد واستهلاك البطارية فقط: لا مواقع ولا أسماء أماكن ولا أوقات من اليوم.',
   );
 
   /// "P03 · 35 days · …". The code is isolated so that in Arabic the number

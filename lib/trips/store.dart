@@ -13,6 +13,7 @@ import '../drive/route_time.dart';
 import '../learn/places.dart';
 import '../learn/routines.dart';
 import '../privacy/sent.dart';
+import '../study/battery.dart';
 import '../study/records.dart';
 import '../suggest/engine.dart';
 import '../suggest/record.dart';
@@ -136,8 +137,9 @@ class TripStore {
   /// 3: online drive-time estimates. 4: suggestions, and places the user
   /// turned suggestions off for. 5: a log of every request sent.
   /// 6: downloaded lists. 7: study sessions and questions. 8: deferred
-  /// suggestions, and the need score behind each one.
-  static const schemaVersion = 8;
+  /// suggestions, and the need score behind each one. 9: battery samples,
+  /// and how long requests and answers took.
+  static const schemaVersion = 9;
 
   @visibleForTesting
   static Future<void> createV1(Database db) async {
@@ -229,6 +231,15 @@ class TripStore {
     if (from < 8 && to >= 8) {
       await db.execute('ALTER TABLE suggestions ADD COLUMN held INTEGER NOT NULL DEFAULT 0');
       await db.execute('ALTER TABLE suggestions ADD COLUMN need REAL');
+    }
+    if (from < 9 && to >= 9) {
+      // For the study: the battery every few minutes while recording.
+      await db.execute(
+        'CREATE TABLE battery(t INTEGER PRIMARY KEY, percent INTEGER NOT NULL, '
+        'plugged INTEGER NOT NULL, still INTEGER NOT NULL)',
+      );
+      await db.execute('ALTER TABLE sent ADD COLUMN took_ms INTEGER');
+      await db.execute('ALTER TABLE asks ADD COLUMN took_ms INTEGER');
     }
   }
 
@@ -360,6 +371,7 @@ class TripStore {
     'ok': r.ok ? 1 : 0,
     'from_place': r.fromPlace,
     'to_place': r.toPlace,
+    'took_ms': r.took?.inMilliseconds,
   });
 
   /// [held]: deferred, so it only waits on Home.
@@ -516,6 +528,7 @@ class TripStore {
         ok: r['ok'] == 1,
         fromPlace: r['from_place'] as int?,
         toPlace: r['to_place'] as int?,
+        took: _took(r),
       ),
   ];
 
@@ -635,7 +648,16 @@ class TripStore {
         'fixes' => const ['t', 'lat', 'lng', 'acc', 'speed'],
         'stays' => const ['id', 'arrive', 'leave', 'lat', 'lng', 'place_id'],
         'places' => const ['id', 'lat', 'lng', 'visits', 'name', 'no_suggest'],
-        'sent' => const ['id', 'at', 'service', 'payload', 'ok', 'from_place', 'to_place'],
+        'sent' => const [
+          'id',
+          'at',
+          'service',
+          'payload',
+          'ok',
+          'from_place',
+          'to_place',
+          'took_ms',
+        ],
         'suggestions' => const [
           'id',
           'made_at',
@@ -710,6 +732,7 @@ class TripStore {
     'redacted': a.redacted,
     'ask': a.ask,
     'source': a.source.name,
+    'took_ms': a.took?.inMilliseconds,
   });
 
   Future<void> rateAsk(int id, {required bool helped}) =>
@@ -728,6 +751,31 @@ class TripStore {
           0 => false,
           _ => null,
         },
+        took: _took(r),
+      ),
+  ];
+
+  static Duration? _took(Map<String, Object?> r) => switch (r['took_ms']) {
+    final int ms => Duration(milliseconds: ms),
+    _ => null,
+  };
+
+  /// One sample per moment: a second one for the same moment is dropped.
+  Future<void> addBattery(BatterySample s) => _db.insert('battery', {
+    't': s.at.millisecondsSinceEpoch,
+    'percent': s.percent,
+    'plugged': s.plugged ? 1 : 0,
+    'still': s.still ? 1 : 0,
+  }, conflictAlgorithm: ConflictAlgorithm.ignore);
+
+  /// Oldest first.
+  Future<List<BatterySample>> battery() async => [
+    for (final r in await _db.query('battery', orderBy: 't'))
+      BatterySample(
+        at: DateTime.fromMillisecondsSinceEpoch(r['t']! as int),
+        percent: r['percent']! as int,
+        plugged: r['plugged'] == 1,
+        still: r['still'] == 1,
       ),
   ];
 
@@ -741,6 +789,7 @@ class TripStore {
     await tx.delete('sent');
     await tx.delete('sessions');
     await tx.delete('asks');
+    await tx.delete('battery');
   });
 }
 

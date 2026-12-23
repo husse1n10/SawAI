@@ -8,15 +8,17 @@ import '../suggest/engine.dart';
 import '../suggest/record.dart';
 import '../suggest/replay.dart';
 import '../trips/store.dart';
+import 'battery.dart';
 import 'recording.dart';
 import 'records.dart';
 
 /// Bumped when the report's fields change; `evaluation/analyze.py` reads it.
 /// 2: deferred suggestions counted apart from the ones with a notification.
-const studySchema = 2;
+/// 3: the platform, battery use and response times.
+const studySchema = 3;
 
 /// The app build, so reports from different builds can be told apart.
-const studyAppVersion = '0.8';
+const studyAppVersion = '0.9';
 
 /// What one participant's phone knows, ready to become their study report.
 /// Nothing here leaves the phone until the participant shares [encode].
@@ -27,8 +29,10 @@ const studyAppVersion = '0.8';
 class StudyDraft {
   const StudyDraft({
     required this.participant,
+    required this.platform,
     required this.made,
     required this.recording,
+    required this.battery,
     required this.data,
     required this.learned,
     required this.comparison,
@@ -40,8 +44,14 @@ class StudyDraft {
   });
 
   final String participant;
+
+  /// 'android' or 'ios': sensing and battery are reported apart.
+  final String platform;
   final DateTime made;
   final RecordingStats recording;
+
+  /// Null when nothing was measured.
+  final BatteryUse? battery;
   final LearnData data;
   final Learned learned;
   final DriveComparison comparison;
@@ -64,6 +74,7 @@ class StudyDraft {
       'schema': studySchema,
       'app': studyAppVersion,
       'participant': participant,
+      'platform': platform,
       'made': _date(made),
       'recording': {
         'days': data.daysRecorded,
@@ -74,6 +85,17 @@ class StudyDraft {
         'gaps': recording.gaps,
         'gapMinutes': _min(recording.gapTime),
         'lostAfterKillMinutes': _min(recording.lostAfterKill),
+      },
+      'battery': switch (battery) {
+        // Percentage points of the whole phone's battery, off the charger.
+        final b? => {
+          'parkedHours': _r1(b.stillHours),
+          'parkedPercent': b.stillPercent,
+          'movingHours': _r1(b.movingHours),
+          'movingPercent': b.movingPercent,
+          'pluggedInHours': _r1(b.pluggedHours),
+        },
+        null => null,
       },
       'learning': {
         'places': learned.places.length,
@@ -111,6 +133,14 @@ class StudyDraft {
         'quiet': {for (final e in replay.quiet.entries) e.key.name: e.value},
       },
       'ask': _ask(includeQuestions),
+      'responseMs': {
+        'ask': _times([for (final a in asks) (a.source.name, a.took)]),
+        // One that failed took as long as the time limit, not as the service.
+        'requests': _times([
+          for (final s in sent)
+            if (s.ok) (s.service, s.took),
+        ]),
+      },
       'privacy': {
         'requests': _count(sent.map((s) => s.service)),
         'failed': sent.where((s) => !s.ok).length,
@@ -212,6 +242,18 @@ Map<String, int> _count(Iterable<String> names) {
   final out = <String, int>{};
   for (final n in names) {
     out[n] = (out[n] ?? 0) + 1;
+  }
+  return out;
+}
+
+/// Milliseconds by name, sorted. Names without any are left out.
+Map<String, List<int>> _times(List<(String, Duration?)> all) {
+  final out = <String, List<int>>{};
+  for (final (name, took) in all) {
+    if (took != null) (out[name] ??= []).add(took.inMilliseconds);
+  }
+  for (final l in out.values) {
+    l.sort();
   }
   return out;
 }

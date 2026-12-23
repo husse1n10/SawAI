@@ -148,7 +148,7 @@ Dates are targets, to be confirmed against the faculty's FYP calendar.
 | Risk | Test |
 |------|------|
 | The phone maker kills background apps (Xiaomi, Samsung, Huawei) | Logger gaps over 3 weeks, and the "Last location" time on screen. Try on 2–3 phone brands. |
-| Battery use | Android battery stats per day while logging. Lower the GPS rate if it's too high. |
+| Battery use | Measured by the app in study mode, parked and moving apart, plus a bench test with recording on and off ([performance.md](performance.md)). Lower the GPS rate if it's too high. |
 | Bad GPS indoors or in tunnels gives fake stops or misses stops | Stop detection checked against a written diary for one week. |
 | The drive-time API is wrong or expensive for Lebanese roads | Milestone 3 compares providers on real drives before committing. First sign: OSRM gives Beirut to Zahle as 41 min, well under a usual real drive. |
 | OSRM's public server is best-effort, one request a second, and can be withdrawn | Fine for one driver's comparison. A deployment would run its own OSRM with the Lebanon map. |

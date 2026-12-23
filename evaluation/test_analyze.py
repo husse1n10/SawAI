@@ -33,6 +33,15 @@ class Numbers(unittest.TestCase):
         self.assertEqual(analyze.sus(best), 100)
         self.assertEqual(analyze.sus({f'sus{i}': '3' for i in range(1, 11)}), 50)
 
+    def test_percentile_is_a_measured_value(self):
+        self.assertEqual(analyze.percentile(range(1, 11), 90), 9)
+        self.assertEqual(analyze.percentile([5], 90), 5)
+        self.assertIsNone(analyze.percentile([], 90))
+
+    def test_no_battery_rate_from_a_few_minutes(self):
+        self.assertEqual(analyze.per_hour(61, 20), 3.0)
+        self.assertIsNone(analyze.per_hour(1, 0.2))
+
     def test_totals_skip_what_cannot_be_summed(self):
         rows = [['P01', 2, 1.5, True], ['P02', 3, None, False]]
         self.assertEqual(analyze.total_row(rows), ['Total', 5, 1.5, None])
@@ -51,9 +60,23 @@ class OnTheDryRun(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn('SIMULATED DATA', (out / 'tables.md').read_text(encoding='utf-8'))
         self.assertIn('simulated data', (out / 'tables.tex').read_text(encoding='utf-8'))
-        self.assertIn('Usability and trust', (out / 'tables.md').read_text(encoding='utf-8'))
+        for table in ['Usability and trust', 'Battery while recording', 'Response times']:
+            self.assertIn(table, (out / 'tables.md').read_text(encoding='utf-8'))
         for fig in ['drive-times.svg', 'suggestions.svg']:
             self.assertIn('SIMULATED', (out / fig).read_text(encoding='utf-8'), fig)
+
+    def test_a_phone_that_measured_no_battery(self):
+        folder = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, folder)
+        j = json.loads((HERE / 'sim' / 'P01.json').read_text(encoding='utf-8'))
+        j['battery'] = None
+        j['platform'] = 'ios'
+        (folder / 'P01.json').write_text(json.dumps(j), encoding='utf-8')
+        r, out = self.run_on(folder)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        tables = (out / 'tables.md').read_text(encoding='utf-8')
+        self.assertNotIn('Battery while recording', tables)
+        self.assertIn('| ios |', tables)
 
     def test_refuses_real_and_simulated_together(self):
         mixed = Path(tempfile.mkdtemp())

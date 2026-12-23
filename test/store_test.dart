@@ -17,7 +17,9 @@ import 'package:sawai/drive/route_time.dart';
 import 'package:sawai/learn/learned.dart';
 import 'package:sawai/learn/places.dart';
 import 'package:sawai/learn/routines.dart';
+import 'package:sawai/privacy/sent.dart';
 import 'package:sawai/stops/corridor.dart';
+import 'package:sawai/study/battery.dart';
 import 'package:sawai/study/records.dart';
 import 'package:sawai/stops/poi.dart';
 import 'package:sawai/suggest/engine.dart';
@@ -176,6 +178,7 @@ void main() {
       final hosts = <String>[];
       final client = MockClient((req) async {
         hosts.add(req.url.host);
+        await Future<void>.delayed(const Duration(milliseconds: 30));
         if (req.url.host == 'router.project-osrm.org') {
           return http.Response(
             jsonEncode({
@@ -360,6 +363,57 @@ void main() {
     expect(r.activeAt(friday), isTrue, reason: 'it waits on Home');
   });
 
+  test('version 8 logs survive the upgrade; old ones have no response time', () async {
+    final path = p.join(tmp.path, 'v8.db');
+    final v8 = await databaseFactoryFfiNoIsolate.openDatabase(
+      path,
+      options: OpenDatabaseOptions(version: 8, onCreate: TripStore.onCreate),
+    );
+    final t = DateTime(2026, 12, 18, 15, 10);
+    final ms = t.millisecondsSinceEpoch;
+    await v8.insert('sent', {'at': ms, 'service': 'osrm', 'payload': 'x', 'ok': 1});
+    await v8.insert('asks', {'at': ms, 'redacted': 'hi', 'ask': 'help', 'source': 'local'});
+    await v8.close();
+
+    final db = await openCurrent(path);
+    addTearDown(db.close);
+    final store = TripStore.forDatabase(db);
+    expect((await store.sent()).single.took, isNull);
+    expect((await store.asks()).single.took, isNull);
+
+    const took = Duration(milliseconds: 420);
+    final later = t.add(const Duration(days: 1));
+    await store.logSent(SentRecord(at: later, service: 'osrm', payload: 'x', ok: true, took: took));
+    await store.logAsk(
+      AskRecord(at: later, redacted: 'hi', ask: 'help', source: AskSource.local, took: took),
+    );
+    expect((await store.sent()).first.took, took);
+    expect((await store.asks()).last.took, took);
+  });
+
+  test('battery samples: stored in order, gone with delete all', () async {
+    final db = await openCurrent(p.join(tmp.path, 'battery.db'));
+    addTearDown(db.close);
+    final store = TripStore.forDatabase(db);
+    final t = DateTime(2026, 12, 1, 8);
+    await store.addBattery(BatterySample(at: t, percent: 81, plugged: true, still: true));
+    final next = BatterySample(
+      at: t.add(const Duration(minutes: 5)),
+      percent: 80,
+      plugged: false,
+      still: false,
+    );
+    await store.addBattery(next);
+    // Started moving in the same moment as a regular sample.
+    await store.addBattery(next);
+    expect(
+      [for (final s in await store.battery()) (s.at, s.percent, s.plugged, s.still)],
+      [(t, 81, true, true), (next.at, 80, false, false)],
+    );
+    await store.deleteAll();
+    expect(await store.battery(), isEmpty);
+  });
+
   test('renaming, export quoting and delete all', () async {
     final db = await openCurrent(p.join(tmp.path, 'names.db'));
     addTearDown(db.close);
@@ -413,6 +467,7 @@ void main() {
     final requests = <http.Request>[];
     final client = MockClient((req) async {
       requests.add(req);
+      await Future<void>.delayed(const Duration(milliseconds: 30));
       return switch (req.url.path) {
         '/v1/parse' => http.Response(
           jsonEncode({'ask': 'canStop', 'place': 'P1', 'to': 'home', 'by': 'T1'}),
@@ -452,6 +507,7 @@ void main() {
       ],
     );
     expect((await store.pack('offers'))!.body, '{"offers":[]}');
+    expect([for (final s in log) s.took!.inMilliseconds], everyElement(inInclusiveRange(25, 5000)));
   });
 
   test('study: recording sessions and the question log, gone with delete all', () async {

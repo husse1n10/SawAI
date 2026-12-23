@@ -10,6 +10,7 @@ import 'package:sawai/drive/route_time.dart';
 import 'package:sawai/learn/learned.dart';
 import 'package:sawai/learn/places.dart';
 import 'package:sawai/privacy/sent.dart';
+import 'package:sawai/study/battery.dart';
 import 'package:sawai/study/recording.dart';
 import 'package:sawai/study/records.dart';
 import 'package:sawai/study/report.dart';
@@ -132,6 +133,14 @@ void main() {
     );
     final draft = StudyDraft(
       participant: 'P03',
+      platform: 'android',
+      battery: const BatteryUse(
+        stillHours: 312.04,
+        stillPercent: 250,
+        movingHours: 20,
+        movingPercent: 61,
+        pluggedHours: 68,
+      ),
       made: now,
       recording: const RecordingStats(
         hours: 400,
@@ -154,12 +163,34 @@ void main() {
           ask: 'canStop',
           source: AskSource.local,
           helped: true,
+          took: const Duration(milliseconds: 90),
         ),
-        AskRecord(at: now, redacted: 'shu l akhbar', ask: 'help', source: AskSource.online),
+        AskRecord(
+          at: now,
+          redacted: 'shu l akhbar',
+          ask: 'help',
+          source: AskSource.online,
+          took: const Duration(milliseconds: 1310),
+        ),
+        // From before response times were kept.
+        AskRecord(at: now, redacted: 'hi', ask: 'help', source: AskSource.online),
       ],
       sent: [
-        SentRecord(at: now, service: 'osrm', payload: '33.835,35.538 → 33.846,35.902', ok: true),
-        SentRecord(at: now, service: 'list', payload: 'offers', ok: false),
+        for (final ms in [900, 310])
+          SentRecord(
+            at: now,
+            service: 'osrm',
+            payload: '33.835,35.538 → 33.846,35.902',
+            ok: true,
+            took: Duration(milliseconds: ms),
+          ),
+        SentRecord(
+          at: now,
+          service: 'list',
+          payload: 'offers',
+          ok: false,
+          took: const Duration(seconds: 30),
+        ),
       ],
       settings: const {'onlineEstimates': true, 'askOnline': false},
     );
@@ -201,12 +232,34 @@ void main() {
       expect(r['suggestions'], greaterThan(0), reason: 'Friday pharmacy stops');
 
       final ask = j['ask']! as Map<String, Object?>;
-      expect(ask['questions'], 2);
-      expect(ask['notUnderstood'], 1);
-      expect(ask['source'], {'local': 1, 'online': 1, 'fallback': 0});
+      expect(ask['questions'], 3);
+      expect(ask['notUnderstood'], 2);
+      expect(ask['source'], {'local': 1, 'online': 2, 'fallback': 0});
       expect(ask, isNot(contains('log')), reason: 'not included unless chosen');
-      expect(j['privacy'], containsPair('requests', {'osrm': 1, 'list': 1}));
+      expect(j['privacy'], containsPair('requests', {'osrm': 2, 'list': 1}));
       expect(j['privacy'], containsPair('failed', 1));
+    });
+
+    test('battery use and response times', () {
+      final j = draft.toJson();
+      expect(j['platform'], 'android');
+      expect(j['battery'], {
+        'parkedHours': 312.0,
+        'parkedPercent': 250,
+        'movingHours': 20.0,
+        'movingPercent': 61,
+        'pluggedInHours': 68.0,
+      });
+      expect(j['responseMs'], {
+        'ask': {
+          'local': [90],
+          'online': [1310],
+        },
+        // Sorted, and only the ones that worked: a timeout is a failure.
+        'requests': {
+          'osrm': [310, 900],
+        },
+      });
     });
 
     test('questions only when the participant includes them, redacted', () {

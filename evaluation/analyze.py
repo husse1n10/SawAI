@@ -33,6 +33,7 @@ SOURCES = [
 ]
 SERVICES = {'ask': 'Ask', 'list': 'Lists', 'osrm': 'OSRM', 'google': 'Google',
             'googleTraffic': 'Google, traffic'}
+ASKED = {'local': 'on the phone', 'online': 'online', 'fallback': 'online, then the phone'}
 LANGS = [('en', 'English'), ('ar', 'Arabic'), ('leb', 'Lebanese'), ('arabizi', 'Arabizi'),
          ('all', 'All')]
 SIM_NOTE = ('SIMULATED DATA: made by tool/study_sim_test.dart to test this analysis. '
@@ -51,7 +52,7 @@ def load_reports(folder):
     reports = []
     for p in sorted(Path(folder).glob('*.json')):
         j = json.loads(p.read_text(encoding='utf-8'))
-        if j.get('schema') != 2:
+        if j.get('schema') != 3:
             sys.exit(f'{p.name}: not a study report (schema {j.get("schema")})')
         reports.append(j)
     if not reports:
@@ -102,6 +103,17 @@ def sus(row):
 
 def median(xs):
     return statistics.median(xs) if xs else None
+
+
+def percentile(xs, p):
+    """Nearest rank: a value that was really measured."""
+    xs = sorted(xs)
+    return xs[max(0, math.ceil(p / 100 * len(xs)) - 1)] if xs else None
+
+
+def per_hour(percent, hours):
+    """Battery drain, once there is an hour to judge it by."""
+    return round(percent / hours, 1) if hours >= 1 else None
 
 
 def pct(n, d):
@@ -218,6 +230,26 @@ def tables(reports, ask, simulated, answers=()):
         note='Days: days with at least one stop recorded. A session ends unexpectedly when '
              'Android stops the app without it being turned off.', **sim))
 
+    rows = []
+    for r in reports:
+        b = r['battery']
+        if not b:
+            continue
+        rows.append([r['participant'], r['platform'], b['parkedHours'],
+                     per_hour(b['parkedPercent'], b['parkedHours']), b['movingHours'],
+                     per_hour(b['movingPercent'], b['movingHours']), b['pluggedInHours']])
+    if rows:
+        ts.append(Table(
+            'Battery while recording (O5)', 'battery',
+            ['Participant', 'Platform', 'Parked (h)', 'Drain parked (%/h)', 'Moving (h)',
+             'Drain moving (%/h)', 'On a charger (h)'],
+            rows, ['Median', None, *(median([r[i] for r in rows if r[i] is not None])
+                                   for i in range(2, 7))],
+            note='The whole phone while SawAI records, off the charger, not SawAI alone: Android '
+                 "does not tell an app its own share. That share, from Android's battery "
+                 'screen, is in the questionnaire table. Moving includes the first 4 minutes '
+                 'of each stop, before it is confirmed. No rate for under an hour.', **sim))
+
     rows, right, wrong = [], 0, 0
     for r in reports:
         x = r['learning']
@@ -299,6 +331,25 @@ def tables(reports, ask, simulated, answers=()):
          'Answered', 'Not answered', 'Not rated', 'Shared questions'],
         rows, tot,
         note='Fell back: the server did not answer, so the phone parsed the question.', **sim))
+
+    rows = []
+    for group, names in [('ask', ASKED), ('requests', SERVICES)]:
+        for platform in sorted({r['platform'] for r in reports}):
+            for key, name in names.items():
+                ms = [t for r in reports if r['platform'] == platform
+                      for t in r['responseMs'][group].get(key, [])]
+                if ms:
+                    what = 'Answer' if group == 'ask' else 'Request'
+                    rows.append([f'{what}: {name}', platform, len(ms), round(median(ms)),
+                                 percentile(ms, 90), max(ms)])
+    if rows:
+        ts.append(Table(
+            'Response times (O5)', 'response-times',
+            ['What', 'Platform', 'Times', 'Median (ms)', '90th percentile (ms)', 'Longest (ms)'],
+            rows,
+            note='Answer: from sending a question to Ask SawAI until its answer is ready, '
+                 'including any request. Request: one call to a service, only if it worked; '
+                 'failures are counted in the privacy table.', **sim))
 
     services = sorted({k for r in reports for k in r['privacy']['requests']})
     rows = []

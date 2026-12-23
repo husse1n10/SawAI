@@ -32,6 +32,7 @@ class AskRecord {
     required this.ask,
     required this.source,
     this.helped,
+    this.took,
   });
 
   final int id;
@@ -44,4 +45,8 @@ class AskRecord {
 
   /// "Did this answer your question?" Null until answered.
   final bool? helped;
+
+  /// From asking to having the answer. Null for questions from before this
+  /// was kept.
+  final Duration? took;
 }

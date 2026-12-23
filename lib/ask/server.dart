@@ -27,6 +27,7 @@ class SawaiServer {
   /// Null when it can't answer; the phone's own parser takes over.
   Future<Map<String, Object?>?> parse(Redacted r, {required String lang}) async {
     var ok = false;
+    final watch = Stopwatch()..start();
     try {
       final res = await _client
           .post(
@@ -42,7 +43,15 @@ class SawaiServer {
     } catch (_) {
       return null;
     } finally {
-      await log(SentRecord(at: DateTime.now(), service: askService, payload: r.text, ok: ok));
+      await log(
+        SentRecord(
+          at: DateTime.now(),
+          service: askService,
+          payload: r.text,
+          ok: ok,
+          took: watch.elapsed,
+        ),
+      );
     }
   }
 
@@ -51,6 +60,7 @@ class SawaiServer {
   /// the list hasn't changed since [etag]; the result is null on failure.
   Future<({String? body, String? etag})?> download(String name, {String? etag}) async {
     var ok = false;
+    final watch = Stopwatch()..start();
     try {
       final res = await _client
           .get(Uri.parse('$base/v1/$name'), headers: {'if-none-match': ?etag})
@@ -62,7 +72,15 @@ class SawaiServer {
     } catch (_) {
       return null;
     } finally {
-      await log(SentRecord(at: DateTime.now(), service: listService, payload: name, ok: ok));
+      await log(
+        SentRecord(
+          at: DateTime.now(),
+          service: listService,
+          payload: name,
+          ok: ok,
+          took: watch.elapsed,
+        ),
+      );
     }
   }
 }

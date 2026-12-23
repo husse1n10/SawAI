@@ -23,6 +23,7 @@ import '../learn/routines.dart';
 import '../stops/corridor.dart';
 import '../stops/offers.dart';
 import '../stops/poi.dart';
+import '../study/battery.dart';
 import '../study/recording.dart';
 import '../study/records.dart';
 import '../study/report.dart';
@@ -80,6 +81,7 @@ class LoggerRepo {
   /// understanding on, only the redacted question goes to the server, which
   /// says what kind of question it is; the answer is still worked out here.
   Future<AskReply> ask(String text, {required bool arabic}) async {
+    final watch = Stopwatch()..start();
     final now = DateTime.now();
     final midnight = _midnight();
     final store = await TripStore.open();
@@ -100,37 +102,41 @@ class LoggerRepo {
     }
     parsed ??= parseLocally(r, now: now);
     final question = resolve(parsed, r, learned);
-    // In study mode, the redacted question and how it was understood.
+
+    final here = homeNow.place;
+    final answered = answer(
+      question,
+      AskContext(
+        now: now,
+        home: homeNow,
+        learned: learned,
+        data: data,
+        estimates: await store.estimates(),
+        homeBy: await homeBy(),
+        timeline: await store.timeline(midnight),
+        sentToday: await store.sentCount(since: midnight),
+        sentTotal: await store.sentCount(),
+        pois: await _pois(store),
+        paths: await _paths(store, data, learned, here),
+        offers: await _offers(store),
+        downloads: await downloadsOn(),
+      ),
+    );
+    watch.stop();
+    // In study mode, the redacted question, how it was understood, and how
+    // long the driver waited.
     final askId = await studyCode() == null
         ? null
         : await store.logAsk(
-            AskRecord(at: now, redacted: r.text, ask: question.ask.name, source: source),
+            AskRecord(
+              at: now,
+              redacted: r.text,
+              ask: question.ask.name,
+              source: source,
+              took: watch.elapsed,
+            ),
           );
-
-    final here = homeNow.place;
-    return AskReply(
-      askId: askId,
-      answer(
-        question,
-        AskContext(
-          now: now,
-          home: homeNow,
-          learned: learned,
-          data: data,
-          estimates: await store.estimates(),
-          homeBy: await homeBy(),
-          timeline: await store.timeline(midnight),
-          sentToday: await store.sentCount(since: midnight),
-          sentTotal: await store.sentCount(),
-          pois: await _pois(store),
-          paths: await _paths(store, data, learned, here),
-          offers: await _offers(store),
-          downloads: await downloadsOn(),
-        ),
-      ),
-      learned: learned,
-      sent: sent,
-    );
+    return AskReply(answered, askId: askId, learned: learned, sent: sent);
   }
 
   /// "Did this answer your question?", in study mode.
@@ -155,11 +161,14 @@ class LoggerRepo {
     final estimates = await store.estimates();
     final goal = await homeBy();
     final suggestions = await store.suggestions();
+    final sessions = await store.sessions();
     return StudyDraft(
       participant: await studyCode() ?? '',
+      platform: Platform.operatingSystem,
       made: now,
+      battery: batteryUse(await store.battery(), sessions),
       recording: recordingStats(
-        await store.sessions(),
+        sessions,
         await store.fixTimes(),
         running: await isRunning(),
         now: now,

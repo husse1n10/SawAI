@@ -69,8 +69,10 @@ class Estimator {
     final a = LatLng(from.lat, from.lng);
     final b = LatLng(to.lat, to.lng);
     var ok = false;
+    final watch = Stopwatch()..start();
     try {
       final r = await provider.route(a, b);
+      watch.stop();
       // An answer, even "no route": the request worked.
       ok = true;
       if (r == null) return false;
@@ -99,6 +101,7 @@ class Estimator {
           ok: ok,
           fromPlace: from.id,
           toPlace: to.id,
+          took: watch.elapsed,
         ),
       );
     }

@@ -10,10 +10,12 @@ import '../drive/google_routes.dart';
 import '../l10n/strings.dart';
 import '../learn/learned.dart';
 import '../learn/places.dart';
+import '../study/battery.dart';
 import '../suggest/context.dart';
 import '../suggest/engine.dart';
 import '../suggest/need.dart';
 import '../suggest/record.dart';
+import 'battery_reader.dart';
 import 'geo.dart';
 import 'segmenter.dart';
 import 'store.dart';
@@ -125,6 +127,10 @@ class LoggerTaskHandler extends TaskHandler {
   bool _checking = false;
   int? _shownSuggestion;
 
+  // Battery samples, in study mode.
+  static const _batteryEvery = Duration(minutes: 5);
+  DateTime? _lastBattery;
+
   // Fixes are handled one at a time: each one awaits database writes.
   // A failed job is logged and the queue carries on.
   Future<void> _queue = Future.value();
@@ -141,6 +147,7 @@ class LoggerTaskHandler extends TaskHandler {
     _arabic = await FlutterForegroundTask.getData<String>(key: LoggerMsg.langKey) == 'ar';
     _store = await TripStore.open();
     await _store!.startSession(DateTime.now(), bySystem: starter == TaskStarter.system);
+    await _sampleBattery(DateTime.now());
     // Geolocator binds its helper service asynchronously in this engine;
     // listening before that finishes silently delivers nothing.
     await Future<void>.delayed(const Duration(seconds: 2));
@@ -182,6 +189,8 @@ class LoggerTaskHandler extends TaskHandler {
     if (_seg.isStill != _subscribedStill) {
       _subscribe(still: _seg.isStill);
       _updateNotification();
+      // Parked and moving use different amounts, so split them here.
+      await _sampleBattery(DateTime.now());
     }
     _sendState();
   }
@@ -224,9 +233,13 @@ class LoggerTaskHandler extends TaskHandler {
     _enqueue(() async {
       final now = DateTime.now();
       await _apply(_seg.tick(now));
-      if (_seg.isStill != _subscribedStill) {
+      final changed = _seg.isStill != _subscribedStill;
+      if (changed) {
         _subscribe(still: _seg.isStill);
         _updateNotification();
+      }
+      if (changed || now.difference(_lastBattery ?? DateTime(0)) >= _batteryEvery) {
+        await _sampleBattery(now);
       }
       _maybeSuggest(now);
       // Watchdog: some phones drop the location stream without an error.
@@ -238,6 +251,22 @@ class LoggerTaskHandler extends TaskHandler {
       }
       _sendState();
     });
+  }
+
+  /// Keeps the battery level, in study mode only. A failure here must never
+  /// hold up recording.
+  Future<void> _sampleBattery(DateTime now) async {
+    _lastBattery = now;
+    try {
+      if (await FlutterForegroundTask.getData<String>(key: LoggerMsg.studyKey) == null) return;
+      final b = await readBattery();
+      if (b == null) return;
+      await _store?.addBattery(
+        BatterySample(at: now, percent: b.percent, plugged: b.plugged, still: _seg.isStill),
+      );
+    } on Object catch (e) {
+      debugPrint('SawAI battery: $e');
+    }
   }
 
   void _updateNotification() {
@@ -364,6 +393,7 @@ class LoggerTaskHandler extends TaskHandler {
     if (stay != null && store != null) {
       await store.closeStay(stay, _lastFixAt ?? timestamp);
     }
+    await _sampleBattery(DateTime.now());
     await store?.stopSession(DateTime.now());
   }
 }
