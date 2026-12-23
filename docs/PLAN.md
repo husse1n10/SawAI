@@ -65,6 +65,13 @@ Dates are targets, to be confirmed against the faculty's FYP calendar.
     gives the departure instead, SawAI stays quiet in class, and a stop must
     not make the driver late for class. Details and a simulated comparison in
     [schedule.md](schedule.md).
+  - A suggestion is a notification of its own, with a sound and a pop-up. It
+    used to replace the text of the recording notification, which Android keeps
+    silent, so it was easy to miss in the few minutes it is good for. It comes
+    at most once a day for each stop, goes away when the driver leaves, answers
+    or runs out of time, and can be silenced by itself in Android's settings.
+    A locked phone set to hide sensitive content shows only "SawAI has a
+    suggestion", without the place or the time.
   - The stop must be a usual short stop on that weekday on the way to the
     usual next place. Not today if it was already suggested, already visited,
     or turned off by the user.

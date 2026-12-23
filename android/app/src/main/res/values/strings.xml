@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Only for notifications shown while no Flutter code runs (RecordingGuard.kt).
+<!-- Only for notifications shown while no Flutter code runs (RecordingGuard.kt),
+     and what Android shows by itself (SuggestionNotice.kt).
      Everything else the user reads is in lib/l10n/strings.dart. -->
 <resources>
     <string name="recording_channel">Recording problems</string>
@@ -10,4 +11,6 @@
     <string name="recording_keep_off">Keep it off</string>
     <string name="recording_paused">SawAI can’t record</string>
     <string name="recording_location_off">Location is turned off on this phone. Tap to turn it on.</string>
+    <string name="suggestion_channel">Suggestions</string>
+    <string name="suggestion_hidden">SawAI has a suggestion</string>
 </resources>

@@ -19,7 +19,7 @@ One page to keep. English first, Arabic after.
 
 - Nothing to do. Drive as usual and keep your phone with you.
 - After about a week of a routine, SawAI starts suggesting stops, while you
-  are parked. Answer if you like; the question "Was the suggestion to stop
+  are parked, with a notification that makes a sound. Answer if you like; the question "Was the suggestion to stop
   at … useful?" helps the study most.
 - If you make a stop only some of the time, its suggestion comes without a
   notification and waits on Home.

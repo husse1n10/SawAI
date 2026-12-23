@@ -21,6 +21,7 @@ class SawaiApp : Application() {
         super.onCreate()
         FlutterForegroundTaskPlugin.addTaskLifecycleListener(BatteryChannel(this))
         FlutterForegroundTaskPlugin.addTaskLifecycleListener(RecordingChannel(this))
+        FlutterForegroundTaskPlugin.addTaskLifecycleListener(SuggestionChannel(this))
     }
 }
 
@@ -51,6 +52,34 @@ private class BatteryChannel(private val context: Context) : FlutterForegroundTa
     override fun onTaskRepeatEvent() {}
     override fun onTaskDestroy() {}
     override fun onEngineWillDestroy() {}
+}
+
+/** "sawai/suggestion": shows a suggestion, and brings the answer back. */
+private class SuggestionChannel(private val context: Context) :
+    FlutterForegroundTaskLifecycleListener {
+    override fun onEngineCreate(flutterEngine: FlutterEngine?) {
+        val messenger = flutterEngine?.dartExecutor?.binaryMessenger ?: return
+        val channel = MethodChannel(messenger, "sawai/suggestion")
+        channel.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "show" -> SuggestionNotice.show(context, call)
+                "hide" -> SuggestionNotice.hide(context)
+                else -> return@setMethodCallHandler result.notImplemented()
+            }
+            result.success(null)
+        }
+        SuggestionNotice.channel = channel
+    }
+
+    // Nobody is left to take the answer.
+    override fun onEngineWillDestroy() {
+        SuggestionNotice.channel = null
+        SuggestionNotice.hide(context)
+    }
+
+    override fun onTaskStart(starter: FlutterForegroundTaskStarter) {}
+    override fun onTaskRepeatEvent() {}
+    override fun onTaskDestroy() {}
 }
 
 /** "sawai/recording" for the service: what [RecordingGuard] needs to know. */

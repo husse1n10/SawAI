@@ -8,7 +8,6 @@ import '../drive/estimator.dart';
 import '../drive/google_routes.dart';
 import '../l10n/strings.dart';
 import '../learn/learned.dart';
-import '../learn/places.dart';
 import '../privacy/gate.dart';
 import '../study/battery.dart';
 import '../suggest/context.dart';
@@ -20,6 +19,7 @@ import 'geo.dart';
 import 'recording_guard.dart';
 import 'segmenter.dart';
 import 'store.dart';
+import 'suggestion_notice.dart';
 
 /// Messages between the UI and the recording service.
 abstract final class LoggerMsg {
@@ -160,6 +160,7 @@ class LoggerTaskHandler extends TaskHandler {
     WidgetsFlutterBinding.ensureInitialized();
     _arabic = await FlutterForegroundTask.getData<String>(key: LoggerMsg.langKey) == 'ar';
     _store = await TripStore.open();
+    onSuggestionAnswer(_onAnswer);
     await _store!.startSession(DateTime.now(), bySystem: starter == TaskStarter.system);
     await _sampleBattery(DateTime.now());
     // Geolocator binds its helper service asynchronously in this engine;
@@ -307,9 +308,11 @@ class LoggerTaskHandler extends TaskHandler {
     }
   }
 
+  /// Also takes back a suggestion: whatever changed, it no longer applies.
   void _updateNotification() {
     String t(Bi b) => _arabic ? b.ar : b.en;
     _shownSuggestion = null;
+    unawaited(hideSuggestionNotice());
     FlutterForegroundTask.updateService(
       notificationTitle: t(_locationOff ? S.notifPausedTitle : S.notifTitle),
       notificationText: t(
@@ -319,8 +322,6 @@ class LoggerTaskHandler extends TaskHandler {
             ? S.notifStill
             : S.notifMoving,
       ),
-      // An empty list removes a suggestion's buttons; null would keep them.
-      notificationButtons: const [],
     );
   }
 
@@ -369,39 +370,20 @@ class LoggerTaskHandler extends TaskHandler {
     // Left while this was being worked out: too late to say it.
     if (_seg.currentStay?.id != stayId) return;
     final id = await store.addSuggestion(s, now, held: held);
-    if (!held) _showSuggestion(id, s, learned);
+    // Checked again after saving: it makes a sound, so never once driving.
+    if (!held && _seg.isStill && _seg.currentStay?.id == stayId) {
+      _shownSuggestion = id;
+      await showSuggestionNotice(id, s, learned, now: now, arabic: _arabic);
+    }
     FlutterForegroundTask.sendDataToMain({LoggerMsg.suggestion: id});
   }
 
-  void _showSuggestion(int id, Suggestion s, Learned l) {
-    String t(Bi b) => _arabic ? b.ar : b.en;
-    final home = l.kindOf(s.dest) == PlaceKind.home;
-    final time = clockBi(s.promised.hour * 60 + s.promised.minute);
-    _shownSuggestion = id;
-    FlutterForegroundTask.updateService(
-      notificationTitle: t(S.suggestTitle(l.label(s.stop))),
-      notificationText: t(S.suggestShort(home ? null : l.label(s.dest), time)),
-      notificationButtons: [
-        NotificationButton(id: SuggestionResponse.add.name, text: t(S.addStop)),
-        NotificationButton(
-          id: SuggestionResponse.straight.name,
-          text: t(home ? S.goStraightHome : S.goStraight),
-        ),
-      ],
-    );
-  }
-
-  @override
-  void onNotificationButtonPressed(String id) {
-    final shown = _shownSuggestion;
-    final response = SuggestionResponse.values.asNameMap()[id];
-    if (shown == null || response == null) return;
-    _enqueue(() async {
-      await _store?.respondSuggestion(shown, response);
-      _updateNotification();
-      FlutterForegroundTask.sendDataToMain({LoggerMsg.suggestion: shown});
-    });
-  }
+  /// The driver tapped a button on the suggestion's notification.
+  void _onAnswer(int id, SuggestionResponse response) => _enqueue(() async {
+    await _store?.respondSuggestion(id, response);
+    if (_shownSuggestion == id) _shownSuggestion = null;
+    FlutterForegroundTask.sendDataToMain({LoggerMsg.suggestion: id});
+  });
 
   void _sendState() {
     final last = _lastFixAt;
@@ -425,6 +407,7 @@ class LoggerTaskHandler extends TaskHandler {
       _enqueue(() {
         _seg = Segmenter();
         _lastFixAt = null;
+        if (_shownSuggestion != null) _updateNotification();
         _sendState();
       });
     }
@@ -433,6 +416,8 @@ class LoggerTaskHandler extends TaskHandler {
   @override
   Future<void> onDestroy(DateTime timestamp, bool isTimeout) async {
     await _sub?.cancel();
+    onSuggestionAnswer(null);
+    await hideSuggestionNotice();
     await _queue;
     // Close the open stop at the last fix, so it doesn't read "still here"
     // while recording is off. Restarting at the same place reopens it.

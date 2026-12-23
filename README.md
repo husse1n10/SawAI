@@ -42,7 +42,8 @@ flutter run
 ```
 
 Go through the first-run screens, tap **Start recording**, allow location, then
-go about your day. A notification shows while recording is on.
+go about your day. A silent notification shows while recording is on. A
+suggestion comes as its own notification, with a sound.
 
 Google drive times need a Google Routes API key at build time:
 
@@ -148,6 +149,8 @@ stop background apps to save battery, so it is a good first test.
   driver when recording stopped by itself (the phone restarted, the app was
   updated, Android closed it) or the phone's location is off, and start again
   on a tap.
+- `android/.../SuggestionNotice.kt` and `lib/trips/suggestion_notice.dart`: a
+  suggestion's own notification, with its two answers.
 - `lib/trips/battery_reader.dart` and `android/.../SawaiApp.kt`: the battery
   level, for the recording service. Study mode only.
 - `lib/voice/voice.dart` and `android/.../MainActivity.kt`: reading aloud with

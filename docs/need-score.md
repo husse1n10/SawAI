@@ -31,7 +31,7 @@ that didn't exist yet. (Added after the first O5 run, see
 
 | Score | Decision | What the driver sees |
 |---|---|---|
-| 60% or more | Speak | Notification, and the card on Home |
+| 60% or more | Speak | Notification with a sound, and the card on Home |
 | 40% to 60% | Defer | No notification. The card waits on Home until 20 min after the usual departure |
 | Under 40% | Quiet | Home says why |
 

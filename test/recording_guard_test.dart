@@ -16,14 +16,15 @@ void main() {
       m.group(1)!: m.group(2)!,
   };
 
-  test('every reminder text exists in English and Arabic', () {
+  test('every text Android shows by itself exists in English and Arabic', () {
     final en = texts('values');
     final ar = texts('values-ar');
     final used = {
-      for (final m in RegExp(
-        r'R\.string\.(\w+)',
-      ).allMatches(File('$main/kotlin/app/sawai/sawai/RecordingGuard.kt').readAsStringSync()))
-        m.group(1)!,
+      for (final file in ['RecordingGuard', 'SuggestionNotice'])
+        for (final m in RegExp(
+          r'R\.string\.(\w+)',
+        ).allMatches(File('$main/kotlin/app/sawai/sawai/$file.kt').readAsStringSync()))
+          m.group(1)!,
     };
     expect(used, isNotEmpty);
     expect(en.keys, unorderedEquals(used));
