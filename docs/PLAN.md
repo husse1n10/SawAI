@@ -135,6 +135,11 @@ Dates are targets, to be confirmed against the faculty's FYP calendar.
   - Every request that leaves the phone (online maps, the SawAI server) is
     logged on the phone, sent or failed, with exactly what it carried.
     Privacy shows the log and the total.
+  - Private mode blocks all of them with one switch, in the app and in the
+    recording service. Every request goes through one gate, which refuses while
+    it is on, or if the setting can't be read. A refused request is not in the
+    log: it never left. The other switches keep their positions for later.
+    Lists already downloaded still work.
   - A fresh install sends nothing by itself. Checked on an Android 14 emulator
     (23 Dec 2026) with Android's per-app data counters: no traffic from SawAI
     through the first screen, in both languages. The fonts used to be

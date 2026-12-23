@@ -41,7 +41,7 @@ class _OffersScreenState extends State<OffersScreen> {
   Future<void> _load({bool download = false}) async {
     var v = await widget.repo.offersView();
     if (mounted) setState(() => _v = v);
-    if (!download || !v.on || !v.hasServer) return;
+    if (!download || !v.on || !v.hasServer || v.privateMode) return;
     try {
       if (await widget.repo.downloadLists() == 0) return;
     } on Object catch (e) {
@@ -108,8 +108,17 @@ class _OffersScreenState extends State<OffersScreen> {
             children: [
               Text(context.tr(S.offersOffTitle), style: context.tTitle),
               const SizedBox(height: 2),
-              Text(context.tr(v.hasServer ? S.offersOffBody : S.noServer), style: context.tBody),
-              if (v.hasServer) ...[
+              Text(
+                context.tr(
+                  !v.hasServer
+                      ? S.noServer
+                      : v.privateMode
+                      ? S.privateModeOnline
+                      : S.offersOffBody,
+                ),
+                style: context.tBody,
+              ),
+              if (v.hasServer && !v.privateMode) ...[
                 const SizedBox(height: Gap.l),
                 PrimaryButton(label: context.tr(S.turnOn), onPressed: _turnOn),
               ],
@@ -118,7 +127,14 @@ class _OffersScreenState extends State<OffersScreen> {
         ),
       ];
     }
-    if (!v.loaded) return [Text(context.tr(S.askNoOffersYet), style: context.tBody)];
+    if (!v.loaded) {
+      return [
+        Text(
+          context.tr(v.privateMode ? S.askNoOffersPrivate : S.askNoOffersYet),
+          style: context.tBody,
+        ),
+      ];
+    }
     return [
       if (v.sample) ...[
         Text(context.tr(S.offersSample), style: context.tSmall.copyWith(color: AppColors.amberInk)),

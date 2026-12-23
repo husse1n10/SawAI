@@ -37,7 +37,7 @@ class _DriveTimesScreenState extends State<DriveTimesScreen> {
 
   /// Fills in online estimates for past drives that don't have them.
   Future<void> _fetch() async {
-    if (_times?.online != true || _checking) return;
+    if (_times?.online != true || _times!.privateMode || _checking) return;
     setState(() => _checking = true);
     try {
       if (await widget.repo.fetchEstimates() > 0) await _load();
@@ -102,10 +102,16 @@ class _DriveTimesScreenState extends State<DriveTimesScreen> {
                           children: [
                             ListRow(
                               title: context.tr(S.onlineTitle),
-                              subtitle: context.tr(_checking ? S.checkingOnline : S.onlineSub),
+                              subtitle: context.tr(
+                                t.privateMode
+                                    ? S.privateModeOnline
+                                    : _checking
+                                    ? S.checkingOnline
+                                    : S.onlineSub,
+                              ),
                               trailing: AppSwitch(
-                                value: t.online,
-                                onChanged: _setOnline,
+                                value: t.online && !t.privateMode,
+                                onChanged: t.privateMode ? null : _setOnline,
                                 semanticLabel: context.tr(S.onlineTitle),
                               ),
                             ),
@@ -166,6 +172,7 @@ class _SourceRow extends StatelessWidget {
       subtitle = context.tr(switch (source) {
         DriveSource.history => S.needsRepeat,
         _ when google && !times.googleReady => S.needsKey,
+        _ when times.privateMode => S.onlineIsPrivate,
         _ when !times.online => S.onlineIsOff,
         DriveSource.googleTraffic => S.trafficWaiting,
         _ => S.notComparedYet,

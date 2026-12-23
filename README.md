@@ -107,7 +107,9 @@ stop background apps to save battery, so it is a good first test.
   closed, in `android/.../res/values` and `values-ar`. Check Arabic screens for mixed-direction text (codes, numbers).
 - Database changes go in a new schema version in `lib/trips/store.dart`, with
   its own migration. Never edit an old one: phones already have that data.
-- Anything new that leaves the phone is logged in the privacy log
+- Every request goes through `PrivacyGate` (`lib/privacy/gate.dart`), so that
+  private mode stops it; a test fails if anything else opens a connection.
+  Anything new that leaves the phone is also logged in the privacy log
   (`lib/privacy/sent.dart`) with exactly what it carried, and stays off until
   the user turns it on.
 - No keys in the code or in commits: the app gets them through
@@ -135,7 +137,8 @@ stop background apps to save battery, so it is a good first test.
   arrived, the next drive, why SawAI is quiet). Pure Dart, unit-tested.
 - `lib/home/other_stop.dart`: another shop of the same kind, when there is no
   time for the usual stop or one on the way has an offer.
-- `lib/privacy/sent.dart`: the log of every request that left the phone.
+- `lib/privacy/`: `gate.dart` is the only way out of the phone, closed in private
+  mode; `sent.dart` is the log of every request that left.
 - `lib/ask/`: Ask SawAI. `redact.dart` swaps place names and times for tokens
   (P1, T1), `local_parser.dart` reads English, Arabic and Arabizi questions
   offline, `question.dart` checks what came back, `answer.dart` works out the

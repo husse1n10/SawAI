@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -23,6 +22,7 @@ import '../learn/learned.dart';
 import '../learn/places.dart';
 import '../learn/routines.dart';
 import '../learn/schedule.dart';
+import '../privacy/gate.dart';
 import '../stops/corridor.dart';
 import '../stops/offers.dart';
 import '../stops/poi.dart';
@@ -128,7 +128,8 @@ class LoggerRepo {
     String? sent;
     var source = AskSource.local;
     final server = _server;
-    if (server != null && await askOnline()) {
+    final private = await privateMode();
+    if (server != null && !private && await askOnline()) {
       parsed = await server.parse(r, lang: arabic ? 'ar' : 'en');
       sent = r.text;
       source = parsed == null ? AskSource.fallback : AskSource.online;
@@ -153,6 +154,7 @@ class LoggerRepo {
         paths: await _paths(store, data, learned, here),
         offers: await _offers(store),
         downloads: await downloadsOn(),
+        privateMode: private,
         position: homeNow.activity == home.Activity.moving ? await store.lastPosition() : null,
         student: await student(),
       ),
@@ -222,6 +224,7 @@ class LoggerRepo {
         'onlineEstimates': await onlineEstimates(),
         'askOnline': await askOnline(),
         'downloads': await downloadsOn(),
+        'privateMode': await privateMode(),
         'readAloud': await readAloud(),
       },
     );
@@ -262,6 +265,7 @@ class LoggerRepo {
       matches: matches,
       elsewhere: valid - matches.length,
       loaded: await store.pack(_offersPack) != null,
+      privateMode: await privateMode(),
       sample: offers.any((o) => o.sample),
     );
   }
@@ -274,6 +278,13 @@ class LoggerRepo {
   SawaiServer? get _server => hasServer
       ? SawaiServer(serverUrl, log: (r) async => (await TripStore.open()).logSent(r))
       : null;
+
+  /// Stops every request, whatever the other switches say. The gate
+  /// ([PrivacyGate]) enforces it; the checks here only save the work.
+  Future<bool> privateMode() => privateModeOn();
+
+  Future<void> setPrivateMode(bool on) =>
+      FlutterForegroundTask.saveData(key: privateModeKey, value: on);
 
   /// Off until the user turns it on.
   Future<bool> askOnline() async =>
@@ -294,7 +305,7 @@ class LoggerRepo {
   /// many lists changed.
   Future<int> downloadLists() async {
     final server = _server;
-    if (server == null || !await downloadsOn()) return 0;
+    if (server == null || !await downloadsOn() || await privateMode()) return 0;
     final store = await TripStore.open();
     final now = DateTime.now();
     var changed = 0;
@@ -375,6 +386,7 @@ class LoggerRepo {
       askOnline: await askOnline(),
       downloads: await downloadsOn(),
       hasServer: hasServer,
+      privateMode: await privateMode(),
     );
   }
 
@@ -478,6 +490,7 @@ class LoggerRepo {
       learned: Learned.from(data, DateTime.now()),
       online: await onlineEstimates(),
       googleReady: googleRoutesKey.isNotEmpty,
+      privateMode: await privateMode(),
     );
   }
 
@@ -491,8 +504,8 @@ class LoggerRepo {
   /// Fixed online estimates for past drives that don't have them yet.
   /// Returns how many were added.
   Future<int> fetchEstimates() async {
-    if (!await onlineEstimates()) return 0;
-    final client = http.Client();
+    if (!await onlineEstimates() || await privateMode()) return 0;
+    final client = PrivacyGate();
     try {
       return await Estimator(await TripStore.open(), onlineProviders(client)).fillTimeless();
     } finally {

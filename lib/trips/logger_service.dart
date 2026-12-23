@@ -3,13 +3,13 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:http/http.dart' as http;
 
 import '../drive/estimator.dart';
 import '../drive/google_routes.dart';
 import '../l10n/strings.dart';
 import '../learn/learned.dart';
 import '../learn/places.dart';
+import '../privacy/gate.dart';
 import '../study/battery.dart';
 import '../suggest/context.dart';
 import '../suggest/engine.dart';
@@ -229,7 +229,8 @@ class LoggerTaskHandler extends TaskHandler {
     if (leftStay == null && !drove) return;
     unawaited(() async {
       if (await FlutterForegroundTask.getData<bool>(key: LoggerMsg.onlineKey) != true) return;
-      final client = http.Client();
+      if (await privateModeOn()) return;
+      final client = PrivacyGate();
       try {
         final estimator = Estimator(store, onlineProviders(client));
         if (leftStay != null) await estimator.atDeparture(leftStay, DateTime.now());

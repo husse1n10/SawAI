@@ -52,6 +52,7 @@ class PrivacyView {
     this.askOnline = false,
     this.downloads = false,
     this.hasServer = false,
+    this.privateMode = false,
   });
 
   static final empty = PrivacyView(
@@ -82,6 +83,9 @@ class PrivacyView {
 
   /// This build has a SawAI server to talk to.
   final bool hasServer;
+
+  /// No request gets out, whatever the other switches say.
+  final bool privateMode;
 }
 
 /// One question and SawAI's answer.
@@ -110,6 +114,7 @@ class OffersView {
     this.elsewhere = 0,
     this.loaded = false,
     this.sample = false,
+    this.privateMode = false,
   });
 
   static final empty = OffersView(on: false, hasServer: false, learned: Learned.empty);
@@ -130,6 +135,9 @@ class OffersView {
 
   /// Some of the offers are test data.
   final bool sample;
+
+  /// Private mode is on: the list can't be downloaded.
+  final bool privateMode;
 }
 
 /// The weekly classes, and whether SawAI knows where they are.
