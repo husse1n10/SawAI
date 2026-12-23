@@ -45,6 +45,10 @@ Dates are targets, to be confirmed against the faculty's FYP calendar.
   - When the phone's location is switched off, the driver is told and the
     current stop or drive ends at the last known location. Waiting it out would
     record a stop that never happened, or one drive hours long.
+  - When the phone closes SawAI without warning (a dead battery, a restart, an
+    update), the stop it was in ends when it was last seen there. Left open, it
+    would count until today: one short stop at campus could become "home".
+    If Android brings SawAI back by itself at the same place, the stop goes on.
 - **Drive-time comparison:**
   - *Past drives* are the median of earlier drives between the same two places,
     preferring the same time of day and the same kind of day (weekday or

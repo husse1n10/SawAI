@@ -63,10 +63,100 @@ List<Fix> recordedWeek() {
   return fixes;
 }
 
+/// Parked at [at] from [from] until [until]; then the phone closes SawAI
+/// without warning, so nothing gets to end the stop.
+Future<void> parkedThenKilled(
+  TripStore store,
+  (double, double) at,
+  DateTime from,
+  DateTime until, {
+  bool bySystem = false,
+}) async {
+  await store.startSession(from, bySystem: bySystem);
+  final seg = Segmenter();
+  for (final f in stillUntil(at, from, until, every: 300)) {
+    await store.addFix(f);
+    await store.apply(seg.add(f));
+  }
+}
+
 void main() {
   setUpAll(sqfliteFfiInit);
   setUp(() => tmp = Directory.systemTemp.createTempSync('sawai_store_'));
   tearDown(() => tmp.deleteSync(recursive: true));
+
+  group('the phone closed SawAI during a stop', () {
+    DateTime at(int d, int h, [int m = 0]) => DateTime(2026, 12, d, h, m);
+    late Database db;
+    late TripStore store;
+    setUp(() async {
+      db = await openCurrent(p.join(tmp.path, 'killed.db'));
+      store = TripStore.forDatabase(db);
+    });
+    tearDown(() => db.close());
+
+    test('the stop ends at the last known location, not days later', () async {
+      await parkedThenKilled(store, campus, at(14, 9), at(14, 11));
+      await parkedThenKilled(store, home, at(17, 18), at(17, 20));
+      final visits = (await store.learnData()).visits;
+      expect(visits, hasLength(2));
+      expect(visits.first.leave, at(14, 11));
+      expect(visits.last.leave, isNull, reason: 'still there');
+    });
+
+    test('the nights after it don’t make campus home', () async {
+      await parkedThenKilled(store, campus, at(14, 9), at(14, 11));
+      await parkedThenKilled(store, home, at(21, 18), at(21, 20));
+      final data = await store.learnData();
+      expect(inferKinds(data.visits, at(21, 21)), isEmpty, reason: 'one short stop at each');
+    });
+
+    test('back within half an hour at the same place: one stop', () async {
+      await parkedThenKilled(store, campus, at(14, 9), at(14, 11));
+      await parkedThenKilled(store, campus, at(14, 11, 20), at(14, 12));
+      final v = (await store.learnData()).visits.single;
+      expect((v.arrive, v.leave), (at(14, 9), null));
+    });
+
+    test('Android restarted it after hours without a location: still one stop', () async {
+      await parkedThenKilled(store, home, at(14, 20), at(14, 23));
+      await parkedThenKilled(store, home, at(15, 4), at(15, 7), bySystem: true);
+      final v = (await store.learnData()).visits.single;
+      expect((v.arrive, v.leave), (at(14, 20), null));
+    });
+
+    test('Android restarted it on the road: the stop ends when last seen there', () async {
+      await parkedThenKilled(store, campus, at(14, 9), at(14, 11));
+      await store.startSession(at(14, 11, 30), bySystem: true);
+      final seg = Segmenter();
+      final trip = drive(campus, home, at(14, 11, 30));
+      for (final f in [...trip, ...stillUntil(home, after(trip), at(14, 13), every: 60)]) {
+        await store.addFix(f);
+        await store.apply(seg.add(f));
+      }
+      final visits = (await store.learnData()).visits;
+      expect(visits, hasLength(2));
+      expect(visits.first.leave, at(14, 11));
+      expect(visits.last.leave, isNull);
+    });
+
+    test('a stop left open by an earlier version ends before the next one', () async {
+      await parkedThenKilled(store, campus, at(14, 9), at(14, 11));
+      await parkedThenKilled(store, home, at(17, 18), at(17, 20));
+      await db.update('stays', {'leave': null});
+      await store.startSession(at(18, 8), bySystem: false);
+      final visits = (await store.learnData()).visits;
+      expect([for (final v in visits) v.leave], [at(14, 11), at(17, 20)]);
+    });
+
+    test('with no location kept from it, it ends when it began', () async {
+      await parkedThenKilled(store, campus, at(14, 9), at(14, 11));
+      await db.delete('fixes');
+      await store.startSession(at(18, 8), bySystem: false);
+      final v = (await store.learnData()).visits.single;
+      expect(v.leave, v.arrive);
+    });
+  });
 
   test(
     'a recorded week becomes places, home, campus and commute routines',

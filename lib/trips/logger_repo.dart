@@ -50,6 +50,8 @@ class LoggerRepo {
   Future<HomeView> homeView() async {
     final now = DateTime.now();
     final store = await TripStore.open();
+    // Recording is off, so nothing is "still here".
+    if (!await isRunning()) await store.closeOpenStays();
     final data = await store.learnData();
     final learned = Learned.from(data, now);
     final past = await store.suggestions(since: now.subtract(needLookback));
