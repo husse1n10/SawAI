@@ -5,7 +5,9 @@ import '../drive/history.dart';
 import '../drive/route_time.dart';
 import '../learn/places.dart';
 import '../learn/routines.dart';
+import '../learn/schedule.dart';
 import 'need.dart';
+import 'plan.dart';
 import 'record.dart';
 
 /// How long one drive should take, and how far off that may be.
@@ -15,6 +17,9 @@ class Leg {
   final Duration duration;
   final Duration margin;
   final DriveSource source;
+
+  /// What to allow for it.
+  Duration get longest => duration + margin;
 }
 
 /// Margin for an estimate whose error on this driver's drives isn't known
@@ -39,7 +44,7 @@ Leg? legTime(
   required DriveComparison comparison,
 }) {
   Duration atLeast(Duration d) => d < minMargin ? minMargin : d;
-  final h = historyTime(trips, from, to, depart);
+  final h = historyTime(trips, from, to, depart, minSamples: 2);
   if (h != null && h.samples >= 2) {
     final acc = comparison.accuracy[DriveSource.history];
     final margin = acc != null && acc.drives >= 3 ? acc.typicalError : unmeasuredMargin;
@@ -110,6 +115,9 @@ class Suggestion {
 
 /// Why SawAI said nothing. In the order the checks run.
 enum QuietReason {
+  /// In class, by their schedule.
+  inClass,
+
   /// No usual departure from here at about this time: nothing to decide.
   noPlan,
 
@@ -133,6 +141,9 @@ enum QuietReason {
 
   /// The stop would make the driver later than their goal.
   wouldBeLate,
+
+  /// The stop would make the driver late for class.
+  lateForClass,
 }
 
 sealed class Decision {}
@@ -175,22 +186,32 @@ class SuggestInput {
     required this.visits,
     required this.estimates,
     required this.comparison,
+    this.midnight,
+    this.schedule = Schedule.none,
     this.homeBy,
     this.turnedOff = const {},
     this.suggestedToday = const {},
     this.past = const [],
     this.rule = SuggestRule.need,
+    this.settings = const NeedSettings(),
   });
 
   /// The place the driver is parked at.
   final int at;
   final DateTime now;
+
+  /// The midnight before [now], if the caller has it. Working it out looks
+  /// up the time zone, which adds up in a replay.
+  final DateTime? midnight;
   final List<Routine> routines;
   final Map<int, PlaceKind> kinds;
   final List<TripRecord> trips;
   final List<Visit> visits;
   final List<Estimate> estimates;
   final DriveComparison comparison;
+
+  /// Their weekly classes, if they entered any.
+  final Schedule schedule;
 
   /// The user's goal, in minutes after midnight: be home by then.
   final int? homeBy;
@@ -204,51 +225,56 @@ class SuggestInput {
   /// Earlier suggestions with their answers, for the need score.
   final List<SuggestionRecord> past;
   final SuggestRule rule;
+  final NeedSettings settings;
 }
-
-/// Speaking starts this long before the usual departure...
-const speakBefore = Duration(minutes: 30);
-
-/// ...and ends this long after it, if the driver is still parked.
-const speakAfter = Duration(minutes: 20);
 
 /// Decides whether to suggest a stop now. Only called while parked.
 ///
 /// SawAI speaks when all of these hold:
-/// 1. The driver usually leaves here at about this time today (a trip
-///    routine), and it is between 30 minutes before and 20 after that time.
+/// 1. The driver isn't in class, and is expected to leave here at about this
+///    time today ([plannedDrives]: a trip routine, or their schedule): it is
+///    between 30 minutes before and 20 after that time.
 /// 2. They usually make a short stop on the way on this weekday (a stop
 ///    routine whose next place is where they're heading).
 /// 3. They haven't stopped there yet today, it hasn't been suggested today,
 ///    and they didn't turn it off.
 /// 4. They are likely to want it: the need score ([needFor]) is at least
-///    [speakFrom]. From [deferFrom] up to that, the suggestion is deferred
+///    [needSpeakFrom]. From [needDeferFrom] up to that, the suggestion is deferred
 ///    instead. The likeliest stop is tried first.
 /// 5. Both drives, to the stop and on from it, have a trusted time.
 /// 6. With the stop, the arrival plus the margin is still before their
-///    goal, if they set one.
+///    goal, if they set one, and before their class.
 Decision decide(SuggestInput i) {
   final now = i.now;
-  final today = DateTime(now.year, now.month, now.day);
+  final today = i.midnight ?? DateTime(now.year, now.month, now.day);
 
-  // 1. Where they usually go from here at about this time.
-  Routine? plan;
-  DateTime? usual;
-  for (final r in i.routines) {
-    if (r.type != RoutineType.trip || r.fromPlace != i.at) continue;
-    if (!r.weekdays.contains(now.weekday)) continue;
-    final t = today.add(Duration(minutes: r.minuteOfDay));
-    if (now.isBefore(t.subtract(speakBefore)) || now.isAfter(t.add(speakAfter))) continue;
-    if (usual == null || t.difference(now).abs() < usual.difference(now).abs()) {
-      plan = r;
-      usual = t;
+  Leg? leg(int from, int to, DateTime at) =>
+      legTime(from, to, at, trips: i.trips, estimates: i.estimates, comparison: i.comparison);
+
+  // 1. Where they are expected to go from here at about this time.
+  if (i.kinds[i.at] == PlaceKind.campus && i.schedule.inClass(now)) {
+    return Quiet(QuietReason.inClass);
+  }
+  PlannedDrive? plan;
+  for (final p in plannedDrives(
+    from: i.at,
+    midnight: today,
+    routines: i.routines,
+    trips: i.trips,
+    schedule: i.schedule,
+    kinds: i.kinds,
+    longestTo: (campus, depart) => leg(i.at, campus, depart)?.longest,
+  )) {
+    if (now.isBefore(p.opens) || now.isAfter(p.closes)) continue;
+    if (plan == null || p.leaveAt.difference(now).abs() < plan.leaveAt.difference(now).abs()) {
+      plan = p;
     }
   }
-  if (plan == null || usual == null) return Quiet(QuietReason.noPlan);
-  final departAt = now.isAfter(usual) ? now : usual;
+  if (plan == null) return Quiet(QuietReason.noPlan);
+  final departAt = now.isAfter(plan.leaveAt) ? now : plan.leaveAt;
 
   // 2. Short stops usually made on this way, today's weekday.
-  final usualMinute = plan.minuteOfDay;
+  final usualMinute = minuteOf(plan.leaveAt);
   final errands =
       <(Routine, double?)>[
         for (final r in i.routines)
@@ -257,7 +283,7 @@ Decision decide(SuggestInput i) {
               r.place != i.at &&
               r.nextPlace != null &&
               r.nextPlace != i.at &&
-              (plan.place == r.place || plan.place == r.nextPlace))
+              (plan.to == r.place || plan.to == r.nextPlace))
             (
               r,
               switch (i.rule) {
@@ -269,6 +295,7 @@ Decision decide(SuggestInput i) {
                   now: now,
                   trips: i.trips,
                   past: i.past,
+                  settings: i.settings,
                 ).score,
               },
             ),
@@ -290,7 +317,7 @@ Decision decide(SuggestInput i) {
       (v) => v.placeId == s.place && !v.arrive.isBefore(today) && v.arrive.isBefore(now),
     )) {
       skip = QuietReason.alreadyStopped;
-    } else if (need != null && need < deferFrom) {
+    } else if (need != null && need < i.settings.deferFrom) {
       // 4. The need score.
       skip = QuietReason.lowNeed;
     }
@@ -300,8 +327,6 @@ Decision decide(SuggestInput i) {
     }
 
     // 5. Drive times.
-    Leg? leg(int from, int to, DateTime at) =>
-        legTime(from, to, at, trips: i.trips, estimates: i.estimates, comparison: i.comparison);
     final toStop = leg(i.at, s.place, departAt);
     final onward = toStop == null
         ? null
@@ -323,11 +348,18 @@ Decision decide(SuggestInput i) {
     );
     final promised = _ceilTo5(arriveAt.add(margin));
 
-    // 6. The goal.
+    // 6. The goal, and the class.
     final goal = i.homeBy;
     if (goal != null && (i.kinds[dest] ?? PlaceKind.other) == PlaceKind.home) {
       if (promised.isAfter(today.add(Duration(minutes: goal)))) {
         why ??= QuietReason.wouldBeLate;
+        continue;
+      }
+    }
+    if (i.kinds[dest] == PlaceKind.campus) {
+      final start = i.schedule.classFor(departAt);
+      if (start != null && promised.isAfter(start)) {
+        why ??= QuietReason.lateForClass;
         continue;
       }
     }
@@ -345,7 +377,7 @@ Decision decide(SuggestInput i) {
       extra: direct == null ? null : total - direct.duration,
       need: need,
     );
-    return need != null && need < speakFrom ? Defer(suggestion) : Speak(suggestion);
+    return need != null && need < i.settings.speakFrom ? Defer(suggestion) : Speak(suggestion);
   }
   return Quiet(why ?? QuietReason.noErrand);
 }

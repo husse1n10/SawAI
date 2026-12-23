@@ -9,6 +9,7 @@ class SentRecord {
     required this.ok,
     this.fromPlace,
     this.toPlace,
+    this.took,
   });
 
   final int id;
@@ -27,4 +28,8 @@ class SentRecord {
   /// The places the points belong to, for showing names instead of numbers.
   final int? fromPlace;
   final int? toPlace;
+
+  /// Until the answer, or until it failed. Null for requests from before
+  /// this was kept.
+  final Duration? took;
 }

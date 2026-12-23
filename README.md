@@ -19,6 +19,10 @@ When you're parked and about to leave, it can suggest a usual stop, such as
 it isn't sure of the time. Recent weeks count more: a habit you're dropping gets a
 card on Home without a notification, then nothing.
 
+If you type in your class schedule (optional, in Settings), SawAI stays quiet in
+class, expects you to leave when the last one ends, and tells you when to leave
+to be on time.
+
 You can also ask it about your drives ("Will I be home by 6?", "Fuel on the
 way?", "When do I usually leave on Fridays?"). The answer is worked out on the
 phone from your own data. Offers and shops on the way come from lists downloaded
@@ -87,7 +91,7 @@ Roni on an iPhone.
 |---|---|---|
 | Roni | iOS, maps, security, server model | Send Google requests through the server so the key isn't in the app; run the model with llama.cpp; check every request with a network inspector; iOS, or agree with the supervisor to drop it. |
 | Georges | Interface, voice, offers, usability | Voice input on the phone (sherpa-onnx); a signed offer catalog; budget and opening hours in the stop ranking; the user trials. |
-| Hussein | Android, routines, need estimation | Tune the need score ([docs/need-score.md](docs/need-score.md)) on real drives; compare map-only, fixed rule and SawAI on the same simulated drives (O5). |
+| Hussein | Android, routines, need estimation | Tune the need score ([docs/need-score.md](docs/need-score.md)) on real drives. Map-only, fixed rule and SawAI are compared on simulated journeys ([docs/baselines.md](docs/baselines.md)); satisfaction needs the user trials. Battery use and response times are measured in study mode ([docs/performance.md](docs/performance.md)) and need real drives (O5). |
 
 Before any of that: a week or two of real drives on the Samsung, to catch
 logger and stop-detection problems early. Samsung is one of the brands that
@@ -99,7 +103,8 @@ stop background apps to save battery, so it is a good first test.
   every test before opening it.
 - Format only the files you changed (`dart format <files>`, line width 100).
 - Every string the user sees goes in `lib/l10n/strings.dart`, in English and
-  Arabic. Check Arabic screens for mixed-direction text (codes, numbers).
+  Arabic. The only exceptions are the reminders Android shows while the app is
+  closed, in `android/.../res/values` and `values-ar`. Check Arabic screens for mixed-direction text (codes, numbers).
 - Database changes go in a new schema version in `lib/trips/store.dart`, with
   its own migration. Never edit an old one: phones already have that data.
 - Anything new that leaves the phone is logged in the privacy log
@@ -117,11 +122,12 @@ stop background apps to save battery, so it is a good first test.
   background.
 - `lib/learn/`: places (home and campus from where nights and weekdays are
   spent) and routines (the same drive or a short stop at about the same time on
-  3+ days). Pure Dart, unit-tested.
+  3+ days), and the optional class schedule
+  ([docs/schedule.md](docs/schedule.md)). Pure Dart, unit-tested.
 - `lib/drive/`: drive-time estimates (past drives, OSRM, Google Routes) and
   the comparison with real drives. Pure Dart apart from the HTTP calls,
   unit-tested with canned responses.
-- `lib/suggest/`: the suggestion rules, the need score behind speak, defer or
+- `lib/suggest/`: the drives expected today (`plan.dart`), the suggestion rules, the need score behind speak, defer or
   quiet ([docs/need-score.md](docs/need-score.md)), and a replay over the recorded
   days. Pure Dart, unit-tested on a simulated month of drives.
 - `lib/home/now.dart`: what Home shows right now (parked, driving, just
@@ -132,10 +138,17 @@ stop background apps to save battery, so it is a good first test.
   offline, `question.dart` checks what came back, `answer.dart` works out the
   answer from the driver's own data, and `server.dart` talks to the SawAI
   server. Pure Dart apart from the HTTP calls, unit-tested.
+- `android/.../RecordingGuard.kt` and `lib/trips/recording_guard.dart`: tell the
+  driver when recording stopped by itself (the phone restarted, the app was
+  updated, Android closed it) or the phone's location is off, and start again
+  on a tap.
+- `lib/trips/battery_reader.dart` and `android/.../SawaiApp.kt`: the battery
+  level, for the recording service. Study mode only.
 - `lib/voice/voice.dart` and `android/.../MainActivity.kt`: reading aloud with
   the phone's own speech engine, on-device voices only.
 - `lib/study/`: study mode. `recording.dart` counts recording gaps and
-  unexpected stops from the logged sessions, `report.dart` builds the study
+  unexpected stops from the logged sessions, `battery.dart` adds up the battery
+  used while recording, `report.dart` builds the study
   report (counts and minutes only) that the driver checks and shares.
   Unit-tested.
 - `lib/stops/`: shops and offers on the way. `corridor.dart` finds shops within
@@ -148,6 +161,7 @@ stop background apps to save battery, so it is a good first test.
   the tabs, Settings and the first-run guide.
 - `lib/screens/suggestions_screen.dart`: the "be home by" goal, the rules, the
   replay results, recent suggestions and places turned off.
+- `lib/screens/schedule_screen.dart`: adding and changing weekly classes.
 - `lib/screens/learned_screen.dart`: routines and places, with renaming.
 - `lib/screens/drive_times_screen.dart`: accuracy per source, recent drives,
   and the switch for online estimates.
@@ -157,6 +171,9 @@ stop background apps to save battery, so it is a good first test.
   opening animation, the wordmark folding into the app icon while the database
   opens. A tap skips it. `android/.../values-v31/` keeps Android 12's own
   splash plain white so this animation is the first thing seen.
+- `assets/fonts`: Inter and IBM Plex Sans Arabic, bundled so the app never
+  downloads them (`test/fonts_test.dart` checks this). Both under the SIL Open
+  Font License.
 - `lib/theme`, `lib/widgets`, `lib/l10n`: the design system, ported from the
   prototype.
 - `server/`: the SawAI server. Node, no dependencies. It names the type of a
@@ -170,3 +187,9 @@ stop background apps to save battery, so it is a good first test.
   ignores.
 - `tool/study_sim_test.dart`: the simulated dry run, six drivers over five
   weeks through the real report code. Not part of `flutter test`.
+- `tool/baselines_test.dart` and `evaluation/baselines.py`: the O5 comparison on
+  simulated journeys ([docs/baselines.md](docs/baselines.md)), output in
+  `evaluation/baselines/`. Not part of `flutter test` either (two minutes).
+- `tool/schedule_test.dart`: how often the expected departure is right with and
+  without a class schedule, on simulated students
+  ([docs/schedule.md](docs/schedule.md)), output in `evaluation/schedule/`.

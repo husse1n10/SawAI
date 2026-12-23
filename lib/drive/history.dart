@@ -22,13 +22,14 @@ bool _weekend(DateTime t) => t.weekday == DateTime.saturday || t.weekday == Date
 /// Traffic depends on the hour and on weekday versus weekend, so it uses the
 /// closest match that has drives: the same kind of day within ±[windowMin]
 /// minutes, then any day within the window, then every drive between the
-/// two places.
+/// two places. A match counts as such from [minSamples] drives.
 HistoryTime? historyTime(
   List<TripRecord> trips,
   int from,
   int to,
   DateTime at, {
   int windowMin = 60,
+  int minSamples = 1,
 }) {
   final pair = [
     for (final t in trips)
@@ -44,9 +45,9 @@ HistoryTime? historyTime(
     for (final t in pair)
       if (nearInTime(t)) t,
   ];
-  final (used, sameTime) = sameDay.isNotEmpty
+  final (used, sameTime) = sameDay.length >= minSamples
       ? (sameDay, true)
-      : anyDay.isNotEmpty
+      : anyDay.length >= minSamples
       ? (anyDay, true)
       : (pair, false);
   final d = [for (final t in used) t.end.difference(t.start)]..sort();

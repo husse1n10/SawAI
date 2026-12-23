@@ -10,11 +10,14 @@ import '../drive/google_routes.dart';
 import '../l10n/strings.dart';
 import '../learn/learned.dart';
 import '../learn/places.dart';
+import '../study/battery.dart';
 import '../suggest/context.dart';
 import '../suggest/engine.dart';
 import '../suggest/need.dart';
 import '../suggest/record.dart';
+import 'battery_reader.dart';
 import 'geo.dart';
+import 'recording_guard.dart';
 import 'segmenter.dart';
 import 'store.dart';
 
@@ -23,8 +26,11 @@ abstract final class LoggerMsg {
   /// UI → service: forget the current trip (sent after "Delete all").
   static const reset = 'reset';
 
-  /// Service → UI: {'state': 'moving'|'still'|'waiting', 'lastFix': ms}.
+  /// Service → UI: {'state': 'moving'|'still'|'waiting'|[locationOff], 'lastFix': ms}.
   static const state = 'state';
+
+  /// The [state] while the phone's location is switched off.
+  static const locationOff = 'locationOff';
 
   /// Saved setting: 'en' or 'ar', so the notification matches the app.
   static const langKey = 'lang';
@@ -62,6 +68,9 @@ abstract final class LoggerMsg {
 abstract final class LoggerControl {
   static const _serviceId = 512;
 
+  /// The manifest entry that points to the icon.
+  static const notificationIcon = 'app.sawai.sawai.NOTIFICATION_ICON';
+
   static void init() {
     FlutterForegroundTask.init(
       androidNotificationOptions: AndroidNotificationOptions(
@@ -90,6 +99,7 @@ abstract final class LoggerControl {
       serviceTypes: [ForegroundServiceTypes.location],
       notificationTitle: t(S.notifTitle),
       notificationText: t(S.notifMoving),
+      notificationIcon: const NotificationIcon(metaDataName: notificationIcon),
       notificationInitialRoute: '/',
       callback: startLoggerCallback,
     );
@@ -125,6 +135,13 @@ class LoggerTaskHandler extends TaskHandler {
   bool _checking = false;
   int? _shownSuggestion;
 
+  // The phone's location is switched off: nothing can be recorded.
+  bool _locationOff = false;
+
+  // Battery samples, in study mode.
+  static const _batteryEvery = Duration(minutes: 5);
+  DateTime? _lastBattery;
+
   // Fixes are handled one at a time: each one awaits database writes.
   // A failed job is logged and the queue carries on.
   Future<void> _queue = Future.value();
@@ -141,6 +158,7 @@ class LoggerTaskHandler extends TaskHandler {
     _arabic = await FlutterForegroundTask.getData<String>(key: LoggerMsg.langKey) == 'ar';
     _store = await TripStore.open();
     await _store!.startSession(DateTime.now(), bySystem: starter == TaskStarter.system);
+    await _sampleBattery(DateTime.now());
     // Geolocator binds its helper service asynchronously in this engine;
     // listening before that finishes silently delivers nothing.
     await Future<void>.delayed(const Duration(seconds: 2));
@@ -182,6 +200,8 @@ class LoggerTaskHandler extends TaskHandler {
     if (_seg.isStill != _subscribedStill) {
       _subscribe(still: _seg.isStill);
       _updateNotification();
+      // Parked and moving use different amounts, so split them here.
+      await _sampleBattery(DateTime.now());
     }
     _sendState();
   }
@@ -223,10 +243,16 @@ class LoggerTaskHandler extends TaskHandler {
   void onRepeatEvent(DateTime timestamp) {
     _enqueue(() async {
       final now = DateTime.now();
+      await _checkLocation(now);
+      if (_locationOff) return _sendState();
       await _apply(_seg.tick(now));
-      if (_seg.isStill != _subscribedStill) {
+      final changed = _seg.isStill != _subscribedStill;
+      if (changed) {
         _subscribe(still: _seg.isStill);
         _updateNotification();
+      }
+      if (changed || now.difference(_lastBattery ?? DateTime(0)) >= _batteryEvery) {
+        await _sampleBattery(now);
       }
       _maybeSuggest(now);
       // Watchdog: some phones drop the location stream without an error.
@@ -240,12 +266,55 @@ class LoggerTaskHandler extends TaskHandler {
     });
   }
 
+  /// Notices location being switched off, says so, and starts over when it is
+  /// back. Without this the silence would become a stop that never happened,
+  /// or one drive hours long.
+  Future<void> _checkLocation(DateTime now) async {
+    final off = !await Geolocator.isLocationServiceEnabled();
+    if (off == _locationOff) return;
+    if (off) {
+      await _sampleBattery(now);
+      final stay = _seg.currentStay;
+      if (stay != null) await _store?.closeStay(stay, _lastFixAt ?? now);
+      _seg = Segmenter();
+    }
+    _locationOff = off;
+    _updateNotification();
+    await tellLocationOff(off);
+    if (!off) {
+      _lastFixAt = null;
+      _subscribe(still: false);
+    }
+  }
+
+  /// Keeps the battery level, in study mode only. A failure here must never
+  /// hold up recording.
+  Future<void> _sampleBattery(DateTime now) async {
+    _lastBattery = now;
+    try {
+      if (await FlutterForegroundTask.getData<String>(key: LoggerMsg.studyKey) == null) return;
+      final b = await readBattery();
+      if (b == null) return;
+      await _store?.addBattery(
+        BatterySample(at: now, percent: b.percent, plugged: b.plugged, still: _seg.isStill),
+      );
+    } on Object catch (e) {
+      debugPrint('SawAI battery: $e');
+    }
+  }
+
   void _updateNotification() {
     String t(Bi b) => _arabic ? b.ar : b.en;
     _shownSuggestion = null;
     FlutterForegroundTask.updateService(
-      notificationTitle: t(S.notifTitle),
-      notificationText: t(_seg.isStill ? S.notifStill : S.notifMoving),
+      notificationTitle: t(_locationOff ? S.notifPausedTitle : S.notifTitle),
+      notificationText: t(
+        _locationOff
+            ? S.notifLocationOff
+            : _seg.isStill
+            ? S.notifStill
+            : S.notifMoving,
+      ),
       // An empty list removes a suggestion's buttons; null would keep them.
       notificationButtons: const [],
     );
@@ -333,7 +402,11 @@ class LoggerTaskHandler extends TaskHandler {
   void _sendState() {
     final last = _lastFixAt;
     FlutterForegroundTask.sendDataToMain({
-      LoggerMsg.state: last == null ? 'waiting' : (_seg.isStill ? 'still' : 'moving'),
+      LoggerMsg.state: _locationOff
+          ? LoggerMsg.locationOff
+          : last == null
+          ? 'waiting'
+          : (_seg.isStill ? 'still' : 'moving'),
       'lastFix': last?.millisecondsSinceEpoch,
     });
   }
@@ -364,6 +437,8 @@ class LoggerTaskHandler extends TaskHandler {
     if (stay != null && store != null) {
       await store.closeStay(stay, _lastFixAt ?? timestamp);
     }
+    await _sampleBattery(DateTime.now());
     await store?.stopSession(DateTime.now());
+    if (_locationOff) await tellLocationOff(false);
   }
 }

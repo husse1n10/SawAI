@@ -138,8 +138,18 @@ class _Answerer {
     return now;
   }
 
-  /// The time asked about, else the "be home by" goal when going home.
-  int? goalFor(int to) => q.by ?? (c.learned.kindOf(to) == PlaceKind.home ? c.homeBy : null);
+  /// The time asked about, else the "be home by" goal when going home, or
+  /// the next class when going to campus.
+  int? goalFor(int to) =>
+      q.by ??
+      switch (c.learned.kindOf(to)) {
+        PlaceKind.home => c.homeBy,
+        PlaceKind.campus => switch (c.data.schedule.classFor(now)) {
+          final start? => minuteOf(start),
+          null => null,
+        },
+        PlaceKind.other => null,
+      };
 
   Bi source(Leg l) => switch (l.source) {
     DriveSource.history => S.askFromHistory,

@@ -37,6 +37,14 @@ Dates are targets, to be confirmed against the faculty's FYP calendar.
   decides whether ML is worth it.
 - **Recording:** a visible foreground service that the user starts. No hidden
   tracking, and no "allow all the time" permission for now.
+  - The price is that SawAI can't start again by itself after the phone
+    restarts or the app is updated: Android 14 refuses. So it says so, with a
+    notification that starts recording again on a tap or keeps it off. It also
+    looks every half hour, without waking the phone, in case Android closed the
+    app, and repeats the reminder at most once a day.
+  - When the phone's location is switched off, the driver is told and the
+    current stop or drive ends at the last known location. Waiting it out would
+    record a stop that never happened, or one drive hours long.
 - **Drive-time comparison:**
   - *Past drives* are the median of earlier drives between the same two places,
     preferring the same time of day and the same kind of day (weekday or
@@ -53,16 +61,23 @@ Dates are targets, to be confirmed against the faculty's FYP calendar.
 - **Suggestions:**
   - SawAI speaks only while parked, from 30 min before to 20 min after the
     usual departure from that place on that weekday.
+  - With a class schedule (optional, typed in), the end of the last class
+    gives the departure instead, SawAI stays quiet in class, and a stop must
+    not make the driver late for class. Details and a simulated comparison in
+    [schedule.md](schedule.md).
   - The stop must be a usual short stop on that weekday on the way to the
     usual next place. Not today if it was already suggested, already visited,
     or turned off by the user.
   - A need score decides whether the stop is wanted: the share of similar past
-    drives with the stop, where a drive counts half as much after 28 days and
-    each dismissal counts as one more drive without it. 60% or more speaks,
+    drives with the stop, counted from the first time it was made, where a
+    drive counts half as much after 28 days and each dismissal counts as one more drive without it. 60% or more speaks,
     40–60% waits on Home without a notification (deferred), less stays quiet.
     Details, and what else was considered, in [need-score.md](need-score.md).
     The first rule, which always spoke, stays as the fixed-rule baseline.
-  - Each leg uses past drives (2+), with a 10 min margin until 3 drives have
+    Map-only, the fixed rule and SawAI are compared on the same simulated
+    journeys (O5) in [baselines.md](baselines.md).
+  - Each leg uses past drives (2+, at that time of day if there are enough,
+    else at any time), with a 10 min margin until 3 drives have
     been compared, then their typical error. Otherwise an online estimate
     corrected by its measured bias, only once 3 drives have been compared.
     A margin over 15 min means unsure, and SawAI stays quiet.
@@ -116,6 +131,10 @@ Dates are targets, to be confirmed against the faculty's FYP calendar.
   - Every request that leaves the phone (online maps, the SawAI server) is
     logged on the phone, sent or failed, with exactly what it carried.
     Privacy shows the log and the total.
+  - A fresh install sends nothing by itself. Checked on an Android 14 emulator
+    (23 Dec 2026) with Android's per-app data counters: no traffic from SawAI
+    through the first screen, in both languages. The fonts used to be
+    downloaded from Google there; they now come with the app.
 - **Evaluation:**
   - Study mode is opt-in, with a participant code. While it's on, the phone
     also keeps each redacted question, its type, where it was parsed and the
@@ -141,8 +160,8 @@ Dates are targets, to be confirmed against the faculty's FYP calendar.
 
 | Risk | Test |
 |------|------|
-| The phone maker kills background apps (Xiaomi, Samsung, Huawei) | Logger gaps over 3 weeks, and the "Last location" time on screen. Try on 2–3 phone brands. |
-| Battery use | Android battery stats per day while logging. Lower the GPS rate if it's too high. |
+| The phone maker kills background apps (Xiaomi, Samsung, Huawei) | Logger gaps over 3 weeks, and the "Last location" time on screen. A reminder when recording stopped by itself, so a kill costs hours and not days. Try on 2–3 phone brands. |
+| Battery use | Measured by the app in study mode, parked and moving apart, plus a bench test with recording on and off ([performance.md](performance.md)). Lower the GPS rate if it's too high. |
 | Bad GPS indoors or in tunnels gives fake stops or misses stops | Stop detection checked against a written diary for one week. |
 | The drive-time API is wrong or expensive for Lebanese roads | Milestone 3 compares providers on real drives before committing. First sign: OSRM gives Beirut to Zahle as 41 min, well under a usual real drive. |
 | OSRM's public server is best-effort, one request a second, and can be withdrawn | Fine for one driver's comparison. A deployment would run its own OSRM with the Lebanon map. |

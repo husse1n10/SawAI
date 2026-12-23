@@ -114,6 +114,31 @@ Decision decideAfter(
   );
 }
 
+/// [trips] with every stop at the pharmacy from [quitOn] on left out.
+LearnData quitting(List<TripRecord> trips, DateTime quitOn) {
+  final kept = [
+    for (final t in trips)
+      if (t.start.isBefore(quitOn) || (t.toPlace != pharmacyId && t.fromPlace != pharmacyId))
+        t
+      else if (t.toPlace == pharmacyId)
+        drive(campusId, homeId, t.start, 70),
+  ];
+  return LearnData(
+    places: const [],
+    visits: [
+      for (final (i, t) in kept.indexed)
+        Visit(
+          placeId: t.toPlace,
+          arrive: t.end,
+          leave: i + 1 < kept.length ? kept[i + 1].start : null,
+          byCar: true,
+        ),
+    ],
+    trips: kept,
+    daysRecorded: 70,
+  );
+}
+
 void main() {
   group('score', () {
     test('three stops in three weeks: 76%', () {
@@ -126,6 +151,16 @@ void main() {
       expect(needAfter('--ss').score, greaterThan(needAfter('ss--').score));
       // A drive from 4 weeks ago counts half: (0.5 + 1) / (0.5 + 2).
       expect(needAfter('s---', trips: fridays('s')).score, closeTo(0.6, 0.001));
+    });
+
+    test('days before the first stop don\'t count: a new habit is not held back', () {
+      final n = needAfter('----sss');
+      expect((n.stops, n.days), (3, 3));
+      expect(n.score, needAfter('sss').score);
+      // With no such stop at all, every day counts against it.
+      final never = needAfter('---');
+      expect((never.stops, never.days), (0, 3));
+      expect(never.score, lessThan(needDeferFrom));
     });
 
     test('no similar drives: 50%, never a confident score', () {
@@ -195,7 +230,7 @@ void main() {
     test('a deferred suggestion carries the same promise and its score', () {
       final s = (decideAfter('sss--') as Defer).suggestion;
       expect(s.stop, pharmacyId);
-      expect(s.need, inInclusiveRange(deferFrom, speakFrom));
+      expect(s.need, inInclusiveRange(needDeferFrom, needSpeakFrom));
     });
 
     test('dismissals turn a notification into a deferred card', () {
@@ -235,28 +270,8 @@ void main() {
 
   test('replay: after Maya quits the pharmacy, fewer notifications than the fixed rule', () {
     // Five Fridays with the stop, then five straight home.
-    final m = maya(days: 70);
     final quitOn = DateTime(2027, 1, 4);
-    final trips = <TripRecord>[];
-    for (final t in m.trips) {
-      if (t.start.isBefore(quitOn)) {
-        trips.add(t);
-      } else if (t.toPlace == pharmacyId) {
-        trips.add(drive(campusId, homeId, t.start, 70));
-      } else if (t.fromPlace != pharmacyId) {
-        trips.add(t);
-      }
-    }
-    final visits = [
-      for (final (i, t) in trips.indexed)
-        Visit(
-          placeId: t.toPlace,
-          arrive: t.end,
-          leave: i + 1 < trips.length ? trips[i + 1].start : null,
-          byCar: true,
-        ),
-    ];
-    final data = LearnData(places: const [], visits: visits, trips: trips, daysRecorded: 70);
+    final data = quitting(maya(days: 70).trips, quitOn);
     ReplayReport run(SuggestRule rule) => replay(data, const [], rule: rule);
     int wrong(List<ReplayCase> cases) =>
         cases.where((c) => !c.madeAt.isBefore(quitOn) && !c.stopped).length;
@@ -268,5 +283,45 @@ void main() {
     expect(wrong(need.cases), lessThanOrEqualTo(2));
     expect(need.held, isNotEmpty);
     expect(fixed.held, isEmpty);
+  });
+
+  group('replay with answers', () {
+    final m = maya(days: 70);
+    // The pharmacy is dropped after five Fridays.
+    final quitOn = DateTime(2027, 1, 4);
+    final data = quitting(m.trips, quitOn);
+
+    test('an answer counts from the next day on', () {
+      ReplayReport run(SuggestionResponse? unwanted) => replay(
+        data,
+        const [],
+        respond: (c, {required held}) => (response: c.stopped ? null : unwanted, useful: null),
+      );
+      final silent = run(null), dismissing = run(SuggestionResponse.straight);
+      // The first unwanted one can't be avoided; its dismissal defers the next.
+      expect(silent.cases.where((c) => !c.stopped), hasLength(2));
+      expect(dismissing.cases.where((c) => !c.stopped), hasLength(1));
+      expect(dismissing.held, isNotEmpty);
+    });
+
+    test('settings: a higher bar speaks less, a lower one more', () {
+      int spoken(double speakFrom) =>
+          replay(data, const [], settings: NeedSettings(speakFrom: speakFrom)).cases.length;
+      expect(spoken(0.5), greaterThan(spoken(0.7)));
+      expect(spoken(needSpeakFrom), replay(data, const []).cases.length);
+    });
+
+    test('settings: a shorter half-life forgets faster', () {
+      double score(int days) => needFor(
+        stop,
+        from: campusId,
+        minuteOfDay: plan.minuteOfDay,
+        now: fridayAt(5, 15, 10),
+        trips: fridays('sss--'),
+        settings: NeedSettings(halfLife: Duration(days: days)),
+      ).score;
+      expect(score(14), lessThan(score(28)));
+      expect(score(28), lessThan(score(56)));
+    });
   });
 }

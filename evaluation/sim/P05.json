@@ -1,8 +1,9 @@
 {
   "simulated": true,
-  "schema": 2,
-  "app": "0.8",
+  "schema": 3,
+  "app": "0.9",
   "participant": "P05",
+  "platform": "android",
   "made": "2027-04-05",
   "recording": {
     "days": 35,
@@ -13,6 +14,13 @@
     "gaps": 20,
     "gapMinutes": 442.0,
     "lostAfterKillMinutes": 0.0
+  },
+  "battery": {
+    "parkedHours": 571.8,
+    "parkedPercent": 572,
+    "movingHours": 35.2,
+    "movingPercent": 176,
+    "pluggedInHours": 252.9
   },
   "learning": {
     "places": 4,
@@ -372,6 +380,89 @@
         "answered": false
       }
     ]
+  },
+  "responseMs": {
+    "ask": {
+      "local": [
+        87,
+        140,
+        142,
+        149,
+        161,
+        166
+      ]
+    },
+    "requests": {
+      "googleTraffic": [
+        245,
+        254,
+        270,
+        271,
+        275,
+        295,
+        296,
+        298,
+        307,
+        310,
+        314,
+        321,
+        335,
+        336,
+        337,
+        339,
+        341,
+        344,
+        345,
+        356,
+        357,
+        364,
+        380,
+        388,
+        392,
+        393,
+        395,
+        402,
+        410,
+        420,
+        433,
+        434,
+        444,
+        459,
+        463,
+        466,
+        470,
+        482,
+        500,
+        503,
+        504,
+        505,
+        508,
+        511,
+        511,
+        516,
+        517,
+        518,
+        530,
+        532,
+        545,
+        554,
+        555,
+        557,
+        558
+      ],
+      "osrm": [
+        266,
+        401,
+        427,
+        430
+      ],
+      "google": [
+        310,
+        332,
+        433,
+        460
+      ]
+    }
   },
   "privacy": {
     "requests": {

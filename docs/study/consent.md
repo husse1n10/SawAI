@@ -28,6 +28,8 @@ phone. Final-year project, B.Eng. Software Engineering, Antonine University.
   move and every 30 seconds when you don't. These locations stay **on your
   phone**, in SawAI's own storage. From them it works out your places (home,
   campus) and your drives.
+- It also keeps your phone's battery level every 5 minutes while recording, to
+  measure how much battery it uses.
 - I never receive your locations, place names or the times you drive.
 
 ### What leaves your phone
@@ -48,9 +50,10 @@ Like any website, these services also see your internet address.
 ### What I receive
 
 Only the **study report**, a file you see in full on your phone before you
-choose to share it. It holds counts and minutes: how many days were recorded,
-how far off the drive-time estimates were, how many suggestions you got and
-what you answered. It has no locations, no place names and no times of day.
+choose to share it. It holds counts, durations and battery use: how many days
+were recorded, how far off the drive-time estimates were, how many suggestions
+you got and what you answered, how fast answers came, and how much battery the
+phone used while recording. It has no locations, no place names and no times of day.
 Your questions are in it only if you tick the box, and then only in the
 replaced form (P1, T1).
 
@@ -121,6 +124,8 @@ Researcher: _________________ Signature: ______________ Date: __________
 - أثناء التسجيل، يحفظ SawAI موقع هاتفك كل 10 ثوانٍ وأنت تتحرّك، وكل 30
   ثانية وأنت متوقّف. تبقى هذه المواقع **على هاتفك**، في مساحة التخزين
   الخاصة بـ SawAI. ومنها يستنتج أماكنك (البيت، الجامعة) ورحلاتك.
+- ويحفظ أيضًا مستوى بطارية هاتفك كل 5 دقائق أثناء التسجيل، لقياس ما يستهلكه
+  من البطارية.
 - لا أتلقّى أبدًا مواقعك ولا أسماء أماكنك ولا أوقات قيادتك.
 
 ### ما الذي يخرج من هاتفك
@@ -139,8 +144,9 @@ Researcher: _________________ Signature: ______________ Date: __________
 ### ما الذي أتلقّاه
 
 **تقرير الدراسة** فقط، وهو ملف تراه كاملًا على هاتفك قبل أن تقرّر إرساله.
-يحتوي على أعداد ودقائق: كم يومًا سُجّل، وكم أخطأت تقديرات مدة الرحلات، وكم
-اقتراحًا تلقّيت وبماذا أجبت. لا يحتوي على مواقع ولا أسماء أماكن ولا أوقات
+يحتوي على أعداد ومُدد واستهلاك البطارية: كم يومًا سُجّل، وكم أخطأت تقديرات مدة
+الرحلات، وكم اقتراحًا تلقّيت وبماذا أجبت، وسرعة الإجابات، وكم استهلك الهاتف من
+البطارية أثناء التسجيل. لا يحتوي على مواقع ولا أسماء أماكن ولا أوقات
 من اليوم. ولا تكون أسئلتك فيه إلا إذا اخترت ذلك، وبالصيغة المستبدلة فقط
 (P1، T1).
 

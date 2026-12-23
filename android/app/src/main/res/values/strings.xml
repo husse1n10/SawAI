@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only for notifications shown while no Flutter code runs (RecordingGuard.kt).
+     Everything else the user reads is in lib/l10n/strings.dart. -->
+<resources>
+    <string name="recording_channel">Recording problems</string>
+    <string name="recording_stopped">SawAI isn’t recording</string>
+    <string name="recording_phone_restarted">Your phone restarted. Tap to start recording again.</string>
+    <string name="recording_app_updated">SawAI was updated. Tap to start recording again.</string>
+    <string name="recording_closed">Your phone closed SawAI. Tap to start recording again.</string>
+    <string name="recording_keep_off">Keep it off</string>
+    <string name="recording_paused">SawAI can’t record</string>
+    <string name="recording_location_off">Location is turned off on this phone. Tap to turn it on.</string>
+</resources>

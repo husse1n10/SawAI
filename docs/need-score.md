@@ -15,6 +15,9 @@ dismissals to count, before SawAI stays silent, defers or speaks.
 
 Look at the last 8 weeks of drives that left the same place, within 60 minutes
 of the usual departure, on the weekdays the stop happens on. One entry per day.
+Start at the first day with the stop: earlier days say nothing about a habit
+that didn't exist yet. (Added after the first O5 run, see
+[baselines.md](baselines.md).)
 
     weight = 0.5 ^ (age in days / 28)
     score  = (weights of days with the stop + 1)
@@ -48,7 +51,8 @@ useful?": the driver may not have seen it.
 ## Baseline
 
 `SuggestRule.fixed` is the first rule, unchanged. The replay runs either one
-over the same days, which is the "fixed-rule" side of objective O5.
+over the same days, which is the "fixed-rule" side of objective O5. The
+comparison, with map-only, is in [baselines.md](baselines.md).
 
 ## What the simulations show
 
@@ -59,6 +63,9 @@ over the same days, which is the "fixed-rule" side of objective O5.
   one loses out: P06 had stopped on 4 of 7 similar days (55%), so two
   suggestions they would have followed were deferred. That is the price of the
   60% bar.
+- Over 100 simulated drivers, SawAI interrupts 2.0 times in ten weeks and the
+  fixed rule 6.8, but it notifies about 47% of the wanted stops and the fixed
+  rule about 59% ([baselines.md](baselines.md)).
 
 ## Still a guess
 

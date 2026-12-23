@@ -19,10 +19,13 @@ import '../drive/route_time.dart';
 import '../home/now.dart' as home;
 import '../home/views.dart';
 import '../learn/learned.dart';
+import '../learn/places.dart';
 import '../learn/routines.dart';
+import '../learn/schedule.dart';
 import '../stops/corridor.dart';
 import '../stops/offers.dart';
 import '../stops/poi.dart';
+import '../study/battery.dart';
 import '../study/recording.dart';
 import '../study/records.dart';
 import '../study/report.dart';
@@ -32,6 +35,7 @@ import '../suggest/replay.dart';
 import '../suggest/views.dart';
 import '../voice/voice.dart';
 import 'logger_service.dart';
+import 'recording_guard.dart' as guard;
 import 'store.dart';
 
 enum StartResult { ok, locationOff, denied, failed }
@@ -80,6 +84,7 @@ class LoggerRepo {
   /// understanding on, only the redacted question goes to the server, which
   /// says what kind of question it is; the answer is still worked out here.
   Future<AskReply> ask(String text, {required bool arabic}) async {
+    final watch = Stopwatch()..start();
     final now = DateTime.now();
     final midnight = _midnight();
     final store = await TripStore.open();
@@ -100,37 +105,41 @@ class LoggerRepo {
     }
     parsed ??= parseLocally(r, now: now);
     final question = resolve(parsed, r, learned);
-    // In study mode, the redacted question and how it was understood.
+
+    final here = homeNow.place;
+    final answered = answer(
+      question,
+      AskContext(
+        now: now,
+        home: homeNow,
+        learned: learned,
+        data: data,
+        estimates: await store.estimates(),
+        homeBy: await homeBy(),
+        timeline: await store.timeline(midnight),
+        sentToday: await store.sentCount(since: midnight),
+        sentTotal: await store.sentCount(),
+        pois: await _pois(store),
+        paths: await _paths(store, data, learned, here),
+        offers: await _offers(store),
+        downloads: await downloadsOn(),
+      ),
+    );
+    watch.stop();
+    // In study mode, the redacted question, how it was understood, and how
+    // long the driver waited.
     final askId = await studyCode() == null
         ? null
         : await store.logAsk(
-            AskRecord(at: now, redacted: r.text, ask: question.ask.name, source: source),
+            AskRecord(
+              at: now,
+              redacted: r.text,
+              ask: question.ask.name,
+              source: source,
+              took: watch.elapsed,
+            ),
           );
-
-    final here = homeNow.place;
-    return AskReply(
-      askId: askId,
-      answer(
-        question,
-        AskContext(
-          now: now,
-          home: homeNow,
-          learned: learned,
-          data: data,
-          estimates: await store.estimates(),
-          homeBy: await homeBy(),
-          timeline: await store.timeline(midnight),
-          sentToday: await store.sentCount(since: midnight),
-          sentTotal: await store.sentCount(),
-          pois: await _pois(store),
-          paths: await _paths(store, data, learned, here),
-          offers: await _offers(store),
-          downloads: await downloadsOn(),
-        ),
-      ),
-      learned: learned,
-      sent: sent,
-    );
+    return AskReply(answered, askId: askId, learned: learned, sent: sent);
   }
 
   /// "Did this answer your question?", in study mode.
@@ -155,11 +164,14 @@ class LoggerRepo {
     final estimates = await store.estimates();
     final goal = await homeBy();
     final suggestions = await store.suggestions();
+    final sessions = await store.sessions();
     return StudyDraft(
       participant: await studyCode() ?? '',
+      platform: Platform.operatingSystem,
       made: now,
+      battery: batteryUse(await store.battery(), sessions),
       recording: recordingStats(
-        await store.sessions(),
+        sessions,
         await store.fixTimes(),
         running: await isRunning(),
         now: now,
@@ -174,6 +186,7 @@ class LoggerRepo {
       settings: {
         'suggestions': await suggestionsOn(),
         'homeBy': goal != null,
+        'schedule': !data.schedule.isEmpty,
         'onlineEstimates': await onlineEstimates(),
         'askOnline': await askOnline(),
         'downloads': await downloadsOn(),
@@ -340,6 +353,7 @@ class LoggerRepo {
       suggestionsOn: await suggestionsOn(),
       readAloud: await readAloud(),
       studyCode: await studyCode(),
+      classes: (await (await TripStore.open()).schedule()).classes.length,
       granted: {
         if (location == LocationPermission.whileInUse || location == LocationPermission.always)
           Perm.location,
@@ -350,6 +364,21 @@ class LoggerRepo {
       },
     );
   }
+
+  Future<ScheduleView> scheduleView() async {
+    final data = await (await TripStore.open()).learnData();
+    final kinds = Learned.from(data, DateTime.now()).kinds;
+    return ScheduleView(
+      schedule: data.schedule,
+      campusKnown: kinds.containsValue(PlaceKind.campus),
+    );
+  }
+
+  Future<void> saveClass(ClassTime c) async => (await TripStore.open()).saveClass(c);
+
+  Future<void> removeClass(int id) async => (await TripStore.open()).removeClass(id);
+
+  Future<void> removeClasses() async => (await TripStore.open()).removeClasses();
 
   /// Asks Android for [p], or opens the app's settings once it can't ask.
   Future<void> askPermission(Perm p) async {
@@ -497,6 +526,9 @@ class LoggerRepo {
   }
 
   Future<void> stop() => LoggerControl.stop();
+
+  /// Whether the app was opened from the "SawAI isn't recording" reminder.
+  Future<bool> takeStartRequest() => guard.takeStartRequest();
 
   Future<void> openLocationSettings() => Geolocator.openLocationSettings();
 

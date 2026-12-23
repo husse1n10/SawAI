@@ -5,6 +5,7 @@ import '../l10n/strings.dart';
 import '../theme/app_theme.dart';
 import '../trips/logger_repo.dart';
 import '../widgets/common.dart';
+import 'schedule_screen.dart';
 import 'study_screen.dart';
 
 /// Language, suggestions and the goal, and each permission with why it's
@@ -135,6 +136,21 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
                                 onTap: () => _change(() => widget.repo.setHomeBy(null)),
                                 chevron: false,
                               ),
+                            ListRow(
+                              title: context.tr(S.schedule),
+                              subtitle: context.tr(S.scheduleSub),
+                              trailing: _Value(
+                                context.tr(v.classes == 0 ? S.noClasses : S.classCount(v.classes)),
+                              ),
+                              onTap: () async {
+                                await Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => ScheduleScreen(repo: widget.repo),
+                                  ),
+                                );
+                                await _change(() async {});
+                              },
+                            ),
                           ],
                         ),
                         const SizedBox(height: Gap.xxl),

@@ -18,6 +18,20 @@
 
 Days: days with at least one stop recorded. A session ends unexpectedly when Android stops the app without it being turned off.
 
+### Battery while recording (O5) (SIMULATED)
+
+| Participant | Platform | Parked (h) | Drain parked (%/h) | Moving (h) | Drain moving (%/h) | On a charger (h) |
+|:--|--:|--:|--:|--:|--:|--:|
+| P01 | android | 538.8 | 1.0 | 68.2 | 4.9 | 252.9 |
+| P02 | android | 580.8 | 1.0 | 26.2 | 5.2 | 252.9 |
+| P03 | android | 564.7 | 1.0 | 42.3 | 4.9 | 252.9 |
+| P04 | android | 579.7 | 1.0 | 26.4 | 5.1 | 252.8 |
+| P05 | android | 571.8 | 1.0 | 35.2 | 5.0 | 252.9 |
+| P06 | android | 546.0 | 1.0 | 60.7 | 4.9 | 252.9 |
+| **Median** | **–** | **568.2** | **1.0** | **38.8** | **5.0** | **252.9** |
+
+The whole phone while SawAI records, off the charger, not SawAI alone: Android does not tell an app its own share. That share, from Android's battery screen, is in the questionnaire table. Moving includes the first 4 minutes of each stop, before it is confirmed. No rate for under an hour.
+
 ### What SawAI learned (RQ1) (SIMULATED)
 
 | Participant | Places | Home found | Campus/work found | Routines | Right | Wrong | Not checked |
@@ -84,6 +98,20 @@ Each day is replayed with only what was known before it.
 | **Total** | **39** | **23** | **15** | **1** | **5** | **20** | **11** | **8** | **5/6** |
 
 Fell back: the server did not answer, so the phone parsed the question.
+
+### Response times (O5) (SIMULATED)
+
+| What | Platform | Times | Median (ms) | 90th percentile (ms) | Longest (ms) |
+|:--|--:|--:|--:|--:|--:|
+| Answer: on the phone | android | 23 | 140 | 166 | 167 |
+| Answer: online | android | 15 | 870 | 1121 | 1365 |
+| Answer: online, then the phone | android | 1 | 7392 | 7392 | 7392 |
+| Request: Ask | android | 15 | 901 | 1198 | 1220 |
+| Request: OSRM | android | 34 | 410 | 519 | 555 |
+| Request: Google | android | 10 | 470 | 550 | 553 |
+| Request: Google, traffic | android | 130 | 404 | 532 | 558 |
+
+Answer: from sending a question to Ask SawAI until its answer is ready, including any request. Request: one call to a service, only if it worked; failures are counted in the privacy table.
 
 ### What left the phone (RQ4) (SIMULATED)
 

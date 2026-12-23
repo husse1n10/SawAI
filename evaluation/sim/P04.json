@@ -1,8 +1,9 @@
 {
   "simulated": true,
-  "schema": 2,
-  "app": "0.8",
+  "schema": 3,
+  "app": "0.9",
   "participant": "P04",
+  "platform": "android",
   "made": "2027-04-05",
   "recording": {
     "days": 29,
@@ -13,6 +14,13 @@
     "gaps": 15,
     "gapMinutes": 332.0,
     "lostAfterKillMinutes": 8658.0
+  },
+  "battery": {
+    "parkedHours": 579.7,
+    "parkedPercent": 578,
+    "movingHours": 26.4,
+    "movingPercent": 135,
+    "pluggedInHours": 252.8
   },
   "learning": {
     "places": 4,
@@ -154,6 +162,25 @@
       "notRated": 1
     },
     "questionsIncluded": false
+  },
+  "responseMs": {
+    "ask": {
+      "local": [
+        80,
+        98,
+        159
+      ]
+    },
+    "requests": {
+      "osrm": [
+        267,
+        351,
+        402,
+        419,
+        456,
+        500
+      ]
+    }
   },
   "privacy": {
     "requests": {

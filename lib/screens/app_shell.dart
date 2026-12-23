@@ -47,6 +47,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     widget.repo.listen(_onData);
     _refresh();
+    _startIfAsked();
     // Keeps "still here", the next drive and the quiet reason current.
     _tick = Timer.periodic(const Duration(seconds: 30), (_) => _refresh());
   }
@@ -61,13 +62,18 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _refresh();
+    if (state != AppLifecycleState.resumed) return;
+    _refresh();
+    _startIfAsked();
   }
 
   void _onData(Object data) {
     if (data is! Map) return;
     final s = data[LoggerMsg.state];
-    if (s is String && s != _live.state && mounted) _set(state: s);
+    if (s is String && s != _live.state && mounted) {
+      final off = s == LoggerMsg.locationOff;
+      _set(state: s, problem: off ? StartProblem.locationOff : null, clear: !off);
+    }
     // A suggestion was made or answered from the notification.
     if (data.containsKey(LoggerMsg.suggestion)) {
       _refresh();
@@ -92,7 +98,17 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   Future<void> _refresh() async {
     _lastRefresh = DateTime.now();
     final running = await widget.repo.isRunning();
-    if (mounted) _set(running: running, clear: running);
+    if (!mounted) return;
+    // While recording, the only problem left is location being off.
+    _set(running: running, clear: running && _live.state != LoggerMsg.locationOff);
+  }
+
+  /// Opened from the "SawAI isn't recording" reminder: start again.
+  Future<void> _startIfAsked() async {
+    if (!await widget.repo.takeStartRequest()) return;
+    final running = await widget.repo.isRunning();
+    if (!mounted || running) return;
+    await _toggle();
   }
 
   Future<void> _toggle() async {

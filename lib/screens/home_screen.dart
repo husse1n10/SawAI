@@ -7,6 +7,7 @@ import '../learn/learned.dart';
 import '../suggest/record.dart';
 import '../theme/app_theme.dart';
 import '../trips/logger_repo.dart';
+import '../trips/logger_service.dart';
 import '../widgets/buttons.dart';
 import '../widgets/common.dart';
 import 'parts.dart';
@@ -112,7 +113,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final now = _v.now;
+    // With the phone's location off, where the driver is now is unknown.
+    final now = widget.live.state == LoggerMsg.locationOff && widget.live.running
+        ? HomeNow(activity: Activity.off, homeBy: _v.now.homeBy)
+        : _v.now;
     final l = _v.learned;
     final live = widget.live;
     final active = _v.cards.active;
@@ -161,12 +165,10 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: Gap.xl),
               if (!live.running) ...[
                 _OffCard(busy: live.busy, onStart: widget.onToggle),
-                if (live.problem case final p?) ...[
-                  const SizedBox(height: Gap.s),
-                  ProblemNote(problem: p, onOpen: widget.onFix),
-                ],
-                gap,
+                const SizedBox(height: Gap.s),
               ],
+              if (live.problem case final p?) ProblemNote(problem: p, onOpen: widget.onFix),
+              if (!live.running || live.problem != null) gap,
               if (active != null) ...[
                 SuggestionCard(
                   suggestion: active,
@@ -259,13 +261,16 @@ class _TripCard extends StatelessWidget {
       ),
     );
     void spare(int place, DateTime at) {
-      final d = now.spare(place, at);
-      if (d == null) return;
-      final late = d.isNegative;
-      line(
-        context.tr(late ? S.afterGoal(-d) : S.beforeGoal(d)),
-        color: late ? AppColors.redInk : AppColors.greenInk,
-      );
+      void show(Duration? d, Bi Function(Duration) before, Bi Function(Duration) after) {
+        if (d == null) return;
+        line(
+          context.tr(d.isNegative ? after(-d) : before(d)),
+          color: d.isNegative ? AppColors.redInk : AppColors.greenInk,
+        );
+      }
+
+      show(now.spare(place, at), S.beforeGoal, S.afterGoal);
+      show(now.classSpare(place, at), S.beforeClass, S.afterClassStarts);
     }
 
     final String head;
@@ -296,7 +301,19 @@ class _TripCard extends StatelessWidget {
     } else if (next != null) {
       final leg = next.leg;
       head = context.tr(leg == null ? S.driveTimeUnknown : S.duration(leg.duration));
-      line(context.tr(S.toPlaceUsually(learned.label(next.to), clockAt(next.usual))));
+      final to = learned.label(next.to), usual = clockAt(next.usual);
+      if (next.due case final due?) {
+        line(context.tr(S.toClassAt(to, clockAt(due))));
+        final latest = next.latest;
+        if (latest != null) line(context.tr(S.leaveBy(clockAt(latest))), color: AppColors.ink);
+        if (next.usual != latest) line(context.tr(S.usuallyLeaveAt(usual)));
+      } else {
+        line(
+          context.tr(
+            next.afterClass ? S.toPlaceAfterClass(to, usual) : S.toPlaceUsually(to, usual),
+          ),
+        );
+      }
       if (next.arriveAt case final arrive?) {
         line(context.tr(S.arriveAround(clockAt(arrive))));
         spare(next.to, arrive);

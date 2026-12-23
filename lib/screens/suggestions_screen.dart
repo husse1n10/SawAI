@@ -173,7 +173,7 @@ class _SuggestionsScreenState extends State<SuggestionsScreen> {
   Widget _replay(BuildContext context, SuggestionsView v) {
     final r = v.replay;
     final unsure = r.quiet[QuietReason.unsure] ?? 0;
-    final late = r.quiet[QuietReason.wouldBeLate] ?? 0;
+    final late = (r.quiet[QuietReason.wouldBeLate] ?? 0) + (r.quiet[QuietReason.lateForClass] ?? 0);
     final lowNeed = r.quiet[QuietReason.lowNeed] ?? 0;
     final error = r.typicalArrivalError;
     final lines = [

@@ -1,5 +1,7 @@
 package app.sawai.sawai
 
+import android.content.Intent
+import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -10,12 +12,34 @@ import java.util.Locale
  * Hosts the app, and reads text aloud for it ("sawai/voice"). Only voices
  * installed on the phone are used: a voice that needs the network would send
  * the text to the speech engine's server.
+ *
+ * Also passes on a tap on the "SawAI isn't recording" reminder ("sawai/recording").
  */
 class MainActivity : FlutterActivity() {
     private var tts: TextToSpeech? = null
     private var ready = false
     private var failed = false
     private val waiting = mutableListOf<() -> Unit>()
+    private var startAsked = false
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) noteStart(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        noteStart(intent)
+    }
+
+    // Reopening the app from the recent apps list repeats the old intent, and
+    // that isn't a tap on the reminder.
+    private fun noteStart(intent: Intent) {
+        val repeated = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if (intent.getBooleanExtra(RecordingGuard.EXTRA_START, false) && !repeated) {
+            startAsked = true
+        }
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -32,6 +56,18 @@ class MainActivity : FlutterActivity() {
                         result.success(null)
                     }
                     else -> result.notImplemented()
+                }
+            }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "sawai/recording")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "takeStart") {
+                    // Other apps can open this one with the same extra. They can
+                    // only resume a recording the driver had turned on.
+                    val start = startAsked && RecordingGuard.stoppedByItself(this)
+                    startAsked = false
+                    result.success(start)
+                } else {
+                    result.notImplemented()
                 }
             }
     }

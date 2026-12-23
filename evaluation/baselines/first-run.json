@@ -1,0 +1,7709 @@
+{
+ "simulated": true,
+ "weeks": 10,
+ "halfLifeDays": 28,
+ "speakFrom": 0.6,
+ "deferFrom": 0.4,
+ "drivers": [
+  {
+   "kind": "weekly",
+   "driver": 1,
+   "stops": 10,
+   "fixed": {
+    "acted": 7,
+    "unwanted": 0,
+    "kept": 7,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 7,
+    "unwanted": 0,
+    "kept": 7,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 7,
+     "unwanted": 0,
+     "kept": 7,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "14/0.6": {
+     "acted": 7,
+     "unwanted": 0,
+     "kept": 7,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "14/0.7": {
+     "acted": 7,
+     "unwanted": 0,
+     "kept": 7,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "28/0.5": {
+     "acted": 7,
+     "unwanted": 0,
+     "kept": 7,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "28/0.7": {
+     "acted": 7,
+     "unwanted": 0,
+     "kept": 7,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.5": {
+     "acted": 7,
+     "unwanted": 0,
+     "kept": 7,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.6": {
+     "acted": 7,
+     "unwanted": 0,
+     "kept": 7,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.7": {
+     "acted": 7,
+     "unwanted": 0,
+     "kept": 7,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    }
+   }
+  },
+  {
+   "kind": "weekly",
+   "driver": 2,
+   "stops": 10,
+   "fixed": {
+    "acted": 7,
+    "unwanted": 0,
+    "kept": 7,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 7,
+    "unwanted": 0,
+    "kept": 7,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 7,
+     "unwanted": 0,
+     "kept": 7,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "14/0.6": {
+     "acted": 7,
+     "unwanted": 0,
+     "kept": 7,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "14/0.7": {
+     "acted": 7,
+     "unwanted": 0,
+     "kept": 7,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "28/0.5": {
+     "acted": 7,
+     "unwanted": 0,
+     "kept": 7,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "28/0.7": {
+     "acted": 7,
+     "unwanted": 0,
+     "kept": 7,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.5": {
+     "acted": 7,
+     "unwanted": 0,
+     "kept": 7,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.6": {
+     "acted": 7,
+     "unwanted": 0,
+     "kept": 7,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.7": {
+     "acted": 7,
+     "unwanted": 0,
+     "kept": 7,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    }
+   }
+  },
+  {
+   "kind": "weekly",
+   "driver": 3,
+   "stops": 8,
+   "fixed": {
+    "acted": 5,
+    "unwanted": 2,
+    "kept": 5,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 3,
+    "unwanted": 2,
+    "kept": 3,
+    "cardsWanted": 2,
+    "cardsUnwanted": 0
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 4,
+     "unwanted": 2,
+     "kept": 4,
+     "cardsWanted": 1,
+     "cardsUnwanted": 0
+    },
+    "14/0.6": {
+     "acted": 3,
+     "unwanted": 2,
+     "kept": 3,
+     "cardsWanted": 2,
+     "cardsUnwanted": 0
+    },
+    "14/0.7": {
+     "acted": 0,
+     "unwanted": 2,
+     "kept": 0,
+     "cardsWanted": 5,
+     "cardsUnwanted": 0
+    },
+    "28/0.5": {
+     "acted": 5,
+     "unwanted": 2,
+     "kept": 5,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "28/0.7": {
+     "acted": 1,
+     "unwanted": 2,
+     "kept": 1,
+     "cardsWanted": 4,
+     "cardsUnwanted": 0
+    },
+    "56/0.5": {
+     "acted": 5,
+     "unwanted": 2,
+     "kept": 5,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.6": {
+     "acted": 4,
+     "unwanted": 2,
+     "kept": 4,
+     "cardsWanted": 1,
+     "cardsUnwanted": 0
+    },
+    "56/0.7": {
+     "acted": 1,
+     "unwanted": 2,
+     "kept": 1,
+     "cardsWanted": 4,
+     "cardsUnwanted": 0
+    }
+   }
+  },
+  {
+   "kind": "weekly",
+   "driver": 4,
+   "stops": 9,
+   "fixed": {
+    "acted": 6,
+    "unwanted": 1,
+    "kept": 6,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 5,
+    "unwanted": 1,
+    "kept": 5,
+    "cardsWanted": 1,
+    "cardsUnwanted": 0
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 6,
+     "unwanted": 1,
+     "kept": 6,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "14/0.6": {
+     "acted": 4,
+     "unwanted": 1,
+     "kept": 4,
+     "cardsWanted": 2,
+     "cardsUnwanted": 0
+    },
+    "14/0.7": {
+     "acted": 3,
+     "unwanted": 1,
+     "kept": 3,
+     "cardsWanted": 3,
+     "cardsUnwanted": 0
+    },
+    "28/0.5": {
+     "acted": 6,
+     "unwanted": 1,
+     "kept": 6,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "28/0.7": {
+     "acted": 3,
+     "unwanted": 1,
+     "kept": 3,
+     "cardsWanted": 3,
+     "cardsUnwanted": 0
+    },
+    "56/0.5": {
+     "acted": 6,
+     "unwanted": 1,
+     "kept": 6,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.6": {
+     "acted": 6,
+     "unwanted": 1,
+     "kept": 6,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.7": {
+     "acted": 3,
+     "unwanted": 1,
+     "kept": 3,
+     "cardsWanted": 3,
+     "cardsUnwanted": 0
+    }
+   }
+  },
+  {
+   "kind": "weekly",
+   "driver": 5,
+   "stops": 10,
+   "fixed": {
+    "acted": 7,
+    "unwanted": 0,
+    "kept": 7,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 7,
+    "unwanted": 0,
+    "kept": 7,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 7,
+     "unwanted": 0,
+     "kept": 7,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "14/0.6": {
+     "acted": 7,
+     "unwanted": 0,
+     "kept": 7,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "14/0.7": {
+     "acted": 7,
+     "unwanted": 0,
+     "kept": 7,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "28/0.5": {
+     "acted": 7,
+     "unwanted": 0,
+     "kept": 7,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "28/0.7": {
+     "acted": 7,
+     "unwanted": 0,
+     "kept": 7,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.5": {
+     "acted": 7,
+     "unwanted": 0,
+     "kept": 7,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.6": {
+     "acted": 7,
+     "unwanted": 0,
+     "kept": 7,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.7": {
+     "acted": 7,
+     "unwanted": 0,
+     "kept": 7,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    }
+   }
+  },
+  {
+   "kind": "weekly",
+   "driver": 6,
+   "stops": 9,
+   "fixed": {
+    "acted": 6,
+    "unwanted": 1,
+    "kept": 6,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 5,
+    "unwanted": 1,
+    "kept": 5,
+    "cardsWanted": 1,
+    "cardsUnwanted": 0
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 5,
+     "unwanted": 1,
+     "kept": 5,
+     "cardsWanted": 1,
+     "cardsUnwanted": 0
+    },
+    "14/0.6": {
+     "acted": 4,
+     "unwanted": 1,
+     "kept": 4,
+     "cardsWanted": 2,
+     "cardsUnwanted": 0
+    },
+    "14/0.7": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 4,
+     "cardsUnwanted": 0
+    },
+    "28/0.5": {
+     "acted": 6,
+     "unwanted": 1,
+     "kept": 6,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "28/0.7": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 4,
+     "cardsUnwanted": 0
+    },
+    "56/0.5": {
+     "acted": 6,
+     "unwanted": 1,
+     "kept": 6,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.6": {
+     "acted": 6,
+     "unwanted": 1,
+     "kept": 6,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.7": {
+     "acted": 3,
+     "unwanted": 1,
+     "kept": 3,
+     "cardsWanted": 3,
+     "cardsUnwanted": 0
+    }
+   }
+  },
+  {
+   "kind": "weekly",
+   "driver": 7,
+   "stops": 10,
+   "fixed": {
+    "acted": 7,
+    "unwanted": 0,
+    "kept": 7,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 7,
+    "unwanted": 0,
+    "kept": 7,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 7,
+     "unwanted": 0,
+     "kept": 7,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "14/0.6": {
+     "acted": 7,
+     "unwanted": 0,
+     "kept": 7,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "14/0.7": {
+     "acted": 7,
+     "unwanted": 0,
+     "kept": 7,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "28/0.5": {
+     "acted": 7,
+     "unwanted": 0,
+     "kept": 7,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "28/0.7": {
+     "acted": 7,
+     "unwanted": 0,
+     "kept": 7,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.5": {
+     "acted": 7,
+     "unwanted": 0,
+     "kept": 7,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.6": {
+     "acted": 7,
+     "unwanted": 0,
+     "kept": 7,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.7": {
+     "acted": 7,
+     "unwanted": 0,
+     "kept": 7,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    }
+   }
+  },
+  {
+   "kind": "weekly",
+   "driver": 8,
+   "stops": 7,
+   "fixed": {
+    "acted": 4,
+    "unwanted": 3,
+    "kept": 4,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 4,
+    "unwanted": 2,
+    "kept": 4,
+    "cardsWanted": 0,
+    "cardsUnwanted": 1
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 4,
+     "unwanted": 2,
+     "kept": 4,
+     "cardsWanted": 0,
+     "cardsUnwanted": 1
+    },
+    "14/0.6": {
+     "acted": 4,
+     "unwanted": 1,
+     "kept": 4,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "14/0.7": {
+     "acted": 4,
+     "unwanted": 1,
+     "kept": 4,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "28/0.5": {
+     "acted": 4,
+     "unwanted": 3,
+     "kept": 4,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "28/0.7": {
+     "acted": 4,
+     "unwanted": 1,
+     "kept": 4,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "56/0.5": {
+     "acted": 4,
+     "unwanted": 3,
+     "kept": 4,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.6": {
+     "acted": 4,
+     "unwanted": 3,
+     "kept": 4,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.7": {
+     "acted": 4,
+     "unwanted": 2,
+     "kept": 4,
+     "cardsWanted": 0,
+     "cardsUnwanted": 1
+    }
+   }
+  },
+  {
+   "kind": "weekly",
+   "driver": 9,
+   "stops": 7,
+   "fixed": {
+    "acted": 4,
+    "unwanted": 1,
+    "kept": 4,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 2,
+    "unwanted": 0,
+    "kept": 2,
+    "cardsWanted": 2,
+    "cardsUnwanted": 1
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 3,
+     "unwanted": 1,
+     "kept": 3,
+     "cardsWanted": 1,
+     "cardsUnwanted": 0
+    },
+    "14/0.6": {
+     "acted": 2,
+     "unwanted": 0,
+     "kept": 2,
+     "cardsWanted": 2,
+     "cardsUnwanted": 1
+    },
+    "14/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 4,
+     "cardsUnwanted": 1
+    },
+    "28/0.5": {
+     "acted": 3,
+     "unwanted": 1,
+     "kept": 3,
+     "cardsWanted": 1,
+     "cardsUnwanted": 0
+    },
+    "28/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 4,
+     "cardsUnwanted": 1
+    },
+    "56/0.5": {
+     "acted": 3,
+     "unwanted": 1,
+     "kept": 3,
+     "cardsWanted": 1,
+     "cardsUnwanted": 0
+    },
+    "56/0.6": {
+     "acted": 2,
+     "unwanted": 0,
+     "kept": 2,
+     "cardsWanted": 2,
+     "cardsUnwanted": 1
+    },
+    "56/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 4,
+     "cardsUnwanted": 1
+    }
+   }
+  },
+  {
+   "kind": "weekly",
+   "driver": 10,
+   "stops": 10,
+   "fixed": {
+    "acted": 7,
+    "unwanted": 0,
+    "kept": 7,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 7,
+    "unwanted": 0,
+    "kept": 7,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 7,
+     "unwanted": 0,
+     "kept": 7,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "14/0.6": {
+     "acted": 7,
+     "unwanted": 0,
+     "kept": 7,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "14/0.7": {
+     "acted": 7,
+     "unwanted": 0,
+     "kept": 7,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "28/0.5": {
+     "acted": 7,
+     "unwanted": 0,
+     "kept": 7,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "28/0.7": {
+     "acted": 7,
+     "unwanted": 0,
+     "kept": 7,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.5": {
+     "acted": 7,
+     "unwanted": 0,
+     "kept": 7,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.6": {
+     "acted": 7,
+     "unwanted": 0,
+     "kept": 7,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.7": {
+     "acted": 7,
+     "unwanted": 0,
+     "kept": 7,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    }
+   }
+  },
+  {
+   "kind": "daily",
+   "driver": 1,
+   "stops": 48,
+   "fixed": {
+    "acted": 39,
+    "unwanted": 2,
+    "kept": 38,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 39,
+    "unwanted": 2,
+    "kept": 38,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 39,
+     "unwanted": 2,
+     "kept": 38,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "14/0.6": {
+     "acted": 39,
+     "unwanted": 2,
+     "kept": 38,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "14/0.7": {
+     "acted": 38,
+     "unwanted": 2,
+     "kept": 38,
+     "cardsWanted": 1,
+     "cardsUnwanted": 0
+    },
+    "28/0.5": {
+     "acted": 39,
+     "unwanted": 2,
+     "kept": 38,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "28/0.7": {
+     "acted": 38,
+     "unwanted": 2,
+     "kept": 38,
+     "cardsWanted": 1,
+     "cardsUnwanted": 0
+    },
+    "56/0.5": {
+     "acted": 39,
+     "unwanted": 2,
+     "kept": 38,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.6": {
+     "acted": 39,
+     "unwanted": 2,
+     "kept": 38,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.7": {
+     "acted": 38,
+     "unwanted": 2,
+     "kept": 38,
+     "cardsWanted": 1,
+     "cardsUnwanted": 0
+    }
+   }
+  },
+  {
+   "kind": "daily",
+   "driver": 2,
+   "stops": 47,
+   "fixed": {
+    "acted": 38,
+    "unwanted": 3,
+    "kept": 38,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 38,
+    "unwanted": 3,
+    "kept": 38,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 38,
+     "unwanted": 3,
+     "kept": 38,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "14/0.6": {
+     "acted": 38,
+     "unwanted": 3,
+     "kept": 38,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "14/0.7": {
+     "acted": 36,
+     "unwanted": 3,
+     "kept": 36,
+     "cardsWanted": 2,
+     "cardsUnwanted": 0
+    },
+    "28/0.5": {
+     "acted": 38,
+     "unwanted": 3,
+     "kept": 38,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "28/0.7": {
+     "acted": 38,
+     "unwanted": 3,
+     "kept": 38,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.5": {
+     "acted": 38,
+     "unwanted": 3,
+     "kept": 38,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.6": {
+     "acted": 38,
+     "unwanted": 3,
+     "kept": 38,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.7": {
+     "acted": 38,
+     "unwanted": 3,
+     "kept": 38,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    }
+   }
+  },
+  {
+   "kind": "daily",
+   "driver": 3,
+   "stops": 49,
+   "fixed": {
+    "acted": 40,
+    "unwanted": 1,
+    "kept": 40,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 40,
+    "unwanted": 1,
+    "kept": 40,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 40,
+     "unwanted": 1,
+     "kept": 40,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "14/0.6": {
+     "acted": 40,
+     "unwanted": 1,
+     "kept": 40,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "14/0.7": {
+     "acted": 40,
+     "unwanted": 1,
+     "kept": 40,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "28/0.5": {
+     "acted": 40,
+     "unwanted": 1,
+     "kept": 40,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "28/0.7": {
+     "acted": 40,
+     "unwanted": 1,
+     "kept": 40,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.5": {
+     "acted": 40,
+     "unwanted": 1,
+     "kept": 40,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.6": {
+     "acted": 40,
+     "unwanted": 1,
+     "kept": 40,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.7": {
+     "acted": 40,
+     "unwanted": 1,
+     "kept": 40,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    }
+   }
+  },
+  {
+   "kind": "daily",
+   "driver": 4,
+   "stops": 46,
+   "fixed": {
+    "acted": 37,
+    "unwanted": 4,
+    "kept": 37,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 37,
+    "unwanted": 4,
+    "kept": 37,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 37,
+     "unwanted": 4,
+     "kept": 37,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "14/0.6": {
+     "acted": 37,
+     "unwanted": 4,
+     "kept": 37,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "14/0.7": {
+     "acted": 37,
+     "unwanted": 4,
+     "kept": 37,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "28/0.5": {
+     "acted": 37,
+     "unwanted": 4,
+     "kept": 37,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "28/0.7": {
+     "acted": 37,
+     "unwanted": 4,
+     "kept": 37,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.5": {
+     "acted": 37,
+     "unwanted": 4,
+     "kept": 37,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.6": {
+     "acted": 37,
+     "unwanted": 4,
+     "kept": 37,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.7": {
+     "acted": 37,
+     "unwanted": 4,
+     "kept": 37,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    }
+   }
+  },
+  {
+   "kind": "daily",
+   "driver": 5,
+   "stops": 43,
+   "fixed": {
+    "acted": 34,
+    "unwanted": 5,
+    "kept": 33,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 34,
+    "unwanted": 5,
+    "kept": 33,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 34,
+     "unwanted": 5,
+     "kept": 33,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "14/0.6": {
+     "acted": 34,
+     "unwanted": 5,
+     "kept": 33,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "14/0.7": {
+     "acted": 33,
+     "unwanted": 5,
+     "kept": 32,
+     "cardsWanted": 1,
+     "cardsUnwanted": 0
+    },
+    "28/0.5": {
+     "acted": 34,
+     "unwanted": 5,
+     "kept": 33,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "28/0.7": {
+     "acted": 33,
+     "unwanted": 5,
+     "kept": 32,
+     "cardsWanted": 1,
+     "cardsUnwanted": 0
+    },
+    "56/0.5": {
+     "acted": 34,
+     "unwanted": 5,
+     "kept": 33,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.6": {
+     "acted": 34,
+     "unwanted": 5,
+     "kept": 33,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.7": {
+     "acted": 34,
+     "unwanted": 5,
+     "kept": 33,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    }
+   }
+  },
+  {
+   "kind": "daily",
+   "driver": 6,
+   "stops": 44,
+   "fixed": {
+    "acted": 35,
+    "unwanted": 5,
+    "kept": 35,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 35,
+    "unwanted": 5,
+    "kept": 35,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 35,
+     "unwanted": 5,
+     "kept": 35,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "14/0.6": {
+     "acted": 35,
+     "unwanted": 5,
+     "kept": 35,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "14/0.7": {
+     "acted": 35,
+     "unwanted": 5,
+     "kept": 35,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "28/0.5": {
+     "acted": 35,
+     "unwanted": 5,
+     "kept": 35,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "28/0.7": {
+     "acted": 35,
+     "unwanted": 5,
+     "kept": 35,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.5": {
+     "acted": 35,
+     "unwanted": 5,
+     "kept": 35,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.6": {
+     "acted": 35,
+     "unwanted": 5,
+     "kept": 35,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.7": {
+     "acted": 35,
+     "unwanted": 5,
+     "kept": 35,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    }
+   }
+  },
+  {
+   "kind": "daily",
+   "driver": 7,
+   "stops": 44,
+   "fixed": {
+    "acted": 35,
+    "unwanted": 6,
+    "kept": 33,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 35,
+    "unwanted": 6,
+    "kept": 33,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 35,
+     "unwanted": 6,
+     "kept": 33,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "14/0.6": {
+     "acted": 35,
+     "unwanted": 6,
+     "kept": 33,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "14/0.7": {
+     "acted": 25,
+     "unwanted": 5,
+     "kept": 24,
+     "cardsWanted": 10,
+     "cardsUnwanted": 1
+    },
+    "28/0.5": {
+     "acted": 35,
+     "unwanted": 6,
+     "kept": 33,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "28/0.7": {
+     "acted": 29,
+     "unwanted": 6,
+     "kept": 28,
+     "cardsWanted": 6,
+     "cardsUnwanted": 0
+    },
+    "56/0.5": {
+     "acted": 35,
+     "unwanted": 6,
+     "kept": 33,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.6": {
+     "acted": 35,
+     "unwanted": 6,
+     "kept": 33,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.7": {
+     "acted": 31,
+     "unwanted": 6,
+     "kept": 29,
+     "cardsWanted": 4,
+     "cardsUnwanted": 0
+    }
+   }
+  },
+  {
+   "kind": "daily",
+   "driver": 8,
+   "stops": 46,
+   "fixed": {
+    "acted": 37,
+    "unwanted": 4,
+    "kept": 37,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 37,
+    "unwanted": 4,
+    "kept": 37,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 37,
+     "unwanted": 4,
+     "kept": 37,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "14/0.6": {
+     "acted": 37,
+     "unwanted": 4,
+     "kept": 37,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "14/0.7": {
+     "acted": 34,
+     "unwanted": 4,
+     "kept": 34,
+     "cardsWanted": 3,
+     "cardsUnwanted": 0
+    },
+    "28/0.5": {
+     "acted": 37,
+     "unwanted": 4,
+     "kept": 37,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "28/0.7": {
+     "acted": 37,
+     "unwanted": 4,
+     "kept": 37,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.5": {
+     "acted": 37,
+     "unwanted": 4,
+     "kept": 37,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.6": {
+     "acted": 37,
+     "unwanted": 4,
+     "kept": 37,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.7": {
+     "acted": 37,
+     "unwanted": 4,
+     "kept": 37,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    }
+   }
+  },
+  {
+   "kind": "daily",
+   "driver": 9,
+   "stops": 46,
+   "fixed": {
+    "acted": 37,
+    "unwanted": 4,
+    "kept": 37,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 37,
+    "unwanted": 4,
+    "kept": 37,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 37,
+     "unwanted": 4,
+     "kept": 37,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "14/0.6": {
+     "acted": 37,
+     "unwanted": 4,
+     "kept": 37,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "14/0.7": {
+     "acted": 37,
+     "unwanted": 4,
+     "kept": 37,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "28/0.5": {
+     "acted": 37,
+     "unwanted": 4,
+     "kept": 37,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "28/0.7": {
+     "acted": 37,
+     "unwanted": 4,
+     "kept": 37,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.5": {
+     "acted": 37,
+     "unwanted": 4,
+     "kept": 37,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.6": {
+     "acted": 37,
+     "unwanted": 4,
+     "kept": 37,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.7": {
+     "acted": 37,
+     "unwanted": 4,
+     "kept": 37,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    }
+   }
+  },
+  {
+   "kind": "daily",
+   "driver": 10,
+   "stops": 44,
+   "fixed": {
+    "acted": 35,
+    "unwanted": 6,
+    "kept": 35,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 35,
+    "unwanted": 6,
+    "kept": 35,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 35,
+     "unwanted": 6,
+     "kept": 35,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "14/0.6": {
+     "acted": 35,
+     "unwanted": 6,
+     "kept": 35,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "14/0.7": {
+     "acted": 34,
+     "unwanted": 6,
+     "kept": 34,
+     "cardsWanted": 1,
+     "cardsUnwanted": 0
+    },
+    "28/0.5": {
+     "acted": 35,
+     "unwanted": 6,
+     "kept": 35,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "28/0.7": {
+     "acted": 35,
+     "unwanted": 6,
+     "kept": 35,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.5": {
+     "acted": 35,
+     "unwanted": 6,
+     "kept": 35,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.6": {
+     "acted": 35,
+     "unwanted": 6,
+     "kept": 35,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.7": {
+     "acted": 35,
+     "unwanted": 6,
+     "kept": 35,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    }
+   }
+  },
+  {
+   "kind": "twice",
+   "driver": 1,
+   "stops": 16,
+   "fixed": {
+    "acted": 12,
+    "unwanted": 3,
+    "kept": 12,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 11,
+    "unwanted": 3,
+    "kept": 11,
+    "cardsWanted": 1,
+    "cardsUnwanted": 0
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 12,
+     "unwanted": 3,
+     "kept": 12,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "14/0.6": {
+     "acted": 10,
+     "unwanted": 3,
+     "kept": 10,
+     "cardsWanted": 2,
+     "cardsUnwanted": 0
+    },
+    "14/0.7": {
+     "acted": 4,
+     "unwanted": 1,
+     "kept": 4,
+     "cardsWanted": 8,
+     "cardsUnwanted": 2
+    },
+    "28/0.5": {
+     "acted": 12,
+     "unwanted": 3,
+     "kept": 12,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "28/0.7": {
+     "acted": 4,
+     "unwanted": 2,
+     "kept": 4,
+     "cardsWanted": 8,
+     "cardsUnwanted": 1
+    },
+    "56/0.5": {
+     "acted": 12,
+     "unwanted": 3,
+     "kept": 12,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.6": {
+     "acted": 12,
+     "unwanted": 3,
+     "kept": 12,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.7": {
+     "acted": 5,
+     "unwanted": 2,
+     "kept": 5,
+     "cardsWanted": 7,
+     "cardsUnwanted": 1
+    }
+   }
+  },
+  {
+   "kind": "twice",
+   "driver": 2,
+   "stops": 18,
+   "fixed": {
+    "acted": 14,
+    "unwanted": 1,
+    "kept": 14,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 14,
+    "unwanted": 1,
+    "kept": 14,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 14,
+     "unwanted": 1,
+     "kept": 14,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "14/0.6": {
+     "acted": 14,
+     "unwanted": 1,
+     "kept": 14,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "14/0.7": {
+     "acted": 12,
+     "unwanted": 1,
+     "kept": 12,
+     "cardsWanted": 2,
+     "cardsUnwanted": 0
+    },
+    "28/0.5": {
+     "acted": 14,
+     "unwanted": 1,
+     "kept": 14,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "28/0.7": {
+     "acted": 14,
+     "unwanted": 1,
+     "kept": 14,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.5": {
+     "acted": 14,
+     "unwanted": 1,
+     "kept": 14,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.6": {
+     "acted": 14,
+     "unwanted": 1,
+     "kept": 14,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.7": {
+     "acted": 14,
+     "unwanted": 1,
+     "kept": 14,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    }
+   }
+  },
+  {
+   "kind": "twice",
+   "driver": 3,
+   "stops": 15,
+   "fixed": {
+    "acted": 11,
+    "unwanted": 3,
+    "kept": 11,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 9,
+    "unwanted": 3,
+    "kept": 9,
+    "cardsWanted": 2,
+    "cardsUnwanted": 0
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 11,
+     "unwanted": 3,
+     "kept": 11,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "14/0.6": {
+     "acted": 8,
+     "unwanted": 3,
+     "kept": 8,
+     "cardsWanted": 3,
+     "cardsUnwanted": 0
+    },
+    "14/0.7": {
+     "acted": 6,
+     "unwanted": 1,
+     "kept": 6,
+     "cardsWanted": 5,
+     "cardsUnwanted": 2
+    },
+    "28/0.5": {
+     "acted": 11,
+     "unwanted": 3,
+     "kept": 11,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "28/0.7": {
+     "acted": 6,
+     "unwanted": 1,
+     "kept": 6,
+     "cardsWanted": 5,
+     "cardsUnwanted": 2
+    },
+    "56/0.5": {
+     "acted": 11,
+     "unwanted": 3,
+     "kept": 11,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.6": {
+     "acted": 9,
+     "unwanted": 3,
+     "kept": 9,
+     "cardsWanted": 2,
+     "cardsUnwanted": 0
+    },
+    "56/0.7": {
+     "acted": 6,
+     "unwanted": 2,
+     "kept": 6,
+     "cardsWanted": 5,
+     "cardsUnwanted": 1
+    }
+   }
+  },
+  {
+   "kind": "twice",
+   "driver": 4,
+   "stops": 18,
+   "fixed": {
+    "acted": 14,
+    "unwanted": 2,
+    "kept": 14,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 14,
+    "unwanted": 2,
+    "kept": 14,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 14,
+     "unwanted": 2,
+     "kept": 14,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "14/0.6": {
+     "acted": 13,
+     "unwanted": 2,
+     "kept": 13,
+     "cardsWanted": 1,
+     "cardsUnwanted": 0
+    },
+    "14/0.7": {
+     "acted": 8,
+     "unwanted": 2,
+     "kept": 8,
+     "cardsWanted": 6,
+     "cardsUnwanted": 0
+    },
+    "28/0.5": {
+     "acted": 14,
+     "unwanted": 2,
+     "kept": 14,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "28/0.7": {
+     "acted": 11,
+     "unwanted": 2,
+     "kept": 11,
+     "cardsWanted": 3,
+     "cardsUnwanted": 0
+    },
+    "56/0.5": {
+     "acted": 14,
+     "unwanted": 2,
+     "kept": 14,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.6": {
+     "acted": 14,
+     "unwanted": 2,
+     "kept": 14,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.7": {
+     "acted": 13,
+     "unwanted": 2,
+     "kept": 13,
+     "cardsWanted": 1,
+     "cardsUnwanted": 0
+    }
+   }
+  },
+  {
+   "kind": "twice",
+   "driver": 5,
+   "stops": 14,
+   "fixed": {
+    "acted": 10,
+    "unwanted": 5,
+    "kept": 10,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 4,
+    "unwanted": 5,
+    "kept": 4,
+    "cardsWanted": 6,
+    "cardsUnwanted": 0
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 10,
+     "unwanted": 5,
+     "kept": 10,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "14/0.6": {
+     "acted": 3,
+     "unwanted": 5,
+     "kept": 3,
+     "cardsWanted": 7,
+     "cardsUnwanted": 0
+    },
+    "14/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 10,
+     "cardsUnwanted": 5
+    },
+    "28/0.5": {
+     "acted": 10,
+     "unwanted": 5,
+     "kept": 10,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "28/0.7": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 10,
+     "cardsUnwanted": 4
+    },
+    "56/0.5": {
+     "acted": 10,
+     "unwanted": 5,
+     "kept": 10,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.6": {
+     "acted": 7,
+     "unwanted": 5,
+     "kept": 7,
+     "cardsWanted": 3,
+     "cardsUnwanted": 0
+    },
+    "56/0.7": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 10,
+     "cardsUnwanted": 4
+    }
+   }
+  },
+  {
+   "kind": "twice",
+   "driver": 6,
+   "stops": 17,
+   "fixed": {
+    "acted": 13,
+    "unwanted": 3,
+    "kept": 13,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 13,
+    "unwanted": 3,
+    "kept": 13,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 13,
+     "unwanted": 3,
+     "kept": 13,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "14/0.6": {
+     "acted": 10,
+     "unwanted": 3,
+     "kept": 10,
+     "cardsWanted": 3,
+     "cardsUnwanted": 0
+    },
+    "14/0.7": {
+     "acted": 6,
+     "unwanted": 3,
+     "kept": 6,
+     "cardsWanted": 7,
+     "cardsUnwanted": 0
+    },
+    "28/0.5": {
+     "acted": 13,
+     "unwanted": 3,
+     "kept": 13,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "28/0.7": {
+     "acted": 7,
+     "unwanted": 3,
+     "kept": 7,
+     "cardsWanted": 6,
+     "cardsUnwanted": 0
+    },
+    "56/0.5": {
+     "acted": 13,
+     "unwanted": 3,
+     "kept": 13,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.6": {
+     "acted": 13,
+     "unwanted": 3,
+     "kept": 13,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.7": {
+     "acted": 8,
+     "unwanted": 3,
+     "kept": 8,
+     "cardsWanted": 5,
+     "cardsUnwanted": 0
+    }
+   }
+  },
+  {
+   "kind": "twice",
+   "driver": 7,
+   "stops": 15,
+   "fixed": {
+    "acted": 11,
+    "unwanted": 3,
+    "kept": 11,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 11,
+    "unwanted": 3,
+    "kept": 11,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 11,
+     "unwanted": 3,
+     "kept": 11,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "14/0.6": {
+     "acted": 10,
+     "unwanted": 3,
+     "kept": 10,
+     "cardsWanted": 1,
+     "cardsUnwanted": 0
+    },
+    "14/0.7": {
+     "acted": 3,
+     "unwanted": 2,
+     "kept": 3,
+     "cardsWanted": 8,
+     "cardsUnwanted": 1
+    },
+    "28/0.5": {
+     "acted": 11,
+     "unwanted": 3,
+     "kept": 11,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "28/0.7": {
+     "acted": 4,
+     "unwanted": 2,
+     "kept": 4,
+     "cardsWanted": 7,
+     "cardsUnwanted": 1
+    },
+    "56/0.5": {
+     "acted": 11,
+     "unwanted": 3,
+     "kept": 11,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.6": {
+     "acted": 11,
+     "unwanted": 3,
+     "kept": 11,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.7": {
+     "acted": 6,
+     "unwanted": 2,
+     "kept": 6,
+     "cardsWanted": 5,
+     "cardsUnwanted": 1
+    }
+   }
+  },
+  {
+   "kind": "twice",
+   "driver": 8,
+   "stops": 14,
+   "fixed": {
+    "acted": 10,
+    "unwanted": 5,
+    "kept": 9,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 10,
+    "unwanted": 3,
+    "kept": 9,
+    "cardsWanted": 0,
+    "cardsUnwanted": 2
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 10,
+     "unwanted": 3,
+     "kept": 9,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "14/0.6": {
+     "acted": 10,
+     "unwanted": 2,
+     "kept": 9,
+     "cardsWanted": 0,
+     "cardsUnwanted": 3
+    },
+    "14/0.7": {
+     "acted": 9,
+     "unwanted": 1,
+     "kept": 8,
+     "cardsWanted": 1,
+     "cardsUnwanted": 4
+    },
+    "28/0.5": {
+     "acted": 10,
+     "unwanted": 5,
+     "kept": 9,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "28/0.7": {
+     "acted": 10,
+     "unwanted": 2,
+     "kept": 9,
+     "cardsWanted": 0,
+     "cardsUnwanted": 3
+    },
+    "56/0.5": {
+     "acted": 10,
+     "unwanted": 5,
+     "kept": 9,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.6": {
+     "acted": 10,
+     "unwanted": 4,
+     "kept": 9,
+     "cardsWanted": 0,
+     "cardsUnwanted": 1
+    },
+    "56/0.7": {
+     "acted": 10,
+     "unwanted": 2,
+     "kept": 9,
+     "cardsWanted": 0,
+     "cardsUnwanted": 3
+    }
+   }
+  },
+  {
+   "kind": "twice",
+   "driver": 9,
+   "stops": 17,
+   "fixed": {
+    "acted": 13,
+    "unwanted": 3,
+    "kept": 13,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 13,
+    "unwanted": 3,
+    "kept": 13,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 13,
+     "unwanted": 3,
+     "kept": 13,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "14/0.6": {
+     "acted": 13,
+     "unwanted": 3,
+     "kept": 13,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "14/0.7": {
+     "acted": 7,
+     "unwanted": 3,
+     "kept": 7,
+     "cardsWanted": 6,
+     "cardsUnwanted": 0
+    },
+    "28/0.5": {
+     "acted": 13,
+     "unwanted": 3,
+     "kept": 13,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "28/0.7": {
+     "acted": 12,
+     "unwanted": 3,
+     "kept": 12,
+     "cardsWanted": 1,
+     "cardsUnwanted": 0
+    },
+    "56/0.5": {
+     "acted": 13,
+     "unwanted": 3,
+     "kept": 13,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.6": {
+     "acted": 13,
+     "unwanted": 3,
+     "kept": 13,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.7": {
+     "acted": 13,
+     "unwanted": 3,
+     "kept": 13,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    }
+   }
+  },
+  {
+   "kind": "twice",
+   "driver": 10,
+   "stops": 17,
+   "fixed": {
+    "acted": 13,
+    "unwanted": 3,
+    "kept": 13,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 11,
+    "unwanted": 3,
+    "kept": 11,
+    "cardsWanted": 2,
+    "cardsUnwanted": 0
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 12,
+     "unwanted": 3,
+     "kept": 12,
+     "cardsWanted": 1,
+     "cardsUnwanted": 0
+    },
+    "14/0.6": {
+     "acted": 10,
+     "unwanted": 2,
+     "kept": 10,
+     "cardsWanted": 3,
+     "cardsUnwanted": 1
+    },
+    "14/0.7": {
+     "acted": 6,
+     "unwanted": 2,
+     "kept": 6,
+     "cardsWanted": 7,
+     "cardsUnwanted": 1
+    },
+    "28/0.5": {
+     "acted": 13,
+     "unwanted": 3,
+     "kept": 13,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "28/0.7": {
+     "acted": 8,
+     "unwanted": 2,
+     "kept": 8,
+     "cardsWanted": 5,
+     "cardsUnwanted": 1
+    },
+    "56/0.5": {
+     "acted": 13,
+     "unwanted": 3,
+     "kept": 13,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.6": {
+     "acted": 12,
+     "unwanted": 3,
+     "kept": 12,
+     "cardsWanted": 1,
+     "cardsUnwanted": 0
+    },
+    "56/0.7": {
+     "acted": 8,
+     "unwanted": 2,
+     "kept": 8,
+     "cardsWanted": 5,
+     "cardsUnwanted": 1
+    }
+   }
+  },
+  {
+   "kind": "sometimes",
+   "driver": 1,
+   "stops": 22,
+   "fixed": {
+    "acted": 14,
+    "unwanted": 14,
+    "kept": 14,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 2,
+    "unwanted": 3,
+    "kept": 2,
+    "cardsWanted": 12,
+    "cardsUnwanted": 11
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 4,
+     "unwanted": 5,
+     "kept": 4,
+     "cardsWanted": 10,
+     "cardsUnwanted": 9
+    },
+    "14/0.6": {
+     "acted": 1,
+     "unwanted": 3,
+     "kept": 1,
+     "cardsWanted": 13,
+     "cardsUnwanted": 11
+    },
+    "14/0.7": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 14,
+     "cardsUnwanted": 13
+    },
+    "28/0.5": {
+     "acted": 3,
+     "unwanted": 6,
+     "kept": 3,
+     "cardsWanted": 11,
+     "cardsUnwanted": 8
+    },
+    "28/0.7": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 14,
+     "cardsUnwanted": 13
+    },
+    "56/0.5": {
+     "acted": 4,
+     "unwanted": 5,
+     "kept": 4,
+     "cardsWanted": 10,
+     "cardsUnwanted": 9
+    },
+    "56/0.6": {
+     "acted": 2,
+     "unwanted": 3,
+     "kept": 2,
+     "cardsWanted": 12,
+     "cardsUnwanted": 11
+    },
+    "56/0.7": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 14,
+     "cardsUnwanted": 13
+    }
+   }
+  },
+  {
+   "kind": "sometimes",
+   "driver": 2,
+   "stops": 24,
+   "fixed": {
+    "acted": 14,
+    "unwanted": 19,
+    "kept": 14,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 2,
+    "unwanted": 3,
+    "kept": 2,
+    "cardsWanted": 12,
+    "cardsUnwanted": 16
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 4,
+     "unwanted": 7,
+     "kept": 4,
+     "cardsWanted": 6,
+     "cardsUnwanted": 12
+    },
+    "14/0.6": {
+     "acted": 2,
+     "unwanted": 3,
+     "kept": 2,
+     "cardsWanted": 9,
+     "cardsUnwanted": 16
+    },
+    "14/0.7": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 11,
+     "cardsUnwanted": 18
+    },
+    "28/0.5": {
+     "acted": 5,
+     "unwanted": 8,
+     "kept": 5,
+     "cardsWanted": 9,
+     "cardsUnwanted": 11
+    },
+    "28/0.7": {
+     "acted": 1,
+     "unwanted": 1,
+     "kept": 1,
+     "cardsWanted": 13,
+     "cardsUnwanted": 18
+    },
+    "56/0.5": {
+     "acted": 6,
+     "unwanted": 8,
+     "kept": 6,
+     "cardsWanted": 8,
+     "cardsUnwanted": 11
+    },
+    "56/0.6": {
+     "acted": 2,
+     "unwanted": 3,
+     "kept": 2,
+     "cardsWanted": 12,
+     "cardsUnwanted": 16
+    },
+    "56/0.7": {
+     "acted": 1,
+     "unwanted": 1,
+     "kept": 1,
+     "cardsWanted": 13,
+     "cardsUnwanted": 18
+    }
+   }
+  },
+  {
+   "kind": "sometimes",
+   "driver": 3,
+   "stops": 17,
+   "fixed": {
+    "acted": 8,
+    "unwanted": 11,
+    "kept": 8,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 1,
+    "unwanted": 1,
+    "kept": 1,
+    "cardsWanted": 5,
+    "cardsUnwanted": 9
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 3,
+     "unwanted": 2,
+     "kept": 3,
+     "cardsWanted": 3,
+     "cardsUnwanted": 7
+    },
+    "14/0.6": {
+     "acted": 1,
+     "unwanted": 1,
+     "kept": 1,
+     "cardsWanted": 5,
+     "cardsUnwanted": 8
+    },
+    "14/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 6,
+     "cardsUnwanted": 9
+    },
+    "28/0.5": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 4,
+     "cardsUnwanted": 9
+    },
+    "28/0.7": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 6,
+     "cardsUnwanted": 9
+    },
+    "56/0.5": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 5,
+     "cardsUnwanted": 9
+    },
+    "56/0.6": {
+     "acted": 1,
+     "unwanted": 1,
+     "kept": 1,
+     "cardsWanted": 6,
+     "cardsUnwanted": 9
+    },
+    "56/0.7": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 7,
+     "cardsUnwanted": 9
+    }
+   }
+  },
+  {
+   "kind": "sometimes",
+   "driver": 4,
+   "stops": 16,
+   "fixed": {
+    "acted": 8,
+    "unwanted": 13,
+    "kept": 8,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 1,
+    "unwanted": 2,
+    "kept": 1,
+    "cardsWanted": 5,
+    "cardsUnwanted": 9
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 3,
+     "unwanted": 4,
+     "kept": 3,
+     "cardsWanted": 2,
+     "cardsUnwanted": 5
+    },
+    "14/0.6": {
+     "acted": 1,
+     "unwanted": 2,
+     "kept": 1,
+     "cardsWanted": 5,
+     "cardsUnwanted": 8
+    },
+    "14/0.7": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 6,
+     "cardsUnwanted": 9
+    },
+    "28/0.5": {
+     "acted": 2,
+     "unwanted": 3,
+     "kept": 2,
+     "cardsWanted": 4,
+     "cardsUnwanted": 8
+    },
+    "28/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 6,
+     "cardsUnwanted": 11
+    },
+    "56/0.5": {
+     "acted": 2,
+     "unwanted": 3,
+     "kept": 2,
+     "cardsWanted": 3,
+     "cardsUnwanted": 9
+    },
+    "56/0.6": {
+     "acted": 1,
+     "unwanted": 2,
+     "kept": 1,
+     "cardsWanted": 4,
+     "cardsUnwanted": 10
+    },
+    "56/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 5,
+     "cardsUnwanted": 12
+    }
+   }
+  },
+  {
+   "kind": "sometimes",
+   "driver": 5,
+   "stops": 21,
+   "fixed": {
+    "acted": 12,
+    "unwanted": 12,
+    "kept": 12,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 2,
+    "unwanted": 0,
+    "kept": 2,
+    "cardsWanted": 8,
+    "cardsUnwanted": 11
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 6,
+     "unwanted": 5,
+     "kept": 6,
+     "cardsWanted": 4,
+     "cardsUnwanted": 4
+    },
+    "14/0.6": {
+     "acted": 2,
+     "unwanted": 0,
+     "kept": 2,
+     "cardsWanted": 8,
+     "cardsUnwanted": 11
+    },
+    "14/0.7": {
+     "acted": 1,
+     "unwanted": 0,
+     "kept": 1,
+     "cardsWanted": 9,
+     "cardsUnwanted": 11
+    },
+    "28/0.5": {
+     "acted": 7,
+     "unwanted": 5,
+     "kept": 7,
+     "cardsWanted": 2,
+     "cardsUnwanted": 4
+    },
+    "28/0.7": {
+     "acted": 2,
+     "unwanted": 0,
+     "kept": 2,
+     "cardsWanted": 8,
+     "cardsUnwanted": 11
+    },
+    "56/0.5": {
+     "acted": 7,
+     "unwanted": 4,
+     "kept": 7,
+     "cardsWanted": 3,
+     "cardsUnwanted": 6
+    },
+    "56/0.6": {
+     "acted": 2,
+     "unwanted": 0,
+     "kept": 2,
+     "cardsWanted": 8,
+     "cardsUnwanted": 10
+    },
+    "56/0.7": {
+     "acted": 2,
+     "unwanted": 0,
+     "kept": 2,
+     "cardsWanted": 8,
+     "cardsUnwanted": 10
+    }
+   }
+  },
+  {
+   "kind": "sometimes",
+   "driver": 6,
+   "stops": 16,
+   "fixed": {
+    "acted": 7,
+    "unwanted": 16,
+    "kept": 7,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 0,
+    "unwanted": 0,
+    "kept": 0,
+    "cardsWanted": 0,
+    "cardsUnwanted": 7
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 0,
+     "unwanted": 2,
+     "kept": 0,
+     "cardsWanted": 2,
+     "cardsUnwanted": 4
+    },
+    "14/0.6": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 2,
+     "cardsUnwanted": 5
+    },
+    "14/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 1,
+     "cardsUnwanted": 8
+    },
+    "28/0.5": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 4
+    },
+    "28/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 7
+    },
+    "56/0.5": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 4
+    },
+    "56/0.6": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 7
+    },
+    "56/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 7
+    }
+   }
+  },
+  {
+   "kind": "sometimes",
+   "driver": 7,
+   "stops": 18,
+   "fixed": {
+    "acted": 9,
+    "unwanted": 20,
+    "kept": 9,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 1,
+    "unwanted": 3,
+    "kept": 1,
+    "cardsWanted": 0,
+    "cardsUnwanted": 5
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 1,
+     "unwanted": 4,
+     "kept": 1,
+     "cardsWanted": 2,
+     "cardsUnwanted": 7
+    },
+    "14/0.6": {
+     "acted": 0,
+     "unwanted": 2,
+     "kept": 0,
+     "cardsWanted": 3,
+     "cardsUnwanted": 10
+    },
+    "14/0.7": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 3,
+     "cardsUnwanted": 11
+    },
+    "28/0.5": {
+     "acted": 1,
+     "unwanted": 4,
+     "kept": 1,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "28/0.7": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 1,
+     "cardsUnwanted": 7
+    },
+    "56/0.5": {
+     "acted": 1,
+     "unwanted": 4,
+     "kept": 1,
+     "cardsWanted": 0,
+     "cardsUnwanted": 3
+    },
+    "56/0.6": {
+     "acted": 1,
+     "unwanted": 3,
+     "kept": 1,
+     "cardsWanted": 0,
+     "cardsUnwanted": 5
+    },
+    "56/0.7": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 1,
+     "cardsUnwanted": 7
+    }
+   }
+  },
+  {
+   "kind": "sometimes",
+   "driver": 8,
+   "stops": 14,
+   "fixed": {
+    "acted": 5,
+    "unwanted": 20,
+    "kept": 5,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 0,
+    "unwanted": 0,
+    "kept": 0,
+    "cardsWanted": 2,
+    "cardsUnwanted": 7
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 1,
+     "unwanted": 2,
+     "kept": 1,
+     "cardsWanted": 1,
+     "cardsUnwanted": 5
+    },
+    "14/0.6": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 2,
+     "cardsUnwanted": 8
+    },
+    "14/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 2,
+     "cardsUnwanted": 8
+    },
+    "28/0.5": {
+     "acted": 1,
+     "unwanted": 2,
+     "kept": 1,
+     "cardsWanted": 1,
+     "cardsUnwanted": 5
+    },
+    "28/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 2,
+     "cardsUnwanted": 7
+    },
+    "56/0.5": {
+     "acted": 1,
+     "unwanted": 2,
+     "kept": 1,
+     "cardsWanted": 1,
+     "cardsUnwanted": 5
+    },
+    "56/0.6": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 2,
+     "cardsUnwanted": 7
+    },
+    "56/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 2,
+     "cardsUnwanted": 7
+    }
+   }
+  },
+  {
+   "kind": "sometimes",
+   "driver": 9,
+   "stops": 15,
+   "fixed": {
+    "acted": 8,
+    "unwanted": 15,
+    "kept": 8,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 0,
+    "unwanted": 0,
+    "kept": 0,
+    "cardsWanted": 5,
+    "cardsUnwanted": 8
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 2,
+     "unwanted": 5,
+     "kept": 2,
+     "cardsWanted": 3,
+     "cardsUnwanted": 3
+    },
+    "14/0.6": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 5,
+     "cardsUnwanted": 9
+    },
+    "14/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 5,
+     "cardsUnwanted": 9
+    },
+    "28/0.5": {
+     "acted": 0,
+     "unwanted": 4,
+     "kept": 0,
+     "cardsWanted": 5,
+     "cardsUnwanted": 4
+    },
+    "28/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 5,
+     "cardsUnwanted": 8
+    },
+    "56/0.5": {
+     "acted": 0,
+     "unwanted": 4,
+     "kept": 0,
+     "cardsWanted": 5,
+     "cardsUnwanted": 4
+    },
+    "56/0.6": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 5,
+     "cardsUnwanted": 9
+    },
+    "56/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 5,
+     "cardsUnwanted": 9
+    }
+   }
+  },
+  {
+   "kind": "sometimes",
+   "driver": 10,
+   "stops": 19,
+   "fixed": {
+    "acted": 10,
+    "unwanted": 16,
+    "kept": 10,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 0,
+    "unwanted": 0,
+    "kept": 0,
+    "cardsWanted": 3,
+    "cardsUnwanted": 12
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 0,
+     "unwanted": 3,
+     "kept": 0,
+     "cardsWanted": 5,
+     "cardsUnwanted": 12
+    },
+    "14/0.6": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 5,
+     "cardsUnwanted": 15
+    },
+    "14/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 5,
+     "cardsUnwanted": 15
+    },
+    "28/0.5": {
+     "acted": 0,
+     "unwanted": 2,
+     "kept": 0,
+     "cardsWanted": 3,
+     "cardsUnwanted": 10
+    },
+    "28/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 3,
+     "cardsUnwanted": 12
+    },
+    "56/0.5": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 1,
+     "cardsUnwanted": 12
+    },
+    "56/0.6": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 1,
+     "cardsUnwanted": 13
+    },
+    "56/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 1,
+     "cardsUnwanted": 13
+    }
+   }
+  },
+  {
+   "kind": "quits",
+   "driver": 1,
+   "stops": 5,
+   "fixed": {
+    "acted": 2,
+    "unwanted": 5,
+    "kept": 2,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 2,
+    "unwanted": 1,
+    "kept": 2,
+    "cardsWanted": 0,
+    "cardsUnwanted": 2
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 1
+    },
+    "14/0.6": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 1
+    },
+    "14/0.7": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 1
+    },
+    "28/0.5": {
+     "acted": 2,
+     "unwanted": 2,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 1
+    },
+    "28/0.7": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "56/0.5": {
+     "acted": 2,
+     "unwanted": 2,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "56/0.6": {
+     "acted": 2,
+     "unwanted": 2,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "56/0.7": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 3
+    }
+   }
+  },
+  {
+   "kind": "quits",
+   "driver": 2,
+   "stops": 5,
+   "fixed": {
+    "acted": 2,
+    "unwanted": 5,
+    "kept": 2,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 2,
+    "unwanted": 1,
+    "kept": 2,
+    "cardsWanted": 0,
+    "cardsUnwanted": 3
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "14/0.6": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "14/0.7": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "28/0.5": {
+     "acted": 2,
+     "unwanted": 2,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "28/0.7": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 3
+    },
+    "56/0.5": {
+     "acted": 2,
+     "unwanted": 3,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 1
+    },
+    "56/0.6": {
+     "acted": 2,
+     "unwanted": 2,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "56/0.7": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 3
+    }
+   }
+  },
+  {
+   "kind": "quits",
+   "driver": 3,
+   "stops": 5,
+   "fixed": {
+    "acted": 2,
+    "unwanted": 5,
+    "kept": 2,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 2,
+    "unwanted": 1,
+    "kept": 2,
+    "cardsWanted": 0,
+    "cardsUnwanted": 3
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "14/0.6": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "14/0.7": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "28/0.5": {
+     "acted": 2,
+     "unwanted": 2,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "28/0.7": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 3
+    },
+    "56/0.5": {
+     "acted": 2,
+     "unwanted": 3,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 1
+    },
+    "56/0.6": {
+     "acted": 2,
+     "unwanted": 2,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "56/0.7": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 3
+    }
+   }
+  },
+  {
+   "kind": "quits",
+   "driver": 4,
+   "stops": 5,
+   "fixed": {
+    "acted": 2,
+    "unwanted": 5,
+    "kept": 1,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 2,
+    "unwanted": 2,
+    "kept": 1,
+    "cardsWanted": 0,
+    "cardsUnwanted": 2
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 2,
+     "unwanted": 2,
+     "kept": 1,
+     "cardsWanted": 0,
+     "cardsUnwanted": 1
+    },
+    "14/0.6": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 1,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "14/0.7": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 1,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "28/0.5": {
+     "acted": 2,
+     "unwanted": 2,
+     "kept": 1,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "28/0.7": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 1,
+     "cardsWanted": 0,
+     "cardsUnwanted": 3
+    },
+    "56/0.5": {
+     "acted": 2,
+     "unwanted": 3,
+     "kept": 1,
+     "cardsWanted": 0,
+     "cardsUnwanted": 1
+    },
+    "56/0.6": {
+     "acted": 2,
+     "unwanted": 2,
+     "kept": 1,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "56/0.7": {
+     "acted": 2,
+     "unwanted": 2,
+     "kept": 1,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    }
+   }
+  },
+  {
+   "kind": "quits",
+   "driver": 5,
+   "stops": 4,
+   "fixed": {
+    "acted": 1,
+    "unwanted": 5,
+    "kept": 1,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 1,
+    "unwanted": 1,
+    "kept": 1,
+    "cardsWanted": 0,
+    "cardsUnwanted": 3
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 1,
+     "unwanted": 2,
+     "kept": 1,
+     "cardsWanted": 0,
+     "cardsUnwanted": 1
+    },
+    "14/0.6": {
+     "acted": 1,
+     "unwanted": 1,
+     "kept": 1,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "14/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 1,
+     "cardsUnwanted": 3
+    },
+    "28/0.5": {
+     "acted": 1,
+     "unwanted": 2,
+     "kept": 1,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "28/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 1,
+     "cardsUnwanted": 4
+    },
+    "56/0.5": {
+     "acted": 1,
+     "unwanted": 3,
+     "kept": 1,
+     "cardsWanted": 0,
+     "cardsUnwanted": 1
+    },
+    "56/0.6": {
+     "acted": 1,
+     "unwanted": 1,
+     "kept": 1,
+     "cardsWanted": 0,
+     "cardsUnwanted": 3
+    },
+    "56/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 1,
+     "cardsUnwanted": 4
+    }
+   }
+  },
+  {
+   "kind": "quits",
+   "driver": 6,
+   "stops": 5,
+   "fixed": {
+    "acted": 2,
+    "unwanted": 5,
+    "kept": 2,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 2,
+    "unwanted": 2,
+    "kept": 2,
+    "cardsWanted": 0,
+    "cardsUnwanted": 2
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 2,
+     "unwanted": 2,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 1
+    },
+    "14/0.6": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "14/0.7": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "28/0.5": {
+     "acted": 2,
+     "unwanted": 3,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 1
+    },
+    "28/0.7": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 3
+    },
+    "56/0.5": {
+     "acted": 2,
+     "unwanted": 4,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.6": {
+     "acted": 2,
+     "unwanted": 3,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "56/0.7": {
+     "acted": 2,
+     "unwanted": 2,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 3
+    }
+   }
+  },
+  {
+   "kind": "quits",
+   "driver": 7,
+   "stops": 5,
+   "fixed": {
+    "acted": 2,
+    "unwanted": 5,
+    "kept": 2,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 2,
+    "unwanted": 1,
+    "kept": 2,
+    "cardsWanted": 0,
+    "cardsUnwanted": 3
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "14/0.6": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "14/0.7": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "28/0.5": {
+     "acted": 2,
+     "unwanted": 2,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "28/0.7": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 3
+    },
+    "56/0.5": {
+     "acted": 2,
+     "unwanted": 3,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 1
+    },
+    "56/0.6": {
+     "acted": 2,
+     "unwanted": 2,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "56/0.7": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 3
+    }
+   }
+  },
+  {
+   "kind": "quits",
+   "driver": 8,
+   "stops": 4,
+   "fixed": {
+    "acted": 1,
+    "unwanted": 5,
+    "kept": 1,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 1,
+    "unwanted": 1,
+    "kept": 1,
+    "cardsWanted": 0,
+    "cardsUnwanted": 1
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 1,
+     "unwanted": 1,
+     "kept": 1,
+     "cardsWanted": 0,
+     "cardsUnwanted": 1
+    },
+    "14/0.6": {
+     "acted": 1,
+     "unwanted": 1,
+     "kept": 1,
+     "cardsWanted": 0,
+     "cardsUnwanted": 1
+    },
+    "14/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 1,
+     "cardsUnwanted": 2
+    },
+    "28/0.5": {
+     "acted": 1,
+     "unwanted": 2,
+     "kept": 1,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "28/0.7": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 1,
+     "cardsUnwanted": 1
+    },
+    "56/0.5": {
+     "acted": 1,
+     "unwanted": 2,
+     "kept": 1,
+     "cardsWanted": 0,
+     "cardsUnwanted": 1
+    },
+    "56/0.6": {
+     "acted": 1,
+     "unwanted": 1,
+     "kept": 1,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "56/0.7": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 1,
+     "cardsUnwanted": 2
+    }
+   }
+  },
+  {
+   "kind": "quits",
+   "driver": 9,
+   "stops": 5,
+   "fixed": {
+    "acted": 2,
+    "unwanted": 5,
+    "kept": 2,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 2,
+    "unwanted": 1,
+    "kept": 2,
+    "cardsWanted": 0,
+    "cardsUnwanted": 3
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "14/0.6": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "14/0.7": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "28/0.5": {
+     "acted": 2,
+     "unwanted": 2,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "28/0.7": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 3
+    },
+    "56/0.5": {
+     "acted": 2,
+     "unwanted": 3,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 1
+    },
+    "56/0.6": {
+     "acted": 2,
+     "unwanted": 2,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "56/0.7": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 3
+    }
+   }
+  },
+  {
+   "kind": "quits",
+   "driver": 10,
+   "stops": 5,
+   "fixed": {
+    "acted": 2,
+    "unwanted": 5,
+    "kept": 2,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 2,
+    "unwanted": 2,
+    "kept": 2,
+    "cardsWanted": 0,
+    "cardsUnwanted": 2
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 2,
+     "unwanted": 2,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 1
+    },
+    "14/0.6": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "14/0.7": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "28/0.5": {
+     "acted": 2,
+     "unwanted": 3,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 1
+    },
+    "28/0.7": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 3
+    },
+    "56/0.5": {
+     "acted": 2,
+     "unwanted": 3,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 1
+    },
+    "56/0.6": {
+     "acted": 2,
+     "unwanted": 3,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 1
+    },
+    "56/0.7": {
+     "acted": 2,
+     "unwanted": 2,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 3
+    }
+   }
+  },
+  {
+   "kind": "moves",
+   "driver": 1,
+   "stops": 9,
+   "fixed": {
+    "acted": 4,
+    "unwanted": 6,
+    "kept": 4,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 1,
+    "unwanted": 2,
+    "kept": 1,
+    "cardsWanted": 3,
+    "cardsUnwanted": 4
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 1,
+     "unwanted": 4,
+     "kept": 1,
+     "cardsWanted": 3,
+     "cardsUnwanted": 2
+    },
+    "14/0.6": {
+     "acted": 1,
+     "unwanted": 1,
+     "kept": 1,
+     "cardsWanted": 3,
+     "cardsUnwanted": 5
+    },
+    "14/0.7": {
+     "acted": 1,
+     "unwanted": 1,
+     "kept": 1,
+     "cardsWanted": 3,
+     "cardsUnwanted": 5
+    },
+    "28/0.5": {
+     "acted": 1,
+     "unwanted": 3,
+     "kept": 1,
+     "cardsWanted": 3,
+     "cardsUnwanted": 3
+    },
+    "28/0.7": {
+     "acted": 1,
+     "unwanted": 1,
+     "kept": 1,
+     "cardsWanted": 3,
+     "cardsUnwanted": 5
+    },
+    "56/0.5": {
+     "acted": 1,
+     "unwanted": 3,
+     "kept": 1,
+     "cardsWanted": 3,
+     "cardsUnwanted": 3
+    },
+    "56/0.6": {
+     "acted": 1,
+     "unwanted": 2,
+     "kept": 1,
+     "cardsWanted": 3,
+     "cardsUnwanted": 4
+    },
+    "56/0.7": {
+     "acted": 1,
+     "unwanted": 1,
+     "kept": 1,
+     "cardsWanted": 3,
+     "cardsUnwanted": 5
+    }
+   }
+  },
+  {
+   "kind": "moves",
+   "driver": 2,
+   "stops": 9,
+   "fixed": {
+    "acted": 4,
+    "unwanted": 6,
+    "kept": 4,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 1,
+    "unwanted": 2,
+    "kept": 1,
+    "cardsWanted": 3,
+    "cardsUnwanted": 4
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 1,
+     "unwanted": 4,
+     "kept": 1,
+     "cardsWanted": 3,
+     "cardsUnwanted": 2
+    },
+    "14/0.6": {
+     "acted": 1,
+     "unwanted": 1,
+     "kept": 1,
+     "cardsWanted": 3,
+     "cardsUnwanted": 5
+    },
+    "14/0.7": {
+     "acted": 1,
+     "unwanted": 1,
+     "kept": 1,
+     "cardsWanted": 3,
+     "cardsUnwanted": 5
+    },
+    "28/0.5": {
+     "acted": 1,
+     "unwanted": 2,
+     "kept": 1,
+     "cardsWanted": 3,
+     "cardsUnwanted": 4
+    },
+    "28/0.7": {
+     "acted": 1,
+     "unwanted": 1,
+     "kept": 1,
+     "cardsWanted": 3,
+     "cardsUnwanted": 5
+    },
+    "56/0.5": {
+     "acted": 1,
+     "unwanted": 2,
+     "kept": 1,
+     "cardsWanted": 3,
+     "cardsUnwanted": 4
+    },
+    "56/0.6": {
+     "acted": 1,
+     "unwanted": 2,
+     "kept": 1,
+     "cardsWanted": 3,
+     "cardsUnwanted": 4
+    },
+    "56/0.7": {
+     "acted": 1,
+     "unwanted": 1,
+     "kept": 1,
+     "cardsWanted": 3,
+     "cardsUnwanted": 5
+    }
+   }
+  },
+  {
+   "kind": "moves",
+   "driver": 3,
+   "stops": 9,
+   "fixed": {
+    "acted": 4,
+    "unwanted": 6,
+    "kept": 4,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 0,
+    "unwanted": 1,
+    "kept": 0,
+    "cardsWanted": 3,
+    "cardsUnwanted": 5
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 0,
+     "unwanted": 3,
+     "kept": 0,
+     "cardsWanted": 4,
+     "cardsUnwanted": 3
+    },
+    "14/0.6": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 4,
+     "cardsUnwanted": 5
+    },
+    "14/0.7": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 4,
+     "cardsUnwanted": 5
+    },
+    "28/0.5": {
+     "acted": 1,
+     "unwanted": 2,
+     "kept": 1,
+     "cardsWanted": 2,
+     "cardsUnwanted": 4
+    },
+    "28/0.7": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 3,
+     "cardsUnwanted": 5
+    },
+    "56/0.5": {
+     "acted": 1,
+     "unwanted": 2,
+     "kept": 1,
+     "cardsWanted": 2,
+     "cardsUnwanted": 4
+    },
+    "56/0.6": {
+     "acted": 0,
+     "unwanted": 2,
+     "kept": 0,
+     "cardsWanted": 3,
+     "cardsUnwanted": 4
+    },
+    "56/0.7": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 3,
+     "cardsUnwanted": 5
+    }
+   }
+  },
+  {
+   "kind": "moves",
+   "driver": 4,
+   "stops": 10,
+   "fixed": {
+    "acted": 5,
+    "unwanted": 5,
+    "kept": 5,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 2,
+    "unwanted": 1,
+    "kept": 2,
+    "cardsWanted": 3,
+    "cardsUnwanted": 4
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 2,
+     "unwanted": 5,
+     "kept": 2,
+     "cardsWanted": 3,
+     "cardsUnwanted": 0
+    },
+    "14/0.6": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 3,
+     "cardsUnwanted": 4
+    },
+    "14/0.7": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 3,
+     "cardsUnwanted": 4
+    },
+    "28/0.5": {
+     "acted": 3,
+     "unwanted": 5,
+     "kept": 3,
+     "cardsWanted": 2,
+     "cardsUnwanted": 0
+    },
+    "28/0.7": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 3,
+     "cardsUnwanted": 4
+    },
+    "56/0.5": {
+     "acted": 3,
+     "unwanted": 5,
+     "kept": 3,
+     "cardsWanted": 2,
+     "cardsUnwanted": 0
+    },
+    "56/0.6": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 3,
+     "cardsUnwanted": 4
+    },
+    "56/0.7": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 3,
+     "cardsUnwanted": 4
+    }
+   }
+  },
+  {
+   "kind": "moves",
+   "driver": 5,
+   "stops": 10,
+   "fixed": {
+    "acted": 5,
+    "unwanted": 5,
+    "kept": 5,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 2,
+    "unwanted": 1,
+    "kept": 2,
+    "cardsWanted": 3,
+    "cardsUnwanted": 4
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 2,
+     "unwanted": 5,
+     "kept": 2,
+     "cardsWanted": 3,
+     "cardsUnwanted": 0
+    },
+    "14/0.6": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 3,
+     "cardsUnwanted": 4
+    },
+    "14/0.7": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 3,
+     "cardsUnwanted": 4
+    },
+    "28/0.5": {
+     "acted": 3,
+     "unwanted": 5,
+     "kept": 3,
+     "cardsWanted": 2,
+     "cardsUnwanted": 0
+    },
+    "28/0.7": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 3,
+     "cardsUnwanted": 4
+    },
+    "56/0.5": {
+     "acted": 4,
+     "unwanted": 5,
+     "kept": 4,
+     "cardsWanted": 1,
+     "cardsUnwanted": 0
+    },
+    "56/0.6": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 3,
+     "cardsUnwanted": 4
+    },
+    "56/0.7": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 3,
+     "cardsUnwanted": 4
+    }
+   }
+  },
+  {
+   "kind": "moves",
+   "driver": 6,
+   "stops": 9,
+   "fixed": {
+    "acted": 4,
+    "unwanted": 6,
+    "kept": 4,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 2,
+    "unwanted": 1,
+    "kept": 2,
+    "cardsWanted": 1,
+    "cardsUnwanted": 5
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 2,
+     "unwanted": 2,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 4
+    },
+    "14/0.6": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 5
+    },
+    "14/0.7": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 5
+    },
+    "28/0.5": {
+     "acted": 2,
+     "unwanted": 2,
+     "kept": 2,
+     "cardsWanted": 1,
+     "cardsUnwanted": 4
+    },
+    "28/0.7": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 1,
+     "cardsUnwanted": 5
+    },
+    "56/0.5": {
+     "acted": 2,
+     "unwanted": 2,
+     "kept": 2,
+     "cardsWanted": 2,
+     "cardsUnwanted": 4
+    },
+    "56/0.6": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 2,
+     "cardsUnwanted": 5
+    },
+    "56/0.7": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 2,
+     "cardsUnwanted": 5
+    }
+   }
+  },
+  {
+   "kind": "moves",
+   "driver": 7,
+   "stops": 8,
+   "fixed": {
+    "acted": 3,
+    "unwanted": 6,
+    "kept": 3,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 1,
+    "unwanted": 1,
+    "kept": 1,
+    "cardsWanted": 1,
+    "cardsUnwanted": 5
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 1,
+     "unwanted": 2,
+     "kept": 1,
+     "cardsWanted": 1,
+     "cardsUnwanted": 4
+    },
+    "14/0.6": {
+     "acted": 1,
+     "unwanted": 1,
+     "kept": 1,
+     "cardsWanted": 1,
+     "cardsUnwanted": 5
+    },
+    "14/0.7": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 2,
+     "cardsUnwanted": 5
+    },
+    "28/0.5": {
+     "acted": 1,
+     "unwanted": 2,
+     "kept": 1,
+     "cardsWanted": 1,
+     "cardsUnwanted": 4
+    },
+    "28/0.7": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 2,
+     "cardsUnwanted": 5
+    },
+    "56/0.5": {
+     "acted": 1,
+     "unwanted": 1,
+     "kept": 1,
+     "cardsWanted": 1,
+     "cardsUnwanted": 5
+    },
+    "56/0.6": {
+     "acted": 1,
+     "unwanted": 1,
+     "kept": 1,
+     "cardsWanted": 1,
+     "cardsUnwanted": 5
+    },
+    "56/0.7": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 2,
+     "cardsUnwanted": 5
+    }
+   }
+  },
+  {
+   "kind": "moves",
+   "driver": 8,
+   "stops": 7,
+   "fixed": {
+    "acted": 2,
+    "unwanted": 7,
+    "kept": 2,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 0,
+    "unwanted": 1,
+    "kept": 0,
+    "cardsWanted": 0,
+    "cardsUnwanted": 4
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 5
+    },
+    "14/0.6": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 5
+    },
+    "14/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 6
+    },
+    "28/0.5": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 4
+    },
+    "28/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 5
+    },
+    "56/0.5": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 3
+    },
+    "56/0.6": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 3
+    },
+    "56/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 4
+    }
+   }
+  },
+  {
+   "kind": "moves",
+   "driver": 9,
+   "stops": 10,
+   "fixed": {
+    "acted": 5,
+    "unwanted": 5,
+    "kept": 5,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 2,
+    "unwanted": 1,
+    "kept": 2,
+    "cardsWanted": 3,
+    "cardsUnwanted": 4
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 2,
+     "unwanted": 4,
+     "kept": 2,
+     "cardsWanted": 3,
+     "cardsUnwanted": 1
+    },
+    "14/0.6": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 3,
+     "cardsUnwanted": 4
+    },
+    "14/0.7": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 3,
+     "cardsUnwanted": 4
+    },
+    "28/0.5": {
+     "acted": 3,
+     "unwanted": 4,
+     "kept": 3,
+     "cardsWanted": 2,
+     "cardsUnwanted": 1
+    },
+    "28/0.7": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 3,
+     "cardsUnwanted": 4
+    },
+    "56/0.5": {
+     "acted": 3,
+     "unwanted": 4,
+     "kept": 3,
+     "cardsWanted": 2,
+     "cardsUnwanted": 1
+    },
+    "56/0.6": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 3,
+     "cardsUnwanted": 4
+    },
+    "56/0.7": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 3,
+     "cardsUnwanted": 4
+    }
+   }
+  },
+  {
+   "kind": "moves",
+   "driver": 10,
+   "stops": 9,
+   "fixed": {
+    "acted": 4,
+    "unwanted": 6,
+    "kept": 4,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 2,
+    "unwanted": 1,
+    "kept": 2,
+    "cardsWanted": 1,
+    "cardsUnwanted": 5
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 2,
+     "unwanted": 3,
+     "kept": 2,
+     "cardsWanted": 1,
+     "cardsUnwanted": 2
+    },
+    "14/0.6": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 1,
+     "cardsUnwanted": 4
+    },
+    "14/0.7": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 1,
+     "cardsUnwanted": 4
+    },
+    "28/0.5": {
+     "acted": 3,
+     "unwanted": 3,
+     "kept": 3,
+     "cardsWanted": 0,
+     "cardsUnwanted": 3
+    },
+    "28/0.7": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 1,
+     "cardsUnwanted": 5
+    },
+    "56/0.5": {
+     "acted": 3,
+     "unwanted": 3,
+     "kept": 3,
+     "cardsWanted": 1,
+     "cardsUnwanted": 3
+    },
+    "56/0.6": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 2,
+     "cardsUnwanted": 5
+    },
+    "56/0.7": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 2,
+     "cardsUnwanted": 5
+    }
+   }
+  },
+  {
+   "kind": "fades",
+   "driver": 1,
+   "stops": 10,
+   "fixed": {
+    "acted": 6,
+    "unwanted": 10,
+    "kept": 5,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 0,
+    "unwanted": 2,
+    "kept": 0,
+    "cardsWanted": 5,
+    "cardsUnwanted": 7
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 0,
+     "unwanted": 3,
+     "kept": 0,
+     "cardsWanted": 2,
+     "cardsUnwanted": 6
+    },
+    "14/0.6": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 5,
+     "cardsUnwanted": 8
+    },
+    "14/0.7": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 5,
+     "cardsUnwanted": 8
+    },
+    "28/0.5": {
+     "acted": 1,
+     "unwanted": 3,
+     "kept": 1,
+     "cardsWanted": 3,
+     "cardsUnwanted": 6
+    },
+    "28/0.7": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 5,
+     "cardsUnwanted": 8
+    },
+    "56/0.5": {
+     "acted": 1,
+     "unwanted": 3,
+     "kept": 1,
+     "cardsWanted": 4,
+     "cardsUnwanted": 6
+    },
+    "56/0.6": {
+     "acted": 0,
+     "unwanted": 2,
+     "kept": 0,
+     "cardsWanted": 5,
+     "cardsUnwanted": 7
+    },
+    "56/0.7": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 5,
+     "cardsUnwanted": 9
+    }
+   }
+  },
+  {
+   "kind": "fades",
+   "driver": 2,
+   "stops": 12,
+   "fixed": {
+    "acted": 8,
+    "unwanted": 8,
+    "kept": 8,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 3,
+    "unwanted": 3,
+    "kept": 3,
+    "cardsWanted": 5,
+    "cardsUnwanted": 5
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 5,
+     "unwanted": 6,
+     "kept": 5,
+     "cardsWanted": 3,
+     "cardsUnwanted": 2
+    },
+    "14/0.6": {
+     "acted": 1,
+     "unwanted": 3,
+     "kept": 1,
+     "cardsWanted": 7,
+     "cardsUnwanted": 5
+    },
+    "14/0.7": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 8,
+     "cardsUnwanted": 7
+    },
+    "28/0.5": {
+     "acted": 7,
+     "unwanted": 7,
+     "kept": 7,
+     "cardsWanted": 1,
+     "cardsUnwanted": 1
+    },
+    "28/0.7": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 8,
+     "cardsUnwanted": 7
+    },
+    "56/0.5": {
+     "acted": 8,
+     "unwanted": 7,
+     "kept": 8,
+     "cardsWanted": 0,
+     "cardsUnwanted": 1
+    },
+    "56/0.6": {
+     "acted": 3,
+     "unwanted": 4,
+     "kept": 3,
+     "cardsWanted": 5,
+     "cardsUnwanted": 4
+    },
+    "56/0.7": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 8,
+     "cardsUnwanted": 7
+    }
+   }
+  },
+  {
+   "kind": "fades",
+   "driver": 3,
+   "stops": 10,
+   "fixed": {
+    "acted": 6,
+    "unwanted": 7,
+    "kept": 6,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 2,
+    "unwanted": 2,
+    "kept": 2,
+    "cardsWanted": 4,
+    "cardsUnwanted": 5
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 4,
+     "unwanted": 3,
+     "kept": 4,
+     "cardsWanted": 1,
+     "cardsUnwanted": 4
+    },
+    "14/0.6": {
+     "acted": 2,
+     "unwanted": 2,
+     "kept": 2,
+     "cardsWanted": 4,
+     "cardsUnwanted": 5
+    },
+    "14/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 6,
+     "cardsUnwanted": 7
+    },
+    "28/0.5": {
+     "acted": 4,
+     "unwanted": 3,
+     "kept": 4,
+     "cardsWanted": 2,
+     "cardsUnwanted": 4
+    },
+    "28/0.7": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 6,
+     "cardsUnwanted": 6
+    },
+    "56/0.5": {
+     "acted": 4,
+     "unwanted": 4,
+     "kept": 4,
+     "cardsWanted": 2,
+     "cardsUnwanted": 3
+    },
+    "56/0.6": {
+     "acted": 2,
+     "unwanted": 2,
+     "kept": 2,
+     "cardsWanted": 4,
+     "cardsUnwanted": 5
+    },
+    "56/0.7": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 6,
+     "cardsUnwanted": 6
+    }
+   }
+  },
+  {
+   "kind": "fades",
+   "driver": 4,
+   "stops": 12,
+   "fixed": {
+    "acted": 8,
+    "unwanted": 8,
+    "kept": 8,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 6,
+    "unwanted": 3,
+    "kept": 6,
+    "cardsWanted": 2,
+    "cardsUnwanted": 5
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 6,
+     "unwanted": 3,
+     "kept": 6,
+     "cardsWanted": 1,
+     "cardsUnwanted": 4
+    },
+    "14/0.6": {
+     "acted": 6,
+     "unwanted": 2,
+     "kept": 6,
+     "cardsWanted": 1,
+     "cardsUnwanted": 6
+    },
+    "14/0.7": {
+     "acted": 6,
+     "unwanted": 2,
+     "kept": 6,
+     "cardsWanted": 1,
+     "cardsUnwanted": 6
+    },
+    "28/0.5": {
+     "acted": 6,
+     "unwanted": 4,
+     "kept": 6,
+     "cardsWanted": 2,
+     "cardsUnwanted": 4
+    },
+    "28/0.7": {
+     "acted": 6,
+     "unwanted": 2,
+     "kept": 6,
+     "cardsWanted": 2,
+     "cardsUnwanted": 6
+    },
+    "56/0.5": {
+     "acted": 7,
+     "unwanted": 6,
+     "kept": 7,
+     "cardsWanted": 1,
+     "cardsUnwanted": 2
+    },
+    "56/0.6": {
+     "acted": 6,
+     "unwanted": 3,
+     "kept": 6,
+     "cardsWanted": 2,
+     "cardsUnwanted": 5
+    },
+    "56/0.7": {
+     "acted": 6,
+     "unwanted": 2,
+     "kept": 6,
+     "cardsWanted": 2,
+     "cardsUnwanted": 6
+    }
+   }
+  },
+  {
+   "kind": "fades",
+   "driver": 5,
+   "stops": 10,
+   "fixed": {
+    "acted": 6,
+    "unwanted": 9,
+    "kept": 6,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 5,
+    "unwanted": 4,
+    "kept": 5,
+    "cardsWanted": 0,
+    "cardsUnwanted": 5
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 5,
+     "unwanted": 4,
+     "kept": 5,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "14/0.6": {
+     "acted": 4,
+     "unwanted": 4,
+     "kept": 4,
+     "cardsWanted": 1,
+     "cardsUnwanted": 2
+    },
+    "14/0.7": {
+     "acted": 1,
+     "unwanted": 2,
+     "kept": 1,
+     "cardsWanted": 4,
+     "cardsUnwanted": 6
+    },
+    "28/0.5": {
+     "acted": 5,
+     "unwanted": 5,
+     "kept": 5,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "28/0.7": {
+     "acted": 1,
+     "unwanted": 2,
+     "kept": 1,
+     "cardsWanted": 4,
+     "cardsUnwanted": 7
+    },
+    "56/0.5": {
+     "acted": 5,
+     "unwanted": 5,
+     "kept": 5,
+     "cardsWanted": 0,
+     "cardsUnwanted": 4
+    },
+    "56/0.6": {
+     "acted": 5,
+     "unwanted": 4,
+     "kept": 5,
+     "cardsWanted": 1,
+     "cardsUnwanted": 5
+    },
+    "56/0.7": {
+     "acted": 1,
+     "unwanted": 2,
+     "kept": 1,
+     "cardsWanted": 5,
+     "cardsUnwanted": 7
+    }
+   }
+  },
+  {
+   "kind": "fades",
+   "driver": 6,
+   "stops": 10,
+   "fixed": {
+    "acted": 6,
+    "unwanted": 10,
+    "kept": 6,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 3,
+    "unwanted": 4,
+    "kept": 3,
+    "cardsWanted": 2,
+    "cardsUnwanted": 4
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 5,
+     "unwanted": 4,
+     "kept": 5,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "14/0.6": {
+     "acted": 2,
+     "unwanted": 3,
+     "kept": 2,
+     "cardsWanted": 3,
+     "cardsUnwanted": 3
+    },
+    "14/0.7": {
+     "acted": 0,
+     "unwanted": 2,
+     "kept": 0,
+     "cardsWanted": 5,
+     "cardsUnwanted": 5
+    },
+    "28/0.5": {
+     "acted": 5,
+     "unwanted": 5,
+     "kept": 5,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "28/0.7": {
+     "acted": 1,
+     "unwanted": 2,
+     "kept": 1,
+     "cardsWanted": 4,
+     "cardsUnwanted": 6
+    },
+    "56/0.5": {
+     "acted": 5,
+     "unwanted": 5,
+     "kept": 5,
+     "cardsWanted": 0,
+     "cardsUnwanted": 3
+    },
+    "56/0.6": {
+     "acted": 4,
+     "unwanted": 4,
+     "kept": 4,
+     "cardsWanted": 1,
+     "cardsUnwanted": 5
+    },
+    "56/0.7": {
+     "acted": 1,
+     "unwanted": 2,
+     "kept": 1,
+     "cardsWanted": 4,
+     "cardsUnwanted": 8
+    }
+   }
+  },
+  {
+   "kind": "fades",
+   "driver": 7,
+   "stops": 11,
+   "fixed": {
+    "acted": 7,
+    "unwanted": 9,
+    "kept": 7,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 6,
+    "unwanted": 4,
+    "kept": 6,
+    "cardsWanted": 1,
+    "cardsUnwanted": 3
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 6,
+     "unwanted": 4,
+     "kept": 6,
+     "cardsWanted": 1,
+     "cardsUnwanted": 1
+    },
+    "14/0.6": {
+     "acted": 6,
+     "unwanted": 3,
+     "kept": 6,
+     "cardsWanted": 1,
+     "cardsUnwanted": 3
+    },
+    "14/0.7": {
+     "acted": 6,
+     "unwanted": 2,
+     "kept": 6,
+     "cardsWanted": 1,
+     "cardsUnwanted": 4
+    },
+    "28/0.5": {
+     "acted": 7,
+     "unwanted": 5,
+     "kept": 7,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "28/0.7": {
+     "acted": 6,
+     "unwanted": 3,
+     "kept": 6,
+     "cardsWanted": 1,
+     "cardsUnwanted": 5
+    },
+    "56/0.5": {
+     "acted": 7,
+     "unwanted": 6,
+     "kept": 7,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "56/0.6": {
+     "acted": 7,
+     "unwanted": 4,
+     "kept": 7,
+     "cardsWanted": 0,
+     "cardsUnwanted": 4
+    },
+    "56/0.7": {
+     "acted": 6,
+     "unwanted": 3,
+     "kept": 6,
+     "cardsWanted": 1,
+     "cardsUnwanted": 6
+    }
+   }
+  },
+  {
+   "kind": "fades",
+   "driver": 8,
+   "stops": 12,
+   "fixed": {
+    "acted": 8,
+    "unwanted": 8,
+    "kept": 8,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 3,
+    "unwanted": 4,
+    "kept": 3,
+    "cardsWanted": 5,
+    "cardsUnwanted": 4
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 7,
+     "unwanted": 5,
+     "kept": 7,
+     "cardsWanted": 0,
+     "cardsUnwanted": 3
+    },
+    "14/0.6": {
+     "acted": 2,
+     "unwanted": 3,
+     "kept": 2,
+     "cardsWanted": 6,
+     "cardsUnwanted": 5
+    },
+    "14/0.7": {
+     "acted": 0,
+     "unwanted": 2,
+     "kept": 0,
+     "cardsWanted": 8,
+     "cardsUnwanted": 6
+    },
+    "28/0.5": {
+     "acted": 7,
+     "unwanted": 6,
+     "kept": 7,
+     "cardsWanted": 1,
+     "cardsUnwanted": 2
+    },
+    "28/0.7": {
+     "acted": 0,
+     "unwanted": 2,
+     "kept": 0,
+     "cardsWanted": 8,
+     "cardsUnwanted": 6
+    },
+    "56/0.5": {
+     "acted": 7,
+     "unwanted": 6,
+     "kept": 7,
+     "cardsWanted": 1,
+     "cardsUnwanted": 2
+    },
+    "56/0.6": {
+     "acted": 6,
+     "unwanted": 5,
+     "kept": 6,
+     "cardsWanted": 2,
+     "cardsUnwanted": 3
+    },
+    "56/0.7": {
+     "acted": 0,
+     "unwanted": 2,
+     "kept": 0,
+     "cardsWanted": 8,
+     "cardsUnwanted": 6
+    }
+   }
+  },
+  {
+   "kind": "fades",
+   "driver": 9,
+   "stops": 10,
+   "fixed": {
+    "acted": 6,
+    "unwanted": 7,
+    "kept": 6,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 1,
+    "unwanted": 2,
+    "kept": 1,
+    "cardsWanted": 5,
+    "cardsUnwanted": 5
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 4,
+     "unwanted": 5,
+     "kept": 4,
+     "cardsWanted": 2,
+     "cardsUnwanted": 1
+    },
+    "14/0.6": {
+     "acted": 1,
+     "unwanted": 2,
+     "kept": 1,
+     "cardsWanted": 5,
+     "cardsUnwanted": 5
+    },
+    "14/0.7": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 6,
+     "cardsUnwanted": 6
+    },
+    "28/0.5": {
+     "acted": 6,
+     "unwanted": 5,
+     "kept": 6,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "28/0.7": {
+     "acted": 1,
+     "unwanted": 1,
+     "kept": 1,
+     "cardsWanted": 5,
+     "cardsUnwanted": 6
+    },
+    "56/0.5": {
+     "acted": 6,
+     "unwanted": 5,
+     "kept": 6,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "56/0.6": {
+     "acted": 1,
+     "unwanted": 2,
+     "kept": 1,
+     "cardsWanted": 5,
+     "cardsUnwanted": 5
+    },
+    "56/0.7": {
+     "acted": 1,
+     "unwanted": 1,
+     "kept": 1,
+     "cardsWanted": 5,
+     "cardsUnwanted": 6
+    }
+   }
+  },
+  {
+   "kind": "fades",
+   "driver": 10,
+   "stops": 11,
+   "fixed": {
+    "acted": 7,
+    "unwanted": 9,
+    "kept": 7,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 5,
+    "unwanted": 4,
+    "kept": 5,
+    "cardsWanted": 2,
+    "cardsUnwanted": 4
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 5,
+     "unwanted": 5,
+     "kept": 5,
+     "cardsWanted": 1,
+     "cardsUnwanted": 3
+    },
+    "14/0.6": {
+     "acted": 5,
+     "unwanted": 3,
+     "kept": 5,
+     "cardsWanted": 1,
+     "cardsUnwanted": 5
+    },
+    "14/0.7": {
+     "acted": 4,
+     "unwanted": 2,
+     "kept": 4,
+     "cardsWanted": 2,
+     "cardsUnwanted": 6
+    },
+    "28/0.5": {
+     "acted": 6,
+     "unwanted": 7,
+     "kept": 6,
+     "cardsWanted": 1,
+     "cardsUnwanted": 1
+    },
+    "28/0.7": {
+     "acted": 5,
+     "unwanted": 3,
+     "kept": 5,
+     "cardsWanted": 2,
+     "cardsUnwanted": 5
+    },
+    "56/0.5": {
+     "acted": 7,
+     "unwanted": 7,
+     "kept": 7,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "56/0.6": {
+     "acted": 5,
+     "unwanted": 5,
+     "kept": 5,
+     "cardsWanted": 2,
+     "cardsUnwanted": 4
+    },
+    "56/0.7": {
+     "acted": 5,
+     "unwanted": 3,
+     "kept": 5,
+     "cardsWanted": 2,
+     "cardsUnwanted": 6
+    }
+   }
+  },
+  {
+   "kind": "starts",
+   "driver": 1,
+   "stops": 10,
+   "fixed": {
+    "acted": 6,
+    "unwanted": 0,
+    "kept": 6,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 2,
+    "unwanted": 0,
+    "kept": 2,
+    "cardsWanted": 4,
+    "cardsUnwanted": 0
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 6,
+     "unwanted": 0,
+     "kept": 6,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "14/0.6": {
+     "acted": 4,
+     "unwanted": 0,
+     "kept": 4,
+     "cardsWanted": 2,
+     "cardsUnwanted": 0
+    },
+    "14/0.7": {
+     "acted": 1,
+     "unwanted": 0,
+     "kept": 1,
+     "cardsWanted": 5,
+     "cardsUnwanted": 0
+    },
+    "28/0.5": {
+     "acted": 4,
+     "unwanted": 0,
+     "kept": 4,
+     "cardsWanted": 2,
+     "cardsUnwanted": 0
+    },
+    "28/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 6,
+     "cardsUnwanted": 0
+    },
+    "56/0.5": {
+     "acted": 4,
+     "unwanted": 0,
+     "kept": 4,
+     "cardsWanted": 2,
+     "cardsUnwanted": 0
+    },
+    "56/0.6": {
+     "acted": 1,
+     "unwanted": 0,
+     "kept": 1,
+     "cardsWanted": 5,
+     "cardsUnwanted": 0
+    },
+    "56/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 6,
+     "cardsUnwanted": 0
+    }
+   }
+  },
+  {
+   "kind": "starts",
+   "driver": 2,
+   "stops": 7,
+   "fixed": {
+    "acted": 3,
+    "unwanted": 4,
+    "kept": 3,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 0,
+    "unwanted": 0,
+    "kept": 0,
+    "cardsWanted": 1,
+    "cardsUnwanted": 4
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 2,
+     "cardsUnwanted": 3
+    },
+    "14/0.6": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 3,
+     "cardsUnwanted": 4
+    },
+    "14/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 3,
+     "cardsUnwanted": 4
+    },
+    "28/0.5": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 1,
+     "cardsUnwanted": 4
+    },
+    "28/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 1,
+     "cardsUnwanted": 4
+    },
+    "56/0.5": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 1,
+     "cardsUnwanted": 2
+    },
+    "56/0.6": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 1,
+     "cardsUnwanted": 2
+    },
+    "56/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 1,
+     "cardsUnwanted": 2
+    }
+   }
+  },
+  {
+   "kind": "starts",
+   "driver": 3,
+   "stops": 11,
+   "fixed": {
+    "acted": 7,
+    "unwanted": 1,
+    "kept": 6,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 3,
+    "unwanted": 0,
+    "kept": 3,
+    "cardsWanted": 4,
+    "cardsUnwanted": 1
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 5,
+     "unwanted": 1,
+     "kept": 4,
+     "cardsWanted": 2,
+     "cardsUnwanted": 0
+    },
+    "14/0.6": {
+     "acted": 4,
+     "unwanted": 0,
+     "kept": 4,
+     "cardsWanted": 3,
+     "cardsUnwanted": 1
+    },
+    "14/0.7": {
+     "acted": 2,
+     "unwanted": 0,
+     "kept": 2,
+     "cardsWanted": 5,
+     "cardsUnwanted": 1
+    },
+    "28/0.5": {
+     "acted": 5,
+     "unwanted": 0,
+     "kept": 4,
+     "cardsWanted": 2,
+     "cardsUnwanted": 1
+    },
+    "28/0.7": {
+     "acted": 1,
+     "unwanted": 0,
+     "kept": 1,
+     "cardsWanted": 6,
+     "cardsUnwanted": 1
+    },
+    "56/0.5": {
+     "acted": 4,
+     "unwanted": 0,
+     "kept": 4,
+     "cardsWanted": 2,
+     "cardsUnwanted": 1
+    },
+    "56/0.6": {
+     "acted": 2,
+     "unwanted": 0,
+     "kept": 2,
+     "cardsWanted": 4,
+     "cardsUnwanted": 1
+    },
+    "56/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 6,
+     "cardsUnwanted": 1
+    }
+   }
+  },
+  {
+   "kind": "starts",
+   "driver": 4,
+   "stops": 10,
+   "fixed": {
+    "acted": 6,
+    "unwanted": 1,
+    "kept": 6,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 1,
+    "unwanted": 1,
+    "kept": 1,
+    "cardsWanted": 5,
+    "cardsUnwanted": 0
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 6,
+     "unwanted": 1,
+     "kept": 6,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "14/0.6": {
+     "acted": 4,
+     "unwanted": 1,
+     "kept": 4,
+     "cardsWanted": 2,
+     "cardsUnwanted": 0
+    },
+    "14/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 6,
+     "cardsUnwanted": 1
+    },
+    "28/0.5": {
+     "acted": 4,
+     "unwanted": 1,
+     "kept": 4,
+     "cardsWanted": 2,
+     "cardsUnwanted": 0
+    },
+    "28/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 6,
+     "cardsUnwanted": 1
+    },
+    "56/0.5": {
+     "acted": 3,
+     "unwanted": 1,
+     "kept": 3,
+     "cardsWanted": 3,
+     "cardsUnwanted": 0
+    },
+    "56/0.6": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 6,
+     "cardsUnwanted": 1
+    },
+    "56/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 6,
+     "cardsUnwanted": 1
+    }
+   }
+  },
+  {
+   "kind": "starts",
+   "driver": 5,
+   "stops": 11,
+   "fixed": {
+    "acted": 7,
+    "unwanted": 1,
+    "kept": 7,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 3,
+    "unwanted": 0,
+    "kept": 3,
+    "cardsWanted": 4,
+    "cardsUnwanted": 1
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 7,
+     "unwanted": 1,
+     "kept": 7,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "14/0.6": {
+     "acted": 4,
+     "unwanted": 1,
+     "kept": 4,
+     "cardsWanted": 3,
+     "cardsUnwanted": 0
+    },
+    "14/0.7": {
+     "acted": 2,
+     "unwanted": 0,
+     "kept": 2,
+     "cardsWanted": 5,
+     "cardsUnwanted": 1
+    },
+    "28/0.5": {
+     "acted": 5,
+     "unwanted": 1,
+     "kept": 5,
+     "cardsWanted": 2,
+     "cardsUnwanted": 0
+    },
+    "28/0.7": {
+     "acted": 1,
+     "unwanted": 0,
+     "kept": 1,
+     "cardsWanted": 6,
+     "cardsUnwanted": 1
+    },
+    "56/0.5": {
+     "acted": 4,
+     "unwanted": 0,
+     "kept": 4,
+     "cardsWanted": 3,
+     "cardsUnwanted": 1
+    },
+    "56/0.6": {
+     "acted": 2,
+     "unwanted": 0,
+     "kept": 2,
+     "cardsWanted": 5,
+     "cardsUnwanted": 1
+    },
+    "56/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 7,
+     "cardsUnwanted": 1
+    }
+   }
+  },
+  {
+   "kind": "starts",
+   "driver": 6,
+   "stops": 12,
+   "fixed": {
+    "acted": 8,
+    "unwanted": 0,
+    "kept": 8,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 5,
+    "unwanted": 0,
+    "kept": 5,
+    "cardsWanted": 3,
+    "cardsUnwanted": 0
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 8,
+     "unwanted": 0,
+     "kept": 8,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "14/0.6": {
+     "acted": 7,
+     "unwanted": 0,
+     "kept": 7,
+     "cardsWanted": 1,
+     "cardsUnwanted": 0
+    },
+    "14/0.7": {
+     "acted": 4,
+     "unwanted": 0,
+     "kept": 4,
+     "cardsWanted": 4,
+     "cardsUnwanted": 0
+    },
+    "28/0.5": {
+     "acted": 7,
+     "unwanted": 0,
+     "kept": 7,
+     "cardsWanted": 1,
+     "cardsUnwanted": 0
+    },
+    "28/0.7": {
+     "acted": 2,
+     "unwanted": 0,
+     "kept": 2,
+     "cardsWanted": 6,
+     "cardsUnwanted": 0
+    },
+    "56/0.5": {
+     "acted": 6,
+     "unwanted": 0,
+     "kept": 6,
+     "cardsWanted": 2,
+     "cardsUnwanted": 0
+    },
+    "56/0.6": {
+     "acted": 3,
+     "unwanted": 0,
+     "kept": 3,
+     "cardsWanted": 5,
+     "cardsUnwanted": 0
+    },
+    "56/0.7": {
+     "acted": 1,
+     "unwanted": 0,
+     "kept": 1,
+     "cardsWanted": 7,
+     "cardsUnwanted": 0
+    }
+   }
+  },
+  {
+   "kind": "starts",
+   "driver": 7,
+   "stops": 8,
+   "fixed": {
+    "acted": 4,
+    "unwanted": 3,
+    "kept": 4,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 0,
+    "unwanted": 0,
+    "kept": 0,
+    "cardsWanted": 3,
+    "cardsUnwanted": 3
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 2,
+     "unwanted": 2,
+     "kept": 2,
+     "cardsWanted": 2,
+     "cardsUnwanted": 1
+    },
+    "14/0.6": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 4,
+     "cardsUnwanted": 3
+    },
+    "14/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 4,
+     "cardsUnwanted": 3
+    },
+    "28/0.5": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 3,
+     "cardsUnwanted": 2
+    },
+    "28/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 3,
+     "cardsUnwanted": 3
+    },
+    "56/0.5": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 3,
+     "cardsUnwanted": 1
+    },
+    "56/0.6": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 3,
+     "cardsUnwanted": 2
+    },
+    "56/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 3,
+     "cardsUnwanted": 2
+    }
+   }
+  },
+  {
+   "kind": "starts",
+   "driver": 8,
+   "stops": 12,
+   "fixed": {
+    "acted": 8,
+    "unwanted": 0,
+    "kept": 7,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 5,
+    "unwanted": 0,
+    "kept": 4,
+    "cardsWanted": 3,
+    "cardsUnwanted": 0
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 8,
+     "unwanted": 0,
+     "kept": 7,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "14/0.6": {
+     "acted": 7,
+     "unwanted": 0,
+     "kept": 6,
+     "cardsWanted": 1,
+     "cardsUnwanted": 0
+    },
+    "14/0.7": {
+     "acted": 4,
+     "unwanted": 0,
+     "kept": 3,
+     "cardsWanted": 4,
+     "cardsUnwanted": 0
+    },
+    "28/0.5": {
+     "acted": 7,
+     "unwanted": 0,
+     "kept": 6,
+     "cardsWanted": 1,
+     "cardsUnwanted": 0
+    },
+    "28/0.7": {
+     "acted": 2,
+     "unwanted": 0,
+     "kept": 1,
+     "cardsWanted": 6,
+     "cardsUnwanted": 0
+    },
+    "56/0.5": {
+     "acted": 6,
+     "unwanted": 0,
+     "kept": 5,
+     "cardsWanted": 2,
+     "cardsUnwanted": 0
+    },
+    "56/0.6": {
+     "acted": 3,
+     "unwanted": 0,
+     "kept": 2,
+     "cardsWanted": 5,
+     "cardsUnwanted": 0
+    },
+    "56/0.7": {
+     "acted": 1,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 7,
+     "cardsUnwanted": 0
+    }
+   }
+  },
+  {
+   "kind": "starts",
+   "driver": 9,
+   "stops": 12,
+   "fixed": {
+    "acted": 8,
+    "unwanted": 0,
+    "kept": 8,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 5,
+    "unwanted": 0,
+    "kept": 5,
+    "cardsWanted": 3,
+    "cardsUnwanted": 0
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 8,
+     "unwanted": 0,
+     "kept": 8,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "14/0.6": {
+     "acted": 7,
+     "unwanted": 0,
+     "kept": 7,
+     "cardsWanted": 1,
+     "cardsUnwanted": 0
+    },
+    "14/0.7": {
+     "acted": 4,
+     "unwanted": 0,
+     "kept": 4,
+     "cardsWanted": 4,
+     "cardsUnwanted": 0
+    },
+    "28/0.5": {
+     "acted": 7,
+     "unwanted": 0,
+     "kept": 7,
+     "cardsWanted": 1,
+     "cardsUnwanted": 0
+    },
+    "28/0.7": {
+     "acted": 2,
+     "unwanted": 0,
+     "kept": 2,
+     "cardsWanted": 6,
+     "cardsUnwanted": 0
+    },
+    "56/0.5": {
+     "acted": 6,
+     "unwanted": 0,
+     "kept": 6,
+     "cardsWanted": 2,
+     "cardsUnwanted": 0
+    },
+    "56/0.6": {
+     "acted": 3,
+     "unwanted": 0,
+     "kept": 3,
+     "cardsWanted": 5,
+     "cardsUnwanted": 0
+    },
+    "56/0.7": {
+     "acted": 1,
+     "unwanted": 0,
+     "kept": 1,
+     "cardsWanted": 7,
+     "cardsUnwanted": 0
+    }
+   }
+  },
+  {
+   "kind": "starts",
+   "driver": 10,
+   "stops": 8,
+   "fixed": {
+    "acted": 4,
+    "unwanted": 0,
+    "kept": 4,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 2,
+    "unwanted": 0,
+    "kept": 2,
+    "cardsWanted": 2,
+    "cardsUnwanted": 0
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 4,
+     "unwanted": 0,
+     "kept": 4,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "14/0.6": {
+     "acted": 3,
+     "unwanted": 0,
+     "kept": 3,
+     "cardsWanted": 1,
+     "cardsUnwanted": 0
+    },
+    "14/0.7": {
+     "acted": 1,
+     "unwanted": 0,
+     "kept": 1,
+     "cardsWanted": 3,
+     "cardsUnwanted": 0
+    },
+    "28/0.5": {
+     "acted": 3,
+     "unwanted": 0,
+     "kept": 3,
+     "cardsWanted": 1,
+     "cardsUnwanted": 0
+    },
+    "28/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 4,
+     "cardsUnwanted": 0
+    },
+    "56/0.5": {
+     "acted": 3,
+     "unwanted": 0,
+     "kept": 3,
+     "cardsWanted": 1,
+     "cardsUnwanted": 0
+    },
+    "56/0.6": {
+     "acted": 1,
+     "unwanted": 0,
+     "kept": 1,
+     "cardsWanted": 3,
+     "cardsUnwanted": 0
+    },
+    "56/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 4,
+     "cardsUnwanted": 0
+    }
+   }
+  },
+  {
+   "kind": "deadline",
+   "driver": 1,
+   "stops": 4,
+   "fixed": {
+    "acted": 1,
+    "unwanted": 3,
+    "kept": 1,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 0,
+    "unwanted": 0,
+    "kept": 0,
+    "cardsWanted": 0,
+    "cardsUnwanted": 2
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 1
+    },
+    "14/0.6": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "14/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "28/0.5": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 1
+    },
+    "28/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "56/0.5": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 1
+    },
+    "56/0.6": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "56/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    }
+   }
+  },
+  {
+   "kind": "deadline",
+   "driver": 2,
+   "stops": 6,
+   "fixed": {
+    "acted": 0,
+    "unwanted": 2,
+    "kept": 0,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 0,
+    "unwanted": 0,
+    "kept": 0,
+    "cardsWanted": 0,
+    "cardsUnwanted": 2
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 1
+    },
+    "14/0.6": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "14/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "28/0.5": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 1
+    },
+    "28/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "56/0.5": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 1
+    },
+    "56/0.6": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "56/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    }
+   }
+  },
+  {
+   "kind": "deadline",
+   "driver": 3,
+   "stops": 6,
+   "fixed": {
+    "acted": 3,
+    "unwanted": 2,
+    "kept": 3,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 2,
+    "unwanted": 1,
+    "kept": 2,
+    "cardsWanted": 1,
+    "cardsUnwanted": 1
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 3,
+     "unwanted": 1,
+     "kept": 3,
+     "cardsWanted": 0,
+     "cardsUnwanted": 1
+    },
+    "14/0.6": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 1,
+     "cardsUnwanted": 1
+    },
+    "14/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 3,
+     "cardsUnwanted": 2
+    },
+    "28/0.5": {
+     "acted": 3,
+     "unwanted": 2,
+     "kept": 3,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "28/0.7": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 3,
+     "cardsUnwanted": 1
+    },
+    "56/0.5": {
+     "acted": 3,
+     "unwanted": 2,
+     "kept": 3,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.6": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 1,
+     "cardsUnwanted": 1
+    },
+    "56/0.7": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 3,
+     "cardsUnwanted": 1
+    }
+   }
+  },
+  {
+   "kind": "deadline",
+   "driver": 4,
+   "stops": 6,
+   "fixed": {
+    "acted": 3,
+    "unwanted": 2,
+    "kept": 3,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 2,
+    "unwanted": 1,
+    "kept": 2,
+    "cardsWanted": 1,
+    "cardsUnwanted": 1
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 2,
+     "unwanted": 2,
+     "kept": 2,
+     "cardsWanted": 1,
+     "cardsUnwanted": 0
+    },
+    "14/0.6": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 1,
+     "cardsUnwanted": 1
+    },
+    "14/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 3,
+     "cardsUnwanted": 2
+    },
+    "28/0.5": {
+     "acted": 3,
+     "unwanted": 2,
+     "kept": 3,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "28/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 3,
+     "cardsUnwanted": 2
+    },
+    "56/0.5": {
+     "acted": 3,
+     "unwanted": 2,
+     "kept": 3,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.6": {
+     "acted": 1,
+     "unwanted": 2,
+     "kept": 1,
+     "cardsWanted": 2,
+     "cardsUnwanted": 0
+    },
+    "56/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 3,
+     "cardsUnwanted": 2
+    }
+   }
+  },
+  {
+   "kind": "deadline",
+   "driver": 5,
+   "stops": 6,
+   "fixed": {
+    "acted": 3,
+    "unwanted": 1,
+    "kept": 3,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 0,
+    "unwanted": 1,
+    "kept": 0,
+    "cardsWanted": 3,
+    "cardsUnwanted": 0
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 1,
+     "unwanted": 1,
+     "kept": 1,
+     "cardsWanted": 2,
+     "cardsUnwanted": 0
+    },
+    "14/0.6": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 3,
+     "cardsUnwanted": 0
+    },
+    "14/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 3,
+     "cardsUnwanted": 1
+    },
+    "28/0.5": {
+     "acted": 1,
+     "unwanted": 1,
+     "kept": 1,
+     "cardsWanted": 2,
+     "cardsUnwanted": 0
+    },
+    "28/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 3,
+     "cardsUnwanted": 1
+    },
+    "56/0.5": {
+     "acted": 1,
+     "unwanted": 1,
+     "kept": 1,
+     "cardsWanted": 2,
+     "cardsUnwanted": 0
+    },
+    "56/0.6": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 3,
+     "cardsUnwanted": 0
+    },
+    "56/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 3,
+     "cardsUnwanted": 1
+    }
+   }
+  },
+  {
+   "kind": "deadline",
+   "driver": 6,
+   "stops": 7,
+   "fixed": {
+    "acted": 3,
+    "unwanted": 0,
+    "kept": 3,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 2,
+    "unwanted": 0,
+    "kept": 2,
+    "cardsWanted": 1,
+    "cardsUnwanted": 0
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 3,
+     "unwanted": 0,
+     "kept": 3,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "14/0.6": {
+     "acted": 3,
+     "unwanted": 0,
+     "kept": 3,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "14/0.7": {
+     "acted": 1,
+     "unwanted": 0,
+     "kept": 1,
+     "cardsWanted": 2,
+     "cardsUnwanted": 0
+    },
+    "28/0.5": {
+     "acted": 3,
+     "unwanted": 0,
+     "kept": 3,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "28/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 3,
+     "cardsUnwanted": 0
+    },
+    "56/0.5": {
+     "acted": 3,
+     "unwanted": 0,
+     "kept": 3,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.6": {
+     "acted": 2,
+     "unwanted": 0,
+     "kept": 2,
+     "cardsWanted": 1,
+     "cardsUnwanted": 0
+    },
+    "56/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 3,
+     "cardsUnwanted": 0
+    }
+   }
+  },
+  {
+   "kind": "deadline",
+   "driver": 7,
+   "stops": 6,
+   "fixed": {
+    "acted": 1,
+    "unwanted": 2,
+    "kept": 1,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 0,
+    "unwanted": 0,
+    "kept": 0,
+    "cardsWanted": 1,
+    "cardsUnwanted": 2
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 0,
+     "unwanted": 2,
+     "kept": 0,
+     "cardsWanted": 1,
+     "cardsUnwanted": 0
+    },
+    "14/0.6": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 1,
+     "cardsUnwanted": 2
+    },
+    "14/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 1,
+     "cardsUnwanted": 2
+    },
+    "28/0.5": {
+     "acted": 1,
+     "unwanted": 2,
+     "kept": 1,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "28/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 1,
+     "cardsUnwanted": 2
+    },
+    "56/0.5": {
+     "acted": 1,
+     "unwanted": 2,
+     "kept": 1,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.6": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 1,
+     "cardsUnwanted": 1
+    },
+    "56/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 1,
+     "cardsUnwanted": 2
+    }
+   }
+  },
+  {
+   "kind": "deadline",
+   "driver": 8,
+   "stops": 5,
+   "fixed": {
+    "acted": 2,
+    "unwanted": 3,
+    "kept": 2,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 0,
+    "unwanted": 0,
+    "kept": 0,
+    "cardsWanted": 2,
+    "cardsUnwanted": 3
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 0,
+     "unwanted": 2,
+     "kept": 0,
+     "cardsWanted": 1,
+     "cardsUnwanted": 0
+    },
+    "14/0.6": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 1,
+     "cardsUnwanted": 3
+    },
+    "14/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 1,
+     "cardsUnwanted": 3
+    },
+    "28/0.5": {
+     "acted": 0,
+     "unwanted": 2,
+     "kept": 0,
+     "cardsWanted": 1,
+     "cardsUnwanted": 1
+    },
+    "28/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 2,
+     "cardsUnwanted": 3
+    },
+    "56/0.5": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 1,
+     "cardsUnwanted": 2
+    },
+    "56/0.6": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 2,
+     "cardsUnwanted": 3
+    },
+    "56/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 2,
+     "cardsUnwanted": 3
+    }
+   }
+  },
+  {
+   "kind": "deadline",
+   "driver": 9,
+   "stops": 7,
+   "fixed": {
+    "acted": 2,
+    "unwanted": 2,
+    "kept": 2,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 2,
+    "unwanted": 2,
+    "kept": 2,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 2,
+     "unwanted": 2,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "14/0.6": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 1
+    },
+    "14/0.7": {
+     "acted": 1,
+     "unwanted": 1,
+     "kept": 1,
+     "cardsWanted": 1,
+     "cardsUnwanted": 1
+    },
+    "28/0.5": {
+     "acted": 2,
+     "unwanted": 2,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "28/0.7": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 1
+    },
+    "56/0.5": {
+     "acted": 2,
+     "unwanted": 2,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.6": {
+     "acted": 2,
+     "unwanted": 2,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.7": {
+     "acted": 2,
+     "unwanted": 1,
+     "kept": 2,
+     "cardsWanted": 0,
+     "cardsUnwanted": 1
+    }
+   }
+  },
+  {
+   "kind": "deadline",
+   "driver": 10,
+   "stops": 7,
+   "fixed": {
+    "acted": 4,
+    "unwanted": 1,
+    "kept": 4,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 3,
+    "unwanted": 1,
+    "kept": 3,
+    "cardsWanted": 1,
+    "cardsUnwanted": 0
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 4,
+     "unwanted": 1,
+     "kept": 4,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "14/0.6": {
+     "acted": 3,
+     "unwanted": 1,
+     "kept": 3,
+     "cardsWanted": 1,
+     "cardsUnwanted": 0
+    },
+    "14/0.7": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 4,
+     "cardsUnwanted": 0
+    },
+    "28/0.5": {
+     "acted": 4,
+     "unwanted": 1,
+     "kept": 4,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "28/0.7": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 4,
+     "cardsUnwanted": 0
+    },
+    "56/0.5": {
+     "acted": 4,
+     "unwanted": 1,
+     "kept": 4,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.6": {
+     "acted": 3,
+     "unwanted": 1,
+     "kept": 3,
+     "cardsWanted": 1,
+     "cardsUnwanted": 0
+    },
+    "56/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 4,
+     "cardsUnwanted": 1
+    }
+   }
+  },
+  {
+   "kind": "none",
+   "driver": 1,
+   "stops": 20,
+   "fixed": {
+    "acted": 0,
+    "unwanted": 25,
+    "kept": 0,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 0,
+    "unwanted": 1,
+    "kept": 0,
+    "cardsWanted": 0,
+    "cardsUnwanted": 1
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "14/0.6": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "14/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 4
+    },
+    "28/0.5": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 1
+    },
+    "28/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 3
+    },
+    "56/0.5": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 1
+    },
+    "56/0.6": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 1
+    },
+    "56/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 3
+    }
+   }
+  },
+  {
+   "kind": "none",
+   "driver": 2,
+   "stops": 22,
+   "fixed": {
+    "acted": 3,
+    "unwanted": 21,
+    "kept": 3,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 0,
+    "unwanted": 0,
+    "kept": 0,
+    "cardsWanted": 1,
+    "cardsUnwanted": 5
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 1,
+     "unwanted": 2,
+     "kept": 1,
+     "cardsWanted": 0,
+     "cardsUnwanted": 4
+    },
+    "14/0.6": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 1,
+     "cardsUnwanted": 5
+    },
+    "14/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 1,
+     "cardsUnwanted": 6
+    },
+    "28/0.5": {
+     "acted": 1,
+     "unwanted": 2,
+     "kept": 1,
+     "cardsWanted": 0,
+     "cardsUnwanted": 3
+    },
+    "28/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 1,
+     "cardsUnwanted": 5
+    },
+    "56/0.5": {
+     "acted": 1,
+     "unwanted": 2,
+     "kept": 1,
+     "cardsWanted": 0,
+     "cardsUnwanted": 3
+    },
+    "56/0.6": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 1,
+     "cardsUnwanted": 5
+    },
+    "56/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 1,
+     "cardsUnwanted": 5
+    }
+   }
+  },
+  {
+   "kind": "none",
+   "driver": 3,
+   "stops": 17,
+   "fixed": {
+    "acted": 4,
+    "unwanted": 18,
+    "kept": 4,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 0,
+    "unwanted": 1,
+    "kept": 0,
+    "cardsWanted": 0,
+    "cardsUnwanted": 3
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 0,
+     "unwanted": 2,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 5
+    },
+    "14/0.6": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 6
+    },
+    "14/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 7
+    },
+    "28/0.5": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 3
+    },
+    "28/0.7": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 3
+    },
+    "56/0.5": {
+     "acted": 0,
+     "unwanted": 2,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "56/0.6": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 3
+    },
+    "56/0.7": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 3
+    }
+   }
+  },
+  {
+   "kind": "none",
+   "driver": 4,
+   "stops": 33,
+   "fixed": {
+    "acted": 6,
+    "unwanted": 30,
+    "kept": 6,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 0,
+    "unwanted": 1,
+    "kept": 0,
+    "cardsWanted": 1,
+    "cardsUnwanted": 10
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 0,
+     "unwanted": 5,
+     "kept": 0,
+     "cardsWanted": 2,
+     "cardsUnwanted": 8
+    },
+    "14/0.6": {
+     "acted": 0,
+     "unwanted": 2,
+     "kept": 0,
+     "cardsWanted": 2,
+     "cardsUnwanted": 11
+    },
+    "14/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 2,
+     "cardsUnwanted": 14
+    },
+    "28/0.5": {
+     "acted": 0,
+     "unwanted": 4,
+     "kept": 0,
+     "cardsWanted": 1,
+     "cardsUnwanted": 7
+    },
+    "28/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 1,
+     "cardsUnwanted": 13
+    },
+    "56/0.5": {
+     "acted": 0,
+     "unwanted": 4,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 4
+    },
+    "56/0.6": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 7
+    },
+    "56/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 8
+    }
+   }
+  },
+  {
+   "kind": "none",
+   "driver": 5,
+   "stops": 19,
+   "fixed": {
+    "acted": 2,
+    "unwanted": 13,
+    "kept": 2,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 0,
+    "unwanted": 0,
+    "kept": 0,
+    "cardsWanted": 0,
+    "cardsUnwanted": 3
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 3
+    },
+    "14/0.6": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 3
+    },
+    "14/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 3
+    },
+    "28/0.5": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 3
+    },
+    "28/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 3
+    },
+    "56/0.5": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "56/0.6": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "56/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    }
+   }
+  },
+  {
+   "kind": "none",
+   "driver": 6,
+   "stops": 21,
+   "fixed": {
+    "acted": 2,
+    "unwanted": 21,
+    "kept": 2,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 0,
+    "unwanted": 0,
+    "kept": 0,
+    "cardsWanted": 0,
+    "cardsUnwanted": 1
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 4
+    },
+    "14/0.6": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 4
+    },
+    "14/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 4
+    },
+    "28/0.5": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 1
+    },
+    "28/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 1
+    },
+    "56/0.5": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.6": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    },
+    "56/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 0
+    }
+   }
+  },
+  {
+   "kind": "none",
+   "driver": 7,
+   "stops": 21,
+   "fixed": {
+    "acted": 2,
+    "unwanted": 23,
+    "kept": 2,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 0,
+    "unwanted": 1,
+    "kept": 0,
+    "cardsWanted": 1,
+    "cardsUnwanted": 5
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 0,
+     "unwanted": 3,
+     "kept": 0,
+     "cardsWanted": 1,
+     "cardsUnwanted": 4
+    },
+    "14/0.6": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 1,
+     "cardsUnwanted": 6
+    },
+    "14/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 1,
+     "cardsUnwanted": 7
+    },
+    "28/0.5": {
+     "acted": 0,
+     "unwanted": 3,
+     "kept": 0,
+     "cardsWanted": 1,
+     "cardsUnwanted": 2
+    },
+    "28/0.7": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 1,
+     "cardsUnwanted": 5
+    },
+    "56/0.5": {
+     "acted": 0,
+     "unwanted": 3,
+     "kept": 0,
+     "cardsWanted": 1,
+     "cardsUnwanted": 2
+    },
+    "56/0.6": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 1,
+     "cardsUnwanted": 5
+    },
+    "56/0.7": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 1,
+     "cardsUnwanted": 5
+    }
+   }
+  },
+  {
+   "kind": "none",
+   "driver": 8,
+   "stops": 15,
+   "fixed": {
+    "acted": 0,
+    "unwanted": 26,
+    "kept": 0,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 0,
+    "unwanted": 0,
+    "kept": 0,
+    "cardsWanted": 0,
+    "cardsUnwanted": 2
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 1
+    },
+    "14/0.6": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "14/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "28/0.5": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 1
+    },
+    "28/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "56/0.5": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "56/0.6": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "56/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    }
+   }
+  },
+  {
+   "kind": "none",
+   "driver": 9,
+   "stops": 16,
+   "fixed": {
+    "acted": 2,
+    "unwanted": 19,
+    "kept": 2,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 0,
+    "unwanted": 0,
+    "kept": 0,
+    "cardsWanted": 0,
+    "cardsUnwanted": 4
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 4
+    },
+    "14/0.6": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 5
+    },
+    "14/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 5
+    },
+    "28/0.5": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 3
+    },
+    "28/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 4
+    },
+    "56/0.5": {
+     "acted": 0,
+     "unwanted": 1,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 2
+    },
+    "56/0.6": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 3
+    },
+    "56/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 3
+    }
+   }
+  },
+  {
+   "kind": "none",
+   "driver": 10,
+   "stops": 15,
+   "fixed": {
+    "acted": 1,
+    "unwanted": 23,
+    "kept": 1,
+    "cardsWanted": 0,
+    "cardsUnwanted": 0
+   },
+   "need": {
+    "acted": 0,
+    "unwanted": 0,
+    "kept": 0,
+    "cardsWanted": 0,
+    "cardsUnwanted": 1
+   },
+   "settings": {
+    "14/0.5": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 3
+    },
+    "14/0.6": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 3
+    },
+    "14/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 3
+    },
+    "28/0.5": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 1
+    },
+    "28/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 1
+    },
+    "56/0.5": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 1
+    },
+    "56/0.6": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 1
+    },
+    "56/0.7": {
+     "acted": 0,
+     "unwanted": 0,
+     "kept": 0,
+     "cardsWanted": 0,
+     "cardsUnwanted": 1
+    }
+   }
+  }
+ ]
+}

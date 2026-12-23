@@ -4,12 +4,13 @@ import '../l10n/strings.dart';
 import '../learn/learned.dart';
 import '../learn/places.dart';
 import '../theme/app_theme.dart';
+import '../trips/logger_service.dart';
 import '../trips/segmenter.dart';
 import '../trips/store.dart';
 import '../widgets/buttons.dart';
 import '../widgets/common.dart';
 
-/// Why recording couldn't start.
+/// Why recording couldn't start, or records nothing.
 enum StartProblem { locationOff, denied, failed }
 
 /// The recording state the app shell keeps and every tab reads.
@@ -24,7 +25,8 @@ class Live {
 
   final bool running;
 
-  /// The recording service's last report: 'moving', 'still' or 'waiting'.
+  /// The recording service's last report: 'moving', 'still', 'waiting' or
+  /// 'locationOff'.
   final String state;
 
   /// Starting or stopping.
@@ -62,6 +64,7 @@ class RecordingCard extends StatelessWidget {
         context.tr(switch (state) {
           'moving' => S.moving,
           'still' => S.atAStop,
+          LoggerMsg.locationOff => S.locationIsOff,
           _ => S.waitingForGps,
         }),
       if (summary.lastFix != null) context.tr(S.lastFix(timeOf(context, summary.lastFix!))),
@@ -107,7 +110,7 @@ class RecordingCard extends StatelessWidget {
   }
 }
 
-/// What to do when recording couldn't start.
+/// What to do when recording couldn't start, or records nothing.
 class ProblemNote extends StatelessWidget {
   const ProblemNote({super.key, required this.problem, required this.onOpen});
 

@@ -25,6 +25,7 @@ SuggestInput suggestInputFor({
   visits: data.visits,
   estimates: estimates,
   comparison: DriveComparison.from(data.trips, estimates),
+  schedule: data.schedule,
   homeBy: homeBy,
   turnedOff: {
     for (final p in data.places)

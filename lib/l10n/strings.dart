@@ -37,6 +37,7 @@ abstract final class S {
   static const moving = Bi('moving', 'في حركة');
   static const atAStop = Bi('at a stop', 'في توقف');
   static const waitingForGps = Bi('waiting for GPS', 'بانتظار GPS');
+  static const locationIsOff = Bi('location is off', 'خدمة الموقع متوقفة');
   static const startRecording = Bi('Start recording', 'بدء التسجيل');
   static const stopRecording = Bi('Stop', 'إيقاف');
   static Bi lastFix(String t) => Bi('Last location $t', 'آخر موقع $t');
@@ -62,8 +63,10 @@ abstract final class S {
   static const deleteAll = Bi('Delete all trip data', 'حذف كل بيانات الرحلات');
   static const deleteConfirmTitle = Bi('Delete all trip data?', 'حذف كل بيانات الرحلات؟');
   static const deleteConfirmBody = Bi(
-    'This removes every recorded location, stop and drive from this phone. It can’t be undone.',
-    'يحذف هذا كل المواقع والتوقفات والرحلات المسجّلة من هذا الهاتف. لا يمكن التراجع عن ذلك.',
+    'This removes every recorded location, stop and drive, and your class schedule, from this '
+        'phone. It can’t be undone.',
+    'يحذف هذا كل المواقع والتوقفات والرحلات المسجّلة وجدول محاضراتك من هذا الهاتف. لا يمكن '
+        'التراجع عن ذلك.',
   );
   static const deleted = Bi('Trip data deleted', 'تم حذف بيانات الرحلات');
   static const storedHere = Bi(
@@ -135,6 +138,10 @@ abstract final class S {
 
   /// "Mon" / "الاثنين".
   static Bi weekdayShort(int weekday) => Bi(_dayEn[weekday - 1], _dayAr[weekday - 1]);
+
+  /// Narrow enough for seven in a row: "Mon" / "ن".
+  static Bi weekdayTiny(int weekday) =>
+      Bi(_dayEn[weekday - 1], const ['ن', 'ث', 'ر', 'خ', 'ج', 'س', 'ح'][weekday - 1]);
 
   /// "Friday" / "الجمعة".
   static Bi weekdayName(int weekday) => Bi(
@@ -313,11 +320,65 @@ abstract final class S {
     'لن يقترح SawAI توقفًا يوصلك إلى البيت بعد هذا الوقت.',
   );
   static const removeGoal = Bi('Remove goal', 'إزالة الهدف');
+
+  // ── Class schedule ──────────────────────────────────────────────────
+  static const schedule = Bi('Class schedule', 'جدول المحاضرات');
+  static const scheduleSub = Bi(
+    'Optional. SawAI stays quiet in class and tells you when to leave for it.',
+    'اختياري. يصمت SawAI أثناء المحاضرة ويخبرك متى تنطلق إليها.',
+  );
+  static const noClasses = Bi('None', 'لا شيء');
+  static Bi classCount(int n) => Bi(n == 1 ? '1 class' : '$n classes', switch (n) {
+    1 => 'محاضرة واحدة',
+    2 => 'محاضرتان',
+    >= 3 && <= 10 => '$n محاضرات',
+    _ => '$n محاضرة',
+  });
+  static const scheduleIntro = Bi(
+    'With your weekly classes, SawAI stays quiet while you’re in class, expects you to leave when '
+        'the last one ends, and tells you when to leave to be on time. The schedule stays on this '
+        'phone.',
+    'بمعرفة محاضراتك الأسبوعية، يصمت SawAI وأنت في المحاضرة، ويتوقّع مغادرتك عند انتهاء آخرها، '
+        'ويخبرك متى تنطلق لتصل في الوقت. يبقى الجدول على هذا الهاتف.',
+  );
+  static const addClass = Bi('Add a class', 'إضافة محاضرة');
+  static const editClass = Bi('Change class', 'تعديل المحاضرة');
+  static const classDay = Bi('Day', 'اليوم');
+  static const classDays = Bi('Days', 'الأيام');
+  static const classStarts = Bi('Starts', 'تبدأ');
+  static const classEnds = Bi('Ends', 'تنتهي');
+  static const classTimesWrong = Bi(
+    'The class has to end after it starts.',
+    'يجب أن تنتهي المحاضرة بعد بدايتها.',
+  );
+  static const remove = Bi('Remove', 'إزالة');
+  static const removeClass = Bi('Remove class', 'إزالة المحاضرة');
+  static const removeClasses = Bi('Remove all classes', 'إزالة كل المحاضرات');
+  static const removeClassesTitle = Bi('Remove all classes?', 'إزالة كل المحاضرات؟');
+  static const removeClassesBody = Bi(
+    'SawAI goes back to what it learns from your drives. Your trips stay.',
+    'يعود SawAI إلى ما يتعلّمه من رحلاتك. تبقى رحلاتك محفوظة.',
+  );
+  static const campusKnown = Bi(
+    'SawAI knows which place is your campus, so these count now.',
+    'يعرف SawAI أي مكان هو جامعتك، لذا يُحتسب هذا الجدول الآن.',
+  );
+  static const campusUnknown = Bi(
+    'These count once SawAI knows which place is your campus: after it has recorded you at two '
+        'classes.',
+    'يُحتسب هذا الجدول حين يعرف SawAI أي مكان هو جامعتك: بعد أن يسجّل حضورك محاضرتين.',
+  );
+  static Bi timeRange(int start, int end) {
+    final from = clockBi(start), to = clockBi(end);
+    final samePeriod = start < 12 * 60 == end < 12 * 60;
+    return Bi('${samePeriod ? clock(start) : from.en} – ${to.en}', 'من ${from.ar} إلى ${to.ar}');
+  }
+
   static const howItDecides = Bi('How SawAI decides', 'كيف يقرّر SawAI');
   static const rules = [
     Bi(
-      'You usually leave here at about this time on this day.',
-      'تغادر عادةً من هنا في مثل هذا الوقت في هذا اليوم.',
+      'You usually leave here at about this time on this day, or your classes just ended.',
+      'تغادر عادةً من هنا في مثل هذا الوقت في هذا اليوم، أو انتهت محاضراتك للتو.',
     ),
     Bi(
       'You usually make a short stop on this way on this day. Recent weeks count more, and so '
@@ -329,7 +390,10 @@ abstract final class S {
       'Both drives have a known time, plus room for their usual error.',
       'لكلتا الرحلتين مدة معروفة، مع هامش لخطئها المعتاد.',
     ),
-    Bi('With the stop, you still arrive before your goal.', 'مع التوقف، تصل قبل هدفك.'),
+    Bi(
+      'With the stop, you still arrive before your goal, and before class.',
+      'مع التوقف، تصل قبل هدفك وقبل محاضرتك.',
+    ),
   ];
   static const otherwiseQuiet = Bi(
     'If you make the stop only some of the time, the suggestion waits on Home without a '
@@ -413,6 +477,18 @@ abstract final class S {
     'To ${place.en} · you usually leave at ${t.en}',
     'إلى ${place.ar} · تغادر عادةً عند ${t.ar}',
   );
+  static Bi toPlaceAfterClass(Bi place, Bi t) => Bi(
+    'To ${place.en} · after class, around ${t.en}',
+    'إلى ${place.ar} · بعد المحاضرات، نحو ${t.ar}',
+  );
+  static Bi toClassAt(Bi place, Bi t) =>
+      Bi('To ${place.en} · class at ${t.en}', 'إلى ${place.ar} · المحاضرة عند ${t.ar}');
+  static Bi leaveBy(Bi t) => Bi('Leave by ${t.en}', 'انطلق قبل ${t.ar}');
+  static Bi usuallyLeaveAt(Bi t) => Bi('You usually leave at ${t.en}', 'تنطلق عادةً عند ${t.ar}');
+  static Bi beforeClass(Duration d) =>
+      Bi('${duration(d).en} before class', 'قبل المحاضرة بـ ${duration(d).ar}');
+  static Bi afterClassStarts(Duration d) =>
+      Bi('${duration(d).en} after class starts', 'بعد بدء المحاضرة بـ ${duration(d).ar}');
   static const driveTimeUnknown = Bi('Drive time not known yet', 'مدة القيادة غير معروفة بعد');
   static Bi arriveAround(Bi t) => Bi('Arrive around ${t.en}', 'الوصول نحو ${t.ar}');
   static Bi beforeGoal(Duration d) =>
@@ -470,6 +546,14 @@ abstract final class S {
   static const hushLate = Bi(
     'A stop would get you home after your goal.',
     'التوقف سيوصلك إلى البيت بعد هدفك.',
+  );
+  static const hushInClass = Bi(
+    'You’re in class. SawAI waits until it ends.',
+    'أنت في محاضرة. ينتظر SawAI حتى تنتهي.',
+  );
+  static const hushLateForClass = Bi(
+    'A stop would make you late for class.',
+    'التوقف سيؤخّرك عن محاضرتك.',
   );
 
   // ── Privacy ─────────────────────────────────────────────────────────
@@ -605,10 +689,12 @@ abstract final class S {
   static Bi studyOnAs(String code) => Bi('On, as $code', 'مفعّل، بالرمز $code');
   static const studyIntro = Bi(
     'For drivers taking part in the SawAI study. While it’s on, SawAI also keeps your questions, '
-        'with places and times taken out, and asks whether each answer helped. At the end you '
+        'with places and times taken out, asks whether each answer helped, and keeps your '
+        'phone’s battery level while recording. At the end you '
         'make a report, check everything in it, and share it yourself.',
     'للسائقين المشاركين في دراسة SawAI. أثناء تفعيله، يحتفظ SawAI أيضًا بأسئلتك بعد حذف الأماكن '
-        'والأوقات منها، ويسألك إن كانت كل إجابة مفيدة. في النهاية تُعدّ تقريرًا، وتراجع كل ما فيه، '
+        'والأوقات منها، ويسألك إن كانت كل إجابة مفيدة، ويحفظ مستوى بطارية هاتفك أثناء التسجيل. '
+        'في النهاية تُعدّ تقريرًا، وتراجع كل ما فيه، '
         'وتشاركه بنفسك.',
   );
   static const studyCode = Bi('Participant code', 'رمز المشارك');
@@ -621,9 +707,9 @@ abstract final class S {
   static const makeReport = Bi('Make my study report', 'إعداد تقرير الدراسة');
   static const reportTitle = Bi('Study report', 'تقرير الدراسة');
   static const reportSub = Bi(
-    'Check it, then share it with the researcher. It has counts and minutes only: no locations, '
-        'place names or times of day.',
-    'راجعه، ثم شاركه مع الباحث. فيه أعداد ودقائق فقط: لا مواقع ولا أسماء أماكن ولا أوقات من اليوم.',
+    'Check it, then share it with the researcher. It has counts, durations and battery use only: no '
+        'locations, place names or times of day.',
+    'راجعه، ثم شاركه مع الباحث. فيه أعداد ومُدد واستهلاك البطارية فقط: لا مواقع ولا أسماء أماكن ولا أوقات من اليوم.',
   );
 
   /// "P03 · 35 days · …". The code is isolated so that in Arabic the number
@@ -988,4 +1074,9 @@ abstract final class S {
   static const notifTitle = Bi('SawAI is recording your trips', 'يسجّل SawAI رحلاتك');
   static const notifMoving = Bi('Moving · stays on this phone', 'في حركة · يبقى على هذا الهاتف');
   static const notifStill = Bi('At a stop · stays on this phone', 'في توقف · يبقى على هذا الهاتف');
+  static const notifPausedTitle = Bi('Recording is paused', 'التسجيل متوقف مؤقتًا');
+  static const notifLocationOff = Bi(
+    'It continues when location is back on',
+    'يتابع عند تشغيل خدمة الموقع',
+  );
 }

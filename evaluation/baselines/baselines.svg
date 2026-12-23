@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="744" height="556" viewBox="0 0 744 556" font-family="Helvetica, Arial, sans-serif">
+<title>Fewer interruptions, at the cost of some reminders</title>
+<rect width="744" height="556" fill="#ffffff"/>
+<text x="16.0" y="24.0" font-size="15" fill="#191919" text-anchor="start" font-weight="bold">Fewer interruptions, at the cost of some reminders</text>
+<text x="16.0" y="43.0" font-size="12" fill="#666666" text-anchor="start" font-weight="normal">Fixed rule and SawAI on the same journeys, 100 simulated drivers</text>
+<text x="728.0" y="24.0" font-size="12" fill="#191919" text-anchor="end" font-weight="bold">SIMULATED JOURNEYS</text>
+<rect x="16" y="59" width="10" height="10" rx="2" fill="#f47230"/>
+<text x="31.0" y="68.0" font-size="12" fill="#191919" text-anchor="start" font-weight="normal">Fixed rule</text>
+<rect x="119" y="59" width="10" height="10" rx="2" fill="#257de0"/>
+<text x="134.0" y="68.0" font-size="12" fill="#191919" text-anchor="start" font-weight="normal">SawAI</text>
+<text x="92.0" y="92.0" font-size="12" fill="#191919" text-anchor="start" font-weight="bold">Interruptions per driver</text>
+<text x="426.0" y="92.0" font-size="12" fill="#191919" text-anchor="start" font-weight="bold">Wanted stops that got a notification</text>
+<line x1="92.0" x2="92.0" y1="104" y2="504" stroke="#ececec" stroke-width="1"/>
+<text x="92.0" y="520.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal">0</text>
+<line x1="146.0" x2="146.0" y1="104" y2="504" stroke="#ececec" stroke-width="1"/>
+<text x="146.0" y="520.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal">5</text>
+<line x1="200.0" x2="200.0" y1="104" y2="504" stroke="#ececec" stroke-width="1"/>
+<text x="200.0" y="520.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal">10</text>
+<line x1="254.0" x2="254.0" y1="104" y2="504" stroke="#ececec" stroke-width="1"/>
+<text x="254.0" y="520.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal">15</text>
+<line x1="308.0" x2="308.0" y1="104" y2="504" stroke="#ececec" stroke-width="1"/>
+<text x="308.0" y="520.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal">20</text>
+<line x1="362.0" x2="362.0" y1="104" y2="504" stroke="#ececec" stroke-width="1"/>
+<text x="362.0" y="520.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal">25</text>
+<text x="227.0" y="538.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="normal">fewer is better, over 10 weeks</text>
+<line x1="426.0" x2="426.0" y1="104" y2="504" stroke="#ececec" stroke-width="1"/>
+<text x="426.0" y="520.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal">0%</text>
+<line x1="493.5" x2="493.5" y1="104" y2="504" stroke="#ececec" stroke-width="1"/>
+<text x="493.5" y="520.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal">25%</text>
+<line x1="561.0" x2="561.0" y1="104" y2="504" stroke="#ececec" stroke-width="1"/>
+<text x="561.0" y="520.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal">50%</text>
+<line x1="628.5" x2="628.5" y1="104" y2="504" stroke="#ececec" stroke-width="1"/>
+<text x="628.5" y="520.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal">75%</text>
+<line x1="696.0" x2="696.0" y1="104" y2="504" stroke="#ececec" stroke-width="1"/>
+<text x="696.0" y="520.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal">100%</text>
+<text x="561.0" y="538.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="normal">more is better</text>
+<text x="82.0" y="128.0" font-size="12" fill="#191919" text-anchor="end" font-weight="normal">weekly</text>
+<path d="M92.0,111.0 h0.0 a3.239999999999995,3.239999999999995 0 0 1 3.239999999999995,3.239999999999995 v5.5 a3.239999999999995,3.239999999999995 0 0 1 -3.239999999999995,3.239999999999995 h-0.0 z" fill="#f47230"/>
+<text x="100.2" y="121.0" font-size="11" fill="#666666" text-anchor="start" font-weight="normal" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">0.3</text>
+<path d="M426.0,111.0 h178.0 a4,4 0 0 1 4,4 v4.0 a4,4 0 0 1 -4,4 h-178.0 z" fill="#f47230"/>
+<text x="613.0" y="121.0" font-size="11" fill="#666666" text-anchor="start" font-weight="normal" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">67%</text>
+<path d="M92.0,125.0 h0.0 a3.239999999999995,3.239999999999995 0 0 1 3.239999999999995,3.239999999999995 v5.5 a3.239999999999995,3.239999999999995 0 0 1 -3.239999999999995,3.239999999999995 h-0.0 z" fill="#257de0"/>
+<text x="100.2" y="135.0" font-size="11" fill="#666666" text-anchor="start" font-weight="normal" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">0.3</text>
+<path d="M426.0,125.0 h178.0 a4,4 0 0 1 4,4 v4.0 a4,4 0 0 1 -4,4 h-178.0 z" fill="#257de0"/>
+<text x="613.0" y="135.0" font-size="11" fill="#666666" text-anchor="start" font-weight="normal" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">67%</text>
+<text x="82.0" y="168.0" font-size="12" fill="#191919" text-anchor="end" font-weight="normal">daily</text>
+<path d="M92.0,151.0 h37.0 a4,4 0 0 1 4,4 v4.0 a4,4 0 0 1 -4,4 h-37.0 z" fill="#f47230"/>
+<text x="138.0" y="161.0" font-size="11" fill="#666666" text-anchor="start" font-weight="normal" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">3.8</text>
+<path d="M426.0,151.0 h211.8 a4,4 0 0 1 4,4 v4.0 a4,4 0 0 1 -4,4 h-211.8 z" fill="#f47230"/>
+<text x="646.8" y="161.0" font-size="11" fill="#666666" text-anchor="start" font-weight="normal" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">80%</text>
+<path d="M92.0,165.0 h37.0 a4,4 0 0 1 4,4 v4.0 a4,4 0 0 1 -4,4 h-37.0 z" fill="#257de0"/>
+<text x="138.0" y="175.0" font-size="11" fill="#666666" text-anchor="start" font-weight="normal" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">3.8</text>
+<path d="M426.0,165.0 h211.8 a4,4 0 0 1 4,4 v4.0 a4,4 0 0 1 -4,4 h-211.8 z" fill="#257de0"/>
+<text x="646.8" y="175.0" font-size="11" fill="#666666" text-anchor="start" font-weight="normal" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">80%</text>
+<text x="82.0" y="208.0" font-size="12" fill="#191919" text-anchor="end" font-weight="normal">twice</text>
+<path d="M92.0,191.0 h33.8 a4,4 0 0 1 4,4 v4.0 a4,4 0 0 1 -4,4 h-33.8 z" fill="#f47230"/>
+<text x="134.8" y="201.0" font-size="11" fill="#666666" text-anchor="start" font-weight="normal" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">3.5</text>
+<path d="M426.0,191.0 h196.8 a4,4 0 0 1 4,4 v4.0 a4,4 0 0 1 -4,4 h-196.8 z" fill="#f47230"/>
+<text x="631.8" y="201.0" font-size="11" fill="#666666" text-anchor="start" font-weight="normal" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">74%</text>
+<path d="M92.0,205.0 h28.4 a4,4 0 0 1 4,4 v4.0 a4,4 0 0 1 -4,4 h-28.4 z" fill="#257de0"/>
+<text x="129.4" y="215.0" font-size="11" fill="#666666" text-anchor="start" font-weight="normal" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">3.0</text>
+<path d="M426.0,205.0 h179.5 a4,4 0 0 1 4,4 v4.0 a4,4 0 0 1 -4,4 h-179.5 z" fill="#257de0"/>
+<text x="614.5" y="215.0" font-size="11" fill="#666666" text-anchor="start" font-weight="normal" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">68%</text>
+<text x="82.0" y="248.0" font-size="12" fill="#191919" text-anchor="end" font-weight="normal">sometimes</text>
+<path d="M92.0,231.0 h178.5 a4,4 0 0 1 4,4 v4.0 a4,4 0 0 1 -4,4 h-178.5 z" fill="#f47230"/>
+<text x="279.5" y="241.0" font-size="11" fill="#666666" text-anchor="start" font-weight="normal" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">16.9</text>
+<path d="M426.0,231.0 h137.8 a4,4 0 0 1 4,4 v4.0 a4,4 0 0 1 -4,4 h-137.8 z" fill="#f47230"/>
+<text x="572.8" y="241.0" font-size="11" fill="#666666" text-anchor="start" font-weight="normal" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">53%</text>
+<path d="M92.0,245.0 h24.1 a4,4 0 0 1 4,4 v4.0 a4,4 0 0 1 -4,4 h-24.1 z" fill="#257de0"/>
+<text x="125.1" y="255.0" font-size="11" fill="#666666" text-anchor="start" font-weight="normal" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">2.6</text>
+<path d="M426.0,245.0 h27.4 a4,4 0 0 1 4,4 v4.0 a4,4 0 0 1 -4,4 h-27.4 z" fill="#257de0"/>
+<text x="462.4" y="255.0" font-size="11" fill="#666666" text-anchor="start" font-weight="normal" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">12%</text>
+<text x="82.0" y="288.0" font-size="12" fill="#191919" text-anchor="end" font-weight="normal">quits</text>
+<path d="M92.0,271.0 h50.0 a4,4 0 0 1 4,4 v4.0 a4,4 0 0 1 -4,4 h-50.0 z" fill="#f47230"/>
+<text x="151.0" y="281.0" font-size="11" fill="#666666" text-anchor="start" font-weight="normal" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">5.0</text>
+<path d="M426.0,271.0 h100.7 a4,4 0 0 1 4,4 v4.0 a4,4 0 0 1 -4,4 h-100.7 z" fill="#f47230"/>
+<text x="535.7" y="281.0" font-size="11" fill="#666666" text-anchor="start" font-weight="normal" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">39%</text>
+<path d="M92.0,285.0 h14.4 a4,4 0 0 1 4,4 v4.0 a4,4 0 0 1 -4,4 h-14.4 z" fill="#257de0"/>
+<text x="115.4" y="295.0" font-size="11" fill="#666666" text-anchor="start" font-weight="normal" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">1.7</text>
+<path d="M426.0,285.0 h100.7 a4,4 0 0 1 4,4 v4.0 a4,4 0 0 1 -4,4 h-100.7 z" fill="#257de0"/>
+<text x="535.7" y="295.0" font-size="11" fill="#666666" text-anchor="start" font-weight="normal" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">39%</text>
+<text x="82.0" y="328.0" font-size="12" fill="#191919" text-anchor="end" font-weight="normal">moves</text>
+<path d="M92.0,311.0 h54.3 a4,4 0 0 1 4,4 v4.0 a4,4 0 0 1 -4,4 h-54.3 z" fill="#f47230"/>
+<text x="155.3" y="321.0" font-size="11" fill="#666666" text-anchor="start" font-weight="normal" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">5.4</text>
+<path d="M426.0,311.0 h120.8 a4,4 0 0 1 4,4 v4.0 a4,4 0 0 1 -4,4 h-120.8 z" fill="#f47230"/>
+<text x="555.8" y="321.0" font-size="11" fill="#666666" text-anchor="start" font-weight="normal" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">46%</text>
+<path d="M92.0,325.0 h9.0 a4,4 0 0 1 4,4 v4.0 a4,4 0 0 1 -4,4 h-9.0 z" fill="#257de0"/>
+<text x="110.0" y="335.0" font-size="11" fill="#666666" text-anchor="start" font-weight="normal" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">1.2</text>
+<path d="M426.0,325.0 h48.3 a4,4 0 0 1 4,4 v4.0 a4,4 0 0 1 -4,4 h-48.3 z" fill="#257de0"/>
+<text x="483.3" y="335.0" font-size="11" fill="#666666" text-anchor="start" font-weight="normal" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">19%</text>
+<text x="82.0" y="368.0" font-size="12" fill="#191919" text-anchor="end" font-weight="normal">fades</text>
+<path d="M92.0,351.0 h87.8 a4,4 0 0 1 4,4 v4.0 a4,4 0 0 1 -4,4 h-87.8 z" fill="#f47230"/>
+<text x="188.8" y="361.0" font-size="11" fill="#666666" text-anchor="start" font-weight="normal" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">8.5</text>
+<path d="M426.0,351.0 h163.1 a4,4 0 0 1 4,4 v4.0 a4,4 0 0 1 -4,4 h-163.1 z" fill="#f47230"/>
+<text x="598.1" y="361.0" font-size="11" fill="#666666" text-anchor="start" font-weight="normal" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">62%</text>
+<path d="M92.0,365.0 h30.6 a4,4 0 0 1 4,4 v4.0 a4,4 0 0 1 -4,4 h-30.6 z" fill="#257de0"/>
+<text x="131.6" y="375.0" font-size="11" fill="#666666" text-anchor="start" font-weight="normal" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">3.2</text>
+<path d="M426.0,365.0 h91.1 a4,4 0 0 1 4,4 v4.0 a4,4 0 0 1 -4,4 h-91.1 z" fill="#257de0"/>
+<text x="526.1" y="375.0" font-size="11" fill="#666666" text-anchor="start" font-weight="normal" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">35%</text>
+<text x="82.0" y="408.0" font-size="12" fill="#191919" text-anchor="end" font-weight="normal">starts</text>
+<path d="M92.0,391.0 h6.8 a4,4 0 0 1 4,4 v4.0 a4,4 0 0 1 -4,4 h-6.8 z" fill="#f47230"/>
+<text x="107.8" y="401.0" font-size="11" fill="#666666" text-anchor="start" font-weight="normal" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">1.0</text>
+<path d="M426.0,391.0 h165.1 a4,4 0 0 1 4,4 v4.0 a4,4 0 0 1 -4,4 h-165.1 z" fill="#f47230"/>
+<text x="600.1" y="401.0" font-size="11" fill="#666666" text-anchor="start" font-weight="normal" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">63%</text>
+<path d="M92.0,405.0 h6.8 a4,4 0 0 1 4,4 v4.0 a4,4 0 0 1 -4,4 h-6.8 z" fill="#257de0"/>
+<text x="107.8" y="415.0" font-size="11" fill="#666666" text-anchor="start" font-weight="normal" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">1.0</text>
+<path d="M426.0,405.0 h157.5 a4,4 0 0 1 4,4 v4.0 a4,4 0 0 1 -4,4 h-157.5 z" fill="#257de0"/>
+<text x="592.5" y="415.0" font-size="11" fill="#666666" text-anchor="start" font-weight="normal" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">60%</text>
+<text x="82.0" y="448.0" font-size="12" fill="#191919" text-anchor="end" font-weight="normal">deadline</text>
+<path d="M92.0,431.0 h16.5 a4,4 0 0 1 4,4 v4.0 a4,4 0 0 1 -4,4 h-16.5 z" fill="#f47230"/>
+<text x="117.5" y="441.0" font-size="11" fill="#666666" text-anchor="start" font-weight="normal" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">1.9</text>
+<path d="M426.0,431.0 h146.4 a4,4 0 0 1 4,4 v4.0 a4,4 0 0 1 -4,4 h-146.4 z" fill="#f47230"/>
+<text x="581.4" y="441.0" font-size="11" fill="#666666" text-anchor="start" font-weight="normal" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">56%</text>
+<path d="M92.0,445.0 h13.3 a4,4 0 0 1 4,4 v4.0 a4,4 0 0 1 -4,4 h-13.3 z" fill="#257de0"/>
+<text x="114.3" y="455.0" font-size="11" fill="#666666" text-anchor="start" font-weight="normal" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">1.6</text>
+<path d="M426.0,445.0 h96.3 a4,4 0 0 1 4,4 v4.0 a4,4 0 0 1 -4,4 h-96.3 z" fill="#257de0"/>
+<text x="531.3" y="455.0" font-size="11" fill="#666666" text-anchor="start" font-weight="normal" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">37%</text>
+<text x="82.0" y="488.0" font-size="12" fill="#191919" text-anchor="end" font-weight="normal">none</text>
+<path d="M92.0,471.0 h235.8 a4,4 0 0 1 4,4 v4.0 a4,4 0 0 1 -4,4 h-235.8 z" fill="#f47230"/>
+<text x="336.8" y="481.0" font-size="11" fill="#666666" text-anchor="start" font-weight="normal" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">22.2</text>
+<path d="M426.0,471.0 h23.9 a4,4 0 0 1 4,4 v4.0 a4,4 0 0 1 -4,4 h-23.9 z" fill="#f47230"/>
+<text x="458.9" y="481.0" font-size="11" fill="#666666" text-anchor="start" font-weight="normal" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">10%</text>
+<path d="M92.0,485.0 h13.3 a4,4 0 0 1 4,4 v4.0 a4,4 0 0 1 -4,4 h-13.3 z" fill="#257de0"/>
+<text x="114.3" y="495.0" font-size="11" fill="#666666" text-anchor="start" font-weight="normal" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">1.6</text>
+
+<text x="431.0" y="495.0" font-size="11" fill="#666666" text-anchor="start" font-weight="normal" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">0%</text>
+</svg>
