@@ -1,4 +1,3 @@
-import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/bi.dart';
@@ -8,8 +7,11 @@ import 'app_colors.dart';
 ///
 /// English uses Inter, the usual stand-in for Apple's SF Pro (which can't be
 /// shipped in a web or Android app). Arabic uses IBM Plex Sans Arabic.
-/// Each call goes through google_fonts so the right weight file is loaded.
+/// Both come with the app (assets/fonts), so showing text never contacts anyone.
 abstract final class AppText {
+  static const _latin = 'Inter';
+  static const _arabic = 'IBM Plex Sans Arabic';
+
   static TextStyle font(
     bool arabic,
     double size, {
@@ -19,7 +21,11 @@ abstract final class AppText {
     double letterSpacing = 0,
   }) {
     final h = height ?? 1.3;
-    final base = TextStyle(
+    // Mixed text (e.g. "العربية" in the English UI, or Arabic typed in chat)
+    // falls back to the app's other font instead of a generic Noto fallback.
+    return TextStyle(
+      fontFamily: arabic ? _arabic : _latin,
+      fontFamilyFallback: [arabic ? _latin : _arabic],
       fontSize: size,
       fontWeight: weight,
       color: color ?? AppColors.ink,
@@ -27,19 +33,6 @@ abstract final class AppText {
       height: arabic ? (h < 1.45 ? 1.45 : h) : h,
       // Letter spacing breaks Arabic letter joining, so never apply it.
       letterSpacing: arabic ? 0 : letterSpacing,
-    );
-    final latin = GoogleFonts.inter(textStyle: base);
-    final ar = GoogleFonts.ibmPlexSansArabic(textStyle: base);
-    final primary = arabic ? ar : latin;
-    final secondary = arabic ? latin : ar;
-    // Mixed text (e.g. "العربية" in the English UI, or Arabic typed in chat)
-    // falls back to the app's other font instead of a generic Noto fallback.
-    return primary.copyWith(
-      fontFamilyFallback: [
-        ...?primary.fontFamilyFallback,
-        ?secondary.fontFamily,
-        ...?secondary.fontFamilyFallback,
-      ],
     );
   }
 

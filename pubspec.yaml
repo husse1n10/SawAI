@@ -34,7 +34,6 @@ dependencies:
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   provider: ^6.1.6
-  google_fonts: ^9.0.0
   material_ui: ^1.14.0
   phosphor_flutter: ^2.1.0
   geolocator: ^14.2.0
@@ -70,6 +69,31 @@ flutter:
   uses-material-design: true
   assets:
     - assets/logo/
+    - assets/fonts/Inter-OFL.txt
+    - assets/fonts/IBMPlexSansArabic-OFL.txt
+  # Bundled, not downloaded: a font request on the first start would reach
+  # Google before the driver turned anything on.
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Inter-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Inter-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Inter-Bold.ttf
+          weight: 700
+    - family: IBM Plex Sans Arabic
+      fonts:
+        - asset: assets/fonts/IBMPlexSansArabic-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/IBMPlexSansArabic-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/IBMPlexSansArabic-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/IBMPlexSansArabic-Bold.ttf
+          weight: 700
 
   # To add assets to your application, add an assets section, like this:
   # assets:

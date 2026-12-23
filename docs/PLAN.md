@@ -118,6 +118,10 @@ Dates are targets, to be confirmed against the faculty's FYP calendar.
   - Every request that leaves the phone (online maps, the SawAI server) is
     logged on the phone, sent or failed, with exactly what it carried.
     Privacy shows the log and the total.
+  - A fresh install sends nothing by itself. Checked on an Android 14 emulator
+    (23 Dec 2026) with Android's per-app data counters: no traffic from SawAI
+    through the first screen, in both languages. The fonts used to be
+    downloaded from Google there; they now come with the app.
 - **Evaluation:**
   - Study mode is opt-in, with a participant code. While it's on, the phone
     also keeps each redacted question, its type, where it was parsed and the

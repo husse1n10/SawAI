@@ -5,7 +5,6 @@ import 'dart:convert';
 
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sawai/ask/answer.dart';
 import 'package:sawai/ask/server.dart';
@@ -420,8 +419,6 @@ final day = [
 ];
 
 void main() {
-  setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
-
   Future<void> pump(WidgetTester tester, String lang, FakeRepo repo) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3;

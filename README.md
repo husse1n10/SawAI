@@ -157,6 +157,9 @@ stop background apps to save battery, so it is a good first test.
   opening animation, the wordmark folding into the app icon while the database
   opens. A tap skips it. `android/.../values-v31/` keeps Android 12's own
   splash plain white so this animation is the first thing seen.
+- `assets/fonts`: Inter and IBM Plex Sans Arabic, bundled so the app never
+  downloads them (`test/fonts_test.dart` checks this). Both under the SIL Open
+  Font License.
 - `lib/theme`, `lib/widgets`, `lib/l10n`: the design system, ported from the
   prototype.
 - `server/`: the SawAI server. Node, no dependencies. It names the type of a
