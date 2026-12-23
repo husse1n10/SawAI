@@ -37,6 +37,14 @@ Dates are targets, to be confirmed against the faculty's FYP calendar.
   decides whether ML is worth it.
 - **Recording:** a visible foreground service that the user starts. No hidden
   tracking, and no "allow all the time" permission for now.
+  - The price is that SawAI can't start again by itself after the phone
+    restarts or the app is updated: Android 14 refuses. So it says so, with a
+    notification that starts recording again on a tap or keeps it off. It also
+    looks every half hour, without waking the phone, in case Android closed the
+    app, and repeats the reminder at most once a day.
+  - When the phone's location is switched off, the driver is told and the
+    current stop or drive ends at the last known location. Waiting it out would
+    record a stop that never happened, or one drive hours long.
 - **Drive-time comparison:**
   - *Past drives* are the median of earlier drives between the same two places,
     preferring the same time of day and the same kind of day (weekday or
@@ -147,7 +155,7 @@ Dates are targets, to be confirmed against the faculty's FYP calendar.
 
 | Risk | Test |
 |------|------|
-| The phone maker kills background apps (Xiaomi, Samsung, Huawei) | Logger gaps over 3 weeks, and the "Last location" time on screen. Try on 2–3 phone brands. |
+| The phone maker kills background apps (Xiaomi, Samsung, Huawei) | Logger gaps over 3 weeks, and the "Last location" time on screen. A reminder when recording stopped by itself, so a kill costs hours and not days. Try on 2–3 phone brands. |
 | Battery use | Measured by the app in study mode, parked and moving apart, plus a bench test with recording on and off ([performance.md](performance.md)). Lower the GPS rate if it's too high. |
 | Bad GPS indoors or in tunnels gives fake stops or misses stops | Stop detection checked against a written diary for one week. |
 | The drive-time API is wrong or expensive for Lebanese roads | Milestone 3 compares providers on real drives before committing. First sign: OSRM gives Beirut to Zahle as 41 min, well under a usual real drive. |

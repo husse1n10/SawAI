@@ -37,6 +37,7 @@ abstract final class S {
   static const moving = Bi('moving', 'في حركة');
   static const atAStop = Bi('at a stop', 'في توقف');
   static const waitingForGps = Bi('waiting for GPS', 'بانتظار GPS');
+  static const locationIsOff = Bi('location is off', 'خدمة الموقع متوقفة');
   static const startRecording = Bi('Start recording', 'بدء التسجيل');
   static const stopRecording = Bi('Stop', 'إيقاف');
   static Bi lastFix(String t) => Bi('Last location $t', 'آخر موقع $t');
@@ -990,4 +991,9 @@ abstract final class S {
   static const notifTitle = Bi('SawAI is recording your trips', 'يسجّل SawAI رحلاتك');
   static const notifMoving = Bi('Moving · stays on this phone', 'في حركة · يبقى على هذا الهاتف');
   static const notifStill = Bi('At a stop · stays on this phone', 'في توقف · يبقى على هذا الهاتف');
+  static const notifPausedTitle = Bi('Recording is paused', 'التسجيل متوقف مؤقتًا');
+  static const notifLocationOff = Bi(
+    'It continues when location is back on',
+    'يتابع عند تشغيل خدمة الموقع',
+  );
 }

@@ -33,6 +33,7 @@ import '../suggest/replay.dart';
 import '../suggest/views.dart';
 import '../voice/voice.dart';
 import 'logger_service.dart';
+import 'recording_guard.dart' as guard;
 import 'store.dart';
 
 enum StartResult { ok, locationOff, denied, failed }
@@ -506,6 +507,9 @@ class LoggerRepo {
   }
 
   Future<void> stop() => LoggerControl.stop();
+
+  /// Whether the app was opened from the "SawAI isn't recording" reminder.
+  Future<bool> takeStartRequest() => guard.takeStartRequest();
 
   Future<void> openLocationSettings() => Geolocator.openLocationSettings();
 

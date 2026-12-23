@@ -7,6 +7,7 @@ import '../learn/learned.dart';
 import '../suggest/record.dart';
 import '../theme/app_theme.dart';
 import '../trips/logger_repo.dart';
+import '../trips/logger_service.dart';
 import '../widgets/buttons.dart';
 import '../widgets/common.dart';
 import 'parts.dart';
@@ -112,7 +113,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final now = _v.now;
+    // With the phone's location off, where the driver is now is unknown.
+    final now = widget.live.state == LoggerMsg.locationOff && widget.live.running
+        ? HomeNow(activity: Activity.off, homeBy: _v.now.homeBy)
+        : _v.now;
     final l = _v.learned;
     final live = widget.live;
     final active = _v.cards.active;
@@ -161,12 +165,10 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: Gap.xl),
               if (!live.running) ...[
                 _OffCard(busy: live.busy, onStart: widget.onToggle),
-                if (live.problem case final p?) ...[
-                  const SizedBox(height: Gap.s),
-                  ProblemNote(problem: p, onOpen: widget.onFix),
-                ],
-                gap,
+                const SizedBox(height: Gap.s),
               ],
+              if (live.problem case final p?) ProblemNote(problem: p, onOpen: widget.onFix),
+              if (!live.running || live.problem != null) gap,
               if (active != null) ...[
                 SuggestionCard(
                   suggestion: active,

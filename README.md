@@ -99,7 +99,8 @@ stop background apps to save battery, so it is a good first test.
   every test before opening it.
 - Format only the files you changed (`dart format <files>`, line width 100).
 - Every string the user sees goes in `lib/l10n/strings.dart`, in English and
-  Arabic. Check Arabic screens for mixed-direction text (codes, numbers).
+  Arabic. The only exceptions are the reminders Android shows while the app is
+  closed, in `android/.../res/values` and `values-ar`. Check Arabic screens for mixed-direction text (codes, numbers).
 - Database changes go in a new schema version in `lib/trips/store.dart`, with
   its own migration. Never edit an old one: phones already have that data.
 - Anything new that leaves the phone is logged in the privacy log
@@ -132,6 +133,10 @@ stop background apps to save battery, so it is a good first test.
   offline, `question.dart` checks what came back, `answer.dart` works out the
   answer from the driver's own data, and `server.dart` talks to the SawAI
   server. Pure Dart apart from the HTTP calls, unit-tested.
+- `android/.../RecordingGuard.kt` and `lib/trips/recording_guard.dart`: tell the
+  driver when recording stopped by itself (the phone restarted, the app was
+  updated, Android closed it) or the phone's location is off, and start again
+  on a tap.
 - `lib/trips/battery_reader.dart` and `android/.../SawaiApp.kt`: the battery
   level, for the recording service. Study mode only.
 - `lib/voice/voice.dart` and `android/.../MainActivity.kt`: reading aloud with

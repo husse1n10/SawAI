@@ -76,6 +76,12 @@ class FakeRepo extends LoggerRepo {
 
   final List<TimelineItem> items;
   bool running = false;
+
+  /// The app was opened from the "SawAI isn't recording" reminder.
+  bool startAsked = false;
+
+  /// Sends the shell what the recording service would.
+  DataCallback send = (_) {};
   bool onboardedFlag;
   bool deletedAll = false;
   (int, String?)? renamed;
@@ -391,7 +397,10 @@ class FakeRepo extends LoggerRepo {
   Future<void> stop() async => running = false;
 
   @override
-  void listen(DataCallback onData) {}
+  Future<bool> takeStartRequest() async => startAsked;
+
+  @override
+  void listen(DataCallback onData) => send = onData;
 
   @override
   void unlisten(DataCallback onData) {}
@@ -472,6 +481,58 @@ void main() {
     await tab(tester, 'Privacy');
     expect(find.text('Recording'), findsWidgets);
     expect(find.text('Stop'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Opened from the "not recording" reminder, recording starts again', (tester) async {
+    final repo = FakeRepo(items: day)..startAsked = true;
+    await pump(tester, 'en', repo);
+    expect(repo.running, isTrue);
+    expect(find.text('Recording is off'), findsNothing);
+  });
+
+  testWidgets('The reminder never turns off a recording that is already on', (tester) async {
+    final repo = FakeRepo(items: day)
+      ..startAsked = true
+      ..running = true;
+    await pump(tester, 'en', repo);
+    expect(repo.running, isTrue);
+  });
+
+  testWidgets('Location switched off while recording: the app says so until it is back', (
+    tester,
+  ) async {
+    final repo = FakeRepo(items: day)
+      ..running = true
+      ..homeState = HomeNow(
+        activity: Activity.moving,
+        place: 1,
+        since: DateTime(2026, 12, 18, 11, 29),
+        homeBy: 18 * 60,
+      );
+    await pump(tester, 'en', repo);
+    expect(find.textContaining('Location is turned off'), findsNothing);
+    expect(find.textContaining('On the move'), findsWidgets);
+
+    repo.send({'state': 'locationOff', 'lastFix': null});
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Location is turned off'), findsOneWidget);
+    expect(find.text('Open Settings'), findsOneWidget);
+    // It can't know where the driver is, so it doesn't say.
+    expect(find.textContaining('On the move'), findsNothing);
+    expect(find.textContaining('Not recording'), findsOneWidget);
+    expect(find.textContaining('6:00'), findsOneWidget, reason: 'the goal stays');
+    await tab(tester, 'Privacy');
+    expect(find.textContaining('location is off'), findsOneWidget);
+    // Refreshing doesn't hide it.
+    await tester.pump(const Duration(seconds: 31));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Location is turned off'), findsOneWidget);
+
+    repo.send({'state': 'moving', 'lastFix': null});
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Location is turned off'), findsNothing);
+    expect(find.textContaining('location is off'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
