@@ -22,6 +22,7 @@ import 'package:sawai/main.dart';
 import 'package:sawai/privacy/sent.dart';
 import 'package:sawai/screens/ask_screen.dart';
 import 'package:sawai/screens/splash_screen.dart';
+import 'package:sawai/screens/suggestion_cards.dart';
 import 'package:sawai/stops/corridor.dart';
 import 'package:sawai/stops/offers.dart';
 import 'package:sawai/stops/poi.dart';
@@ -610,6 +611,45 @@ void main() {
     expect(find.textContaining('location is off'), findsNothing);
     expect(tester.takeException(), isNull);
   });
+
+  for (final lang in ['en', 'ar']) {
+    testWidgets('The location can’t be right: $lang says so, and suggests nothing', (tester) async {
+      String t(Bi b) => lang == 'ar' ? b.ar : b.en;
+      final repo = FakeRepo(items: day)
+        ..running = true
+        ..cards = SuggestionCards(active: fridayPharmacy())
+        ..homeState = HomeNow(
+          activity: Activity.parked,
+          place: 1,
+          since: DateTime(2026, 12, 18, 11, 29),
+          homeBy: 18 * 60,
+        );
+      await pump(tester, lang, repo);
+      expect(find.byType(SuggestionCard), findsOneWidget);
+
+      repo.send({'state': 'locationUnsure', 'lastFix': null});
+      await tester.pumpAndSettle();
+      expect(find.text(t(S.locationUnsure)), findsOneWidget);
+      expect(find.textContaining(t(S.whereUnsure)), findsOneWidget);
+      expect(find.byType(SuggestionCard), findsNothing);
+      expect(find.textContaining(t(S.stillHere)), findsNothing);
+      expect(find.text(t(S.arrivedAt(clockBi(17 * 60 + 55)))), findsOneWidget);
+      expect(find.text(t(S.openSettings)), findsNothing, reason: 'no setting fixes it');
+      // Refreshing doesn't hide it.
+      await tester.pump(const Duration(seconds: 31));
+      await tester.pumpAndSettle();
+      expect(find.text(t(S.locationUnsure)), findsOneWidget);
+      await tab(tester, t(S.navPrivacy));
+      expect(find.textContaining(t(S.locationIsUnsure)), findsOneWidget);
+
+      await tab(tester, t(S.navHome));
+      repo.send({'state': 'still', 'lastFix': null});
+      await tester.pumpAndSettle();
+      expect(find.text(t(S.locationUnsure)), findsNothing);
+      expect(find.byType(SuggestionCard), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('Arabic: right-to-left and translated', (tester) async {
     await pump(tester, 'ar', FakeRepo(items: day));

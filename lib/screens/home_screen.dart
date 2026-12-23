@@ -115,19 +115,24 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // With the phone's location off, where the driver is now is unknown.
-    final now = widget.live.state == LoggerMsg.locationOff && widget.live.running
-        ? HomeNow(activity: Activity.off, homeBy: _v.now.homeBy)
-        : _v.now;
+    // With the phone's location off or wrong, where the driver is now is
+    // unknown.
+    final now = switch (widget.live.state) {
+      _ when !widget.live.running => _v.now,
+      LoggerMsg.locationOff => HomeNow(activity: Activity.off, homeBy: _v.now.homeBy),
+      LoggerMsg.locationUnsure => HomeNow(activity: Activity.unsure, homeBy: _v.now.homeBy),
+      _ => _v.now,
+    };
     final l = _v.learned;
     final live = widget.live;
-    final active = _v.cards.active;
+    final active = now.activity == Activity.unsure ? null : _v.cards.active;
     final ask = _v.cards.ask;
     final today = DateTime.now();
     final goal = now.homeBy;
     final status = switch (now.activity) {
       Activity.off => S.notRecording,
       Activity.waiting => S.waitingStop,
+      Activity.unsure => S.whereUnsure,
       Activity.parked => S.atSince(l.label(now.place), clockAt(now.since!)),
       Activity.moving => S.movingSince(clockAt(now.since!)),
     };
@@ -203,7 +208,10 @@ class _HomeScreenState extends State<HomeScreen> {
               else
                 ListGroup(
                   dividerIndent: Gap.l + 30 + Gap.m,
-                  children: [for (final item in _v.timeline) TimelineRow(item: item, learned: l)],
+                  children: [
+                    for (final item in _v.timeline)
+                      TimelineRow(item: item, learned: l, unsure: now.activity == Activity.unsure),
+                  ],
                 ),
             ],
           ),

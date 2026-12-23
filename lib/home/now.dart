@@ -16,6 +16,9 @@ enum Activity {
 
   /// Recording, but no stop confirmed yet.
   waiting,
+
+  /// Recording, but the phone's location can't be right.
+  unsure,
   parked,
 
   /// Left the last place and not stopped again yet.
@@ -198,6 +201,9 @@ HomeNow homeNow({
   required int? homeBy,
   required List<SuggestionRecord> past,
   bool suggestionsOn = true,
+
+  /// The phone's location can't be right.
+  bool unsure = false,
 }) {
   if (!running) return HomeNow.off;
   final comparison = DriveComparison.from(data.trips, estimates);
@@ -214,6 +220,14 @@ HomeNow homeNow({
     kinds: learned.kinds,
     schedule: data.schedule,
   );
+  if (unsure) {
+    return HomeNow(
+      activity: Activity.unsure,
+      homeBy: homeBy,
+      kinds: learned.kinds,
+      schedule: data.schedule,
+    );
+  }
   List<PlannedDrive> planned(int from, DateTime day) => plannedDrives(
     from: from,
     midnight: DateTime(day.year, day.month, day.day),

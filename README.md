@@ -41,6 +41,9 @@ flutter pub get
 flutter run
 ```
 
+An app that fakes the phone's location is ignored. To show a simulated drive that
+way, add `--dart-define=SAWAI_ALLOW_MOCK=true`.
+
 Go through the first-run screens, tap **Start recording**, allow location, then
 go about your day. A notification shows while recording is on.
 
@@ -117,6 +120,9 @@ stop background apps to save battery, so it is a good first test.
 
 - `lib/trips/segmenter.dart`: turns location fixes into stops and trips. Pure Dart,
   unit-tested.
+- `lib/trips/trust.dart`: leaves out locations the phone can't be at, such as
+  Beirut airport when GPS is disturbed
+  ([docs/wrong-locations.md](docs/wrong-locations.md)). Pure Dart, unit-tested.
 - `lib/trips/store.dart`: the encrypted SQLite store. `open_shared.dart` opens it
   even when the last screen was closed in the middle of a write.
 - `lib/trips/logger_service.dart`: the foreground service that records in the
@@ -199,3 +205,7 @@ stop background apps to save battery, so it is a good first test.
 - `tool/schedule_test.dart`: how often the expected departure is right with and
   without a class schedule, on simulated students
   ([docs/schedule.md](docs/schedule.md)), output in `evaluation/schedule/`.
+- `tool/wrong_locations_test.dart`: stops and drives made up or lost when GPS is
+  disturbed, with and without the check
+  ([docs/wrong-locations.md](docs/wrong-locations.md)), output in
+  `evaluation/wrong-locations/`.

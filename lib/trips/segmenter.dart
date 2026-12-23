@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'geo.dart';
+import 'trust.dart';
 
 /// A place where the phone stayed put (home, campus, a pharmacy).
 class Stay {
@@ -64,12 +65,35 @@ class TripEnded extends SegmentEvent {
   final Trip trip;
 }
 
+/// Whether the locations from [from] to [to] are believed has changed.
+class TrustChanged extends SegmentEvent {
+  TrustChanged(this.from, this.to, {required this.believed});
+  final DateTime from;
+  final DateTime to;
+  final bool believed;
+}
+
+/// The phone never left [stay]: what was recorded from [from] to [to] is wrong.
+class NeverLeft extends SegmentEvent {
+  NeverLeft(this.from, this.to, {this.stay});
+  final DateTime from;
+  final DateTime to;
+
+  /// Goes on. Null if the phone wasn't at a stay.
+  final Stay? stay;
+}
+
 /// Turns a stream of location fixes into stays and trips, online.
 ///
 /// Classic stay-point detection: a stay is a run of fixes that remain within
 /// a small radius for long enough. Short pauses (traffic lights, a queue)
 /// stay part of the trip. Raw fixes are stored separately, so this can be
 /// re-run offline with other thresholds.
+///
+/// Locations the phone can't really be at are left out ([LocationTrust]).
+/// After a long time without a believable one, the stay or trip it was in is
+/// over, unless the phone clearly was still at it: a drive hours long never
+/// happened.
 class Segmenter {
   Segmenter({
     this.stayRadiusM = 120,
@@ -77,13 +101,33 @@ class Segmenter {
     this.maxAccuracyM = 60,
     this.driveSpeed = 7, // m/s, about 25 km/h
     this.minTripM = 300,
-  });
+    bool checkLocations = true,
+    Fix? lastSeen,
+  }) : _trust = checkLocations ? LocationTrust(lastSeen: lastSeen) : null;
+
+  /// Longer than this without a believable location, and what happened
+  /// meanwhile isn't known.
+  static const longGap = Duration(minutes: 15);
+
+  /// Still driving after a [longGap]: faster than walking, 10 km/h.
+  static const _onTheRoad = 2.8;
+
+  /// Without fixes for this long, it is parked underground: no tunnel or
+  /// disturbed road takes longer.
+  static const _tunnel = Duration(minutes: 12);
+
+  /// Unless it was seen at the same spot for this long, longer than most
+  /// traffic lights. Then [minStay] is enough.
+  static const _seenStill = Duration(minutes: 1);
 
   final double stayRadiusM;
   final Duration minStay;
   final double maxAccuracyM;
   final double driveSpeed;
   final double minTripM;
+
+  /// Null in a simulation of what happens without it.
+  final LocationTrust? _trust;
 
   // Candidate cluster: where the phone may be staying.
   double? _cLat, _cLng;
@@ -101,21 +145,93 @@ class Segmenter {
   double _distBeforeCandidate = 0; // jitter inside the candidate is not travel
   Fix? _prev;
 
+  /// The stay it was at before a step nobody saw, if any.
+  Stay? _unseenFrom;
+
   /// True while the phone is at a confirmed stay.
   bool get isStill => _stay != null;
 
   Stay? get currentStay => _stay;
 
+  /// Since when the phone's locations can't be right. Null when they can.
+  DateTime? get unsureSince => _trust?.unsureSince;
+
+  /// The last location believed.
+  Fix? get lastSeen => _trust?.lastSeen;
+
   /// Feeds one fix. Returns what happened, in order.
   List<SegmentEvent> add(Fix f) {
     if (f.accuracy > maxAccuracyM) return const [];
+    final trust = _trust;
+    if (trust == null) return _feed(f);
+    switch (trust.check(f, parked: isStill)) {
+      case Doubted():
+        return const [];
+      case Believed():
+        return [..._afterGap(f), ..._feed(f)];
+      case Returned(:final since):
+        final stay = _unseenFrom, until = _prev!.time;
+        _startOver();
+        if (stay != null) _resume(stay, f.time);
+        return [NeverLeft(since, until, stay: stay), ..._feed(f)];
+      case Moved(:final fixes, :final reachable, :final wrongSince):
+        return [
+          if (wrongSince != null)
+            TrustChanged(wrongSince, _prev!.time, believed: false)
+          else
+            TrustChanged(fixes.first.time, f.time, believed: true),
+          ...reachable ? _afterGap(fixes.first) : _startOver(),
+          for (final f in fixes) ..._feed(f),
+        ];
+    }
+  }
+
+  /// Before a fix that comes after a [longGap] somewhere else.
+  List<SegmentEvent> _afterGap(Fix f) {
+    final prev = _prev;
+    if (prev == null || _inside(f)) return const [];
+    if (fixDistanceM(prev, f) > LocationTrust.nearM) _unseenFrom = _stay;
+    final gap = f.time.difference(prev.time);
+    if (gap <= longGap) return const [];
+    final d = fixDistanceM(prev, f);
+    if (isStill) {
+      if (d > LocationTrust.nearM) return _startOver();
+      // Just around the corner: it was there all along, and leaves now.
+      _cLast = f.time;
+      return const [];
+    }
+    final driving = f.speed >= _onTheRoad && d >= _onTheRoad * gap.inSeconds;
+    return driving ? const [] : _startOver();
+  }
+
+  /// Ends the stay where it was last seen and forgets the trip.
+  List<SegmentEvent> _startOver() {
+    final s = _stay?..leave = _cLast;
+    _stay = _lastStay = null;
+    _cLat = _cLng = _cStart = _cLast = _tripStart = _prev = null;
+    _cCount = 0;
+    _tripDist = _tripMaxSpeed = _distBeforeCandidate = 0;
+    return [if (s != null) StayEnded(s)];
+  }
+
+  void _resume(Stay s, DateTime seen) {
+    _stay = _lastStay = s..leave = null;
+    _cLat = s.lat;
+    _cLng = s.lng;
+    _cCount = 20; // Enough to keep the centre where it was.
+    _cStart = s.arrive;
+    _cLast = seen;
+  }
+
+  bool _inside(Fix f) => _cLat != null && distanceM(_cLat!, _cLng!, f.lat, f.lng) <= stayRadiusM;
+
+  List<SegmentEvent> _feed(Fix f) {
     final prev = _prev;
     if (prev != null && !f.time.isAfter(prev.time)) return const [];
     _prev = f;
     final events = <SegmentEvent>[];
 
-    final inside = _cLat != null && distanceM(_cLat!, _cLng!, f.lat, f.lng) <= stayRadiusM;
-    if (inside) {
+    if (_inside(f)) {
       if (_stay == null && prev != null) _travel(prev, f);
       // Running mean keeps the centre steady against GPS jitter.
       _cCount++;
@@ -158,9 +274,12 @@ class Segmenter {
   /// Call every minute or so: confirms a stay when fixes stop arriving
   /// (indoors, or the OS throttling GPS while the phone is still).
   List<SegmentEvent> tick(DateTime now) {
-    if (_stay != null || _cStart == null) return const [];
+    if (_stay != null || _cStart == null || unsureSince != null) return const [];
     // Only if the last good fix is recent enough to trust.
-    if (now.difference(_cLast!) > const Duration(minutes: 15)) return const [];
+    final silence = now.difference(_cLast!);
+    if (silence > const Duration(minutes: 15)) return const [];
+    final still = _cLast!.difference(_cStart!) >= _seenStill;
+    if (_trust != null && !still && silence < _tunnel) return const [];
     return _maybeConfirm(now);
   }
 

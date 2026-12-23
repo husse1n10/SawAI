@@ -24,6 +24,7 @@ import '../suggest/record.dart';
 import 'geo.dart';
 import 'open_shared.dart';
 import 'segmenter.dart';
+import 'trust.dart';
 
 /// One row of the day's timeline: a stop or a movement between stops.
 sealed class TimelineItem {
@@ -166,7 +167,8 @@ class TripStore {
   /// 6: downloaded lists. 7: study sessions and questions. 8: deferred
   /// suggestions, and the need score behind each one. 9: battery samples,
   /// and how long requests and answers took. 10: the class schedule.
-  static const schemaVersion = 10;
+  /// 11: which fixes can't be right.
+  static const schemaVersion = 11;
 
   @visibleForTesting
   static Future<void> createV1(Database db) async {
@@ -276,6 +278,10 @@ class TripStore {
         'start_min INTEGER NOT NULL, end_min INTEGER NOT NULL, since INTEGER NOT NULL)',
       );
     }
+    if (from < 11 && to >= 11) {
+      // Locations the phone can't have been at: kept, but never learned from.
+      await db.execute('ALTER TABLE fixes ADD COLUMN suspect INTEGER NOT NULL DEFAULT 0');
+    }
   }
 
   /// The place a new stay belongs to: the nearest one, moved slightly
@@ -318,8 +324,19 @@ class TripStore {
 
   // ── Writes (recording service) ──────────────────────────────────────
 
-  Future<void> addFix(Fix f) =>
-      _db.insert('fixes', f.toRow(), conflictAlgorithm: ConflictAlgorithm.ignore);
+  /// [suspect]: the phone can't really have been there.
+  Future<void> addFix(Fix f, {bool suspect = false}) => _db.insert('fixes', {
+    ...f.toRow(),
+    'suspect': suspect ? 1 : 0,
+  }, conflictAlgorithm: ConflictAlgorithm.ignore);
+
+  /// Checks a fix, stores it, and saves what [seg] made of it.
+  Future<List<SegmentEvent>> record(Segmenter seg, Fix f) async {
+    final events = seg.add(f);
+    await addFix(f, suspect: seg.unsureSince != null);
+    await apply(events);
+    return events;
+  }
 
   /// Stores a newly confirmed stay and returns its id.
   ///
@@ -366,9 +383,46 @@ class TripStore {
           await closeStay(stay, stay.leave ?? DateTime.now());
         case TripEnded(:final trip):
           await addTrip(trip);
+        case NeverLeft():
+          await _undo(e);
+        case TrustChanged(:final from, :final to, :final believed):
+          await _db.update(
+            'fixes',
+            {'suspect': believed ? 0 : 1},
+            where: 't >= ? AND t <= ?',
+            whereArgs: [from.millisecondsSinceEpoch, to.millisecondsSinceEpoch],
+          );
       }
     }
   }
+
+  /// Removes the stops and trips of a move that never happened, and goes on
+  /// with the stop before it.
+  Future<void> _undo(NeverLeft e) => _db.transaction((tx) async {
+    final from = e.from.millisecondsSinceEpoch;
+    await tx.delete('trips', where: 'end_t >= ?', whereArgs: [from]);
+    final places = {
+      for (final r in await tx.query('stays', where: 'arrive >= ?', whereArgs: [from]))
+        r['place_id'],
+    };
+    await tx.delete('stays', where: 'arrive >= ?', whereArgs: [from]);
+    await tx.update('stays', {'leave': from}, where: 'leave IS NULL');
+    await tx.update('stays', {'leave': null}, where: 'id = ?', whereArgs: [e.stay?.id]);
+    for (final id in places) {
+      await tx.rawUpdate(
+        'UPDATE places SET visits = (SELECT COUNT(*) FROM stays WHERE place_id = places.id) '
+        'WHERE id = ?',
+        [id],
+      );
+      await tx.delete('places', where: 'id = ? AND visits = 0 AND name IS NULL', whereArgs: [id]);
+    }
+    await tx.update(
+      'fixes',
+      {'suspect': 1},
+      where: 't >= ? AND t <= ?',
+      whereArgs: [from, e.to.millisecondsSinceEpoch],
+    );
+  });
 
   Future<void> closeStay(Stay s, DateTime leave) async {
     if (s.id == null) return;
@@ -453,7 +507,9 @@ class TripStore {
   Future<DaySummary> summary(DateTime since) async {
     final ms = since.millisecondsSinceEpoch;
     int count(List<Map<String, Object?>> r) => (r.single.values.first as int?) ?? 0;
-    final fixes = count(await _db.rawQuery('SELECT COUNT(*) FROM fixes WHERE t >= ?', [ms]));
+    final fixes = count(
+      await _db.rawQuery('SELECT COUNT(*) FROM fixes WHERE t >= ? AND suspect = 0', [ms]),
+    );
     final stops = count(
       await _db.rawQuery(
         'SELECT COUNT(*) FROM stays WHERE arrive >= ? OR leave IS NULL OR leave >= ?',
@@ -463,14 +519,8 @@ class TripStore {
     final drives = count(
       await _db.rawQuery("SELECT COUNT(*) FROM trips WHERE start_t >= ? AND mode = 'drive'", [ms]),
     );
-    final last = await _db.rawQuery('SELECT MAX(t) FROM fixes');
-    final lastMs = last.single.values.first as int?;
-    return DaySummary(
-      fixes: fixes,
-      stops: stops,
-      drives: drives,
-      lastFix: lastMs == null ? null : DateTime.fromMillisecondsSinceEpoch(lastMs),
-    );
+    final last = await lastSeen();
+    return DaySummary(fixes: fixes, stops: stops, drives: drives, lastFix: last?.time);
   }
 
   /// Stops and moves that overlap the period from [since], newest first.
@@ -514,7 +564,8 @@ class TripStore {
     final reachedByCar = {for (final r in drives) r['to_stay']};
     final stays = await _db.query('stays', where: 'place_id IS NOT NULL', orderBy: 'arrive');
     final days = await _db.rawQuery(
-      "SELECT COUNT(DISTINCT date(t / 1000, 'unixepoch', 'localtime')) AS n FROM fixes",
+      "SELECT COUNT(DISTINCT date(t / 1000, 'unixepoch', 'localtime')) AS n FROM fixes "
+      'WHERE suspect = 0',
     );
     return LearnData(
       places: places,
@@ -640,23 +691,37 @@ class TripStore {
     );
   }
 
-  /// The fixes recorded between [start] and [end]: one drive's path.
+  /// The fixes recorded between [start] and [end]: one drive's path, without
+  /// the ones that can't be right.
   Future<List<Fix>> fixesBetween(DateTime start, DateTime end) async => [
     for (final r in await _db.query(
       'fixes',
-      where: 't >= ? AND t <= ?',
+      where: 't >= ? AND t <= ? AND suspect = 0',
       whereArgs: [start.millisecondsSinceEpoch, end.millisecondsSinceEpoch],
       orderBy: 't',
     ))
       Fix.fromRow(r),
   ];
 
+  /// The last fix that can be right.
+  Future<Fix?> lastSeen() async {
+    final rows = await _db.query('fixes', where: 'suspect = 0', orderBy: 't DESC', limit: 1);
+    return rows.isEmpty ? null : Fix.fromRow(rows.single);
+  }
+
   /// Where the phone was last.
   Future<LatLng?> lastPosition() async {
+    final f = await lastSeen();
+    return f == null ? null : LatLng(f.lat, f.lng);
+  }
+
+  /// The phone's location can't have been right for a while now, so where it
+  /// is isn't known.
+  Future<bool> locationUnsure() async {
     final rows = await _db.query('fixes', orderBy: 't DESC', limit: 1);
-    if (rows.isEmpty) return null;
-    final f = Fix.fromRow(rows.single);
-    return LatLng(f.lat, f.lng);
+    if (rows.isEmpty || rows.single['suspect'] == 0) return false;
+    final good = await lastSeen();
+    return good == null || Fix.fromRow(rows.single).time.difference(good.time) >= unsureAfter;
   }
 
   /// How many requests left the phone since [since] (ever, if null).
@@ -734,7 +799,7 @@ class TripStore {
     ]) {
       final rows = await _db.query(table);
       final cols = switch (table) {
-        'fixes' => const ['t', 'lat', 'lng', 'acc', 'speed'],
+        'fixes' => const ['t', 'lat', 'lng', 'acc', 'speed', 'suspect'],
         'stays' => const ['id', 'arrive', 'leave', 'lat', 'lng', 'place_id'],
         'places' => const ['id', 'lat', 'lng', 'visits', 'name', 'no_suggest'],
         'classes' => const ['id', 'weekday', 'start_min', 'end_min', 'since'],

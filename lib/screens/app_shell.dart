@@ -71,8 +71,8 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     if (data is! Map) return;
     final s = data[LoggerMsg.state];
     if (s is String && s != _live.state && mounted) {
-      final off = s == LoggerMsg.locationOff;
-      _set(state: s, problem: off ? StartProblem.locationOff : null, clear: !off);
+      final problem = _locationProblem(s);
+      _set(state: s, problem: problem, clear: problem == null);
     }
     // A suggestion was made or answered from the notification.
     if (data.containsKey(LoggerMsg.suggestion)) {
@@ -82,6 +82,13 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     // A fix arrives every 10 s while moving; reload at most every 5 s.
     if (DateTime.now().difference(_lastRefresh) > const Duration(seconds: 5)) _refresh();
   }
+
+  /// What keeps a running recording from recording anything.
+  static StartProblem? _locationProblem(String state) => switch (state) {
+    LoggerMsg.locationOff => StartProblem.locationOff,
+    LoggerMsg.locationUnsure => StartProblem.locationUnsure,
+    _ => null,
+  };
 
   void _set({bool? running, String? state, bool? busy, StartProblem? problem, bool clear = false}) {
     setState(
@@ -99,8 +106,8 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     _lastRefresh = DateTime.now();
     final running = await widget.repo.isRunning();
     if (!mounted) return;
-    // While recording, the only problem left is location being off.
-    _set(running: running, clear: running && _live.state != LoggerMsg.locationOff);
+    // While recording, only a problem with the location is left.
+    _set(running: running, clear: running && _locationProblem(_live.state) == null);
   }
 
   /// Opened from the "SawAI isn't recording" reminder: start again.

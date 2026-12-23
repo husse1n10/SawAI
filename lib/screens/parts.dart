@@ -11,7 +11,7 @@ import '../widgets/buttons.dart';
 import '../widgets/common.dart';
 
 /// Why recording couldn't start, or records nothing.
-enum StartProblem { locationOff, denied, failed }
+enum StartProblem { locationOff, locationUnsure, denied, failed }
 
 /// The recording state the app shell keeps and every tab reads.
 class Live {
@@ -25,8 +25,8 @@ class Live {
 
   final bool running;
 
-  /// The recording service's last report: 'moving', 'still', 'waiting' or
-  /// 'locationOff'.
+  /// The recording service's last report: 'moving', 'still', 'waiting',
+  /// 'locationOff' or 'locationUnsure'.
   final String state;
 
   /// Starting or stopping.
@@ -65,6 +65,7 @@ class RecordingCard extends StatelessWidget {
           'moving' => S.moving,
           'still' => S.atAStop,
           LoggerMsg.locationOff => S.locationIsOff,
+          LoggerMsg.locationUnsure => S.locationIsUnsure,
           _ => S.waitingForGps,
         }),
       if (summary.lastFix != null) context.tr(S.lastFix(timeOf(context, summary.lastFix!))),
@@ -121,6 +122,7 @@ class ProblemNote extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = switch (problem) {
       StartProblem.locationOff => S.locationOff,
+      StartProblem.locationUnsure => S.locationUnsure,
       StartProblem.denied => S.needLocation,
       StartProblem.failed => S.startFailed,
     };
@@ -128,7 +130,8 @@ class ProblemNote extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(context.tr(text), style: AppText.of(context, 15, color: AppColors.amberInk)),
-        if (problem != StartProblem.failed)
+        // The other two aren't about a setting.
+        if (problem == StartProblem.locationOff || problem == StartProblem.denied)
           LinkButton(label: context.tr(S.openSettings), color: AppColors.ink, onPressed: onOpen),
       ],
     );
@@ -137,10 +140,13 @@ class ProblemNote extends StatelessWidget {
 
 /// One stop or drive in the day's timeline.
 class TimelineRow extends StatelessWidget {
-  const TimelineRow({super.key, required this.item, required this.learned});
+  const TimelineRow({super.key, required this.item, required this.learned, this.unsure = false});
 
   final TimelineItem item;
   final Learned learned;
+
+  /// Whether the driver is still at the last stop isn't known.
+  final bool unsure;
 
   @override
   Widget build(BuildContext context) {
@@ -156,7 +162,9 @@ class TimelineRow extends StatelessWidget {
             PlaceKind.other => AppIcons.pin,
           }),
           title: context.tr(learned.label(placeId)),
-          subtitle: '${timeOf(context, start)} – $until · $length',
+          subtitle: end == null && unsure
+              ? context.tr(S.arrivedAt(clockAt(start)))
+              : '${timeOf(context, start)} – $until · $length',
         );
       case MoveItem(:final start, :final end, :final distanceM, :final mode):
         final km = (distanceM / 1000).toStringAsFixed(1);

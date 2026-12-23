@@ -20,17 +20,22 @@ import 'geo.dart';
 import 'recording_guard.dart';
 import 'segmenter.dart';
 import 'store.dart';
+import 'trust.dart';
 
 /// Messages between the UI and the recording service.
 abstract final class LoggerMsg {
   /// UI → service: forget the current trip (sent after "Delete all").
   static const reset = 'reset';
 
-  /// Service → UI: {'state': 'moving'|'still'|'waiting'|[locationOff], 'lastFix': ms}.
+  /// Service → UI: {'state': 'moving'|'still'|'waiting'|[locationOff]|
+  /// [locationUnsure], 'lastFix': ms}.
   static const state = 'state';
 
   /// The [state] while the phone's location is switched off.
   static const locationOff = 'locationOff';
+
+  /// The [state] while the phone's location can't be right.
+  static const locationUnsure = 'locationUnsure';
 
   /// Saved setting: 'en' or 'ar', so the notification matches the app.
   static const langKey = 'lang';
@@ -141,6 +146,17 @@ class LoggerTaskHandler extends TaskHandler {
   // The phone's location is switched off: nothing can be recorded.
   bool _locationOff = false;
 
+  // The phone's location hasn't been right for a while: nothing is recorded
+  // from it, and nothing suggested.
+  bool _unsure = false;
+
+  // No location yet since asking for them: the first may be an old one.
+  bool _first = true;
+
+  /// Locations made up by an app count too: to show the app with a simulated
+  /// drive. `--dart-define=SAWAI_ALLOW_MOCK=true`.
+  static const _allowMock = bool.fromEnvironment('SAWAI_ALLOW_MOCK');
+
   // Battery samples, in study mode.
   static const _batteryEvery = Duration(minutes: 5);
   DateTime? _lastBattery;
@@ -160,6 +176,12 @@ class LoggerTaskHandler extends TaskHandler {
     WidgetsFlutterBinding.ensureInitialized();
     _arabic = await FlutterForegroundTask.getData<String>(key: LoggerMsg.langKey) == 'ar';
     _store = await TripStore.open();
+    // Brought back by Android: the phone is still about where it was. When the
+    // driver starts recording, what the phone says now goes.
+    if (starter == TaskStarter.system) {
+      final last = await _store!.lastSeen();
+      if (last != null && last.time.isBefore(DateTime.now())) _seg = Segmenter(lastSeen: last);
+    }
     await _store!.startSession(DateTime.now(), bySystem: starter == TaskStarter.system);
     await _sampleBattery(DateTime.now());
     // Geolocator binds its helper service asynchronously in this engine;
@@ -175,31 +197,39 @@ class LoggerTaskHandler extends TaskHandler {
     _sub?.cancel();
     _subscribedStill = still;
     _subscribedAt = DateTime.now();
+    _first = true;
     final settings = AndroidSettings(
       accuracy: LocationAccuracy.high,
       distanceFilter: 0,
       intervalDuration: Duration(seconds: still ? 30 : 10),
     );
-    _sub = Geolocator.getPositionStream(locationSettings: settings).listen(
-      (p) => _enqueue(() => _onPosition(p)),
-      onError: (Object e) => debugPrint('SawAI logger: location error $e'),
-    );
+    _sub = Geolocator.getPositionStream(locationSettings: settings).listen((p) {
+      final now = DateTime.now();
+      _enqueue(() => _onPosition(p, now));
+    }, onError: (Object e) => debugPrint('SawAI logger: location error $e'));
   }
 
-  Future<void> _onPosition(Position p) async {
+  Future<void> _onPosition(Position p, DateTime now) async {
     final store = _store;
     if (store == null) return;
-    final fix = Fix(
-      time: p.timestamp.toLocal(),
-      lat: p.latitude,
-      lng: p.longitude,
-      accuracy: p.accuracy,
-      // Android reports 0 when it has no speed; let the segmenter derive it.
-      speed: p.speed > 0 ? p.speed : -1,
+    final fix = settleTime(
+      Fix(
+        time: p.timestamp.toLocal(),
+        lat: p.latitude,
+        lng: p.longitude,
+        accuracy: p.accuracy,
+        // Android reports 0 when it has no speed; let the segmenter derive it.
+        speed: p.speed > 0 ? p.speed : -1,
+        mocked: p.isMocked && !_allowMock,
+      ),
+      now: now,
+      first: _first,
     );
-    _lastFixAt = DateTime.now();
-    await store.addFix(fix);
-    await _apply(_seg.add(fix));
+    _first = false;
+    if (fix == null) return;
+    _lastFixAt = now;
+    _estimateAfter(store, await store.record(_seg, fix));
+    _checkUnsure(now);
     if (_seg.isStill != _subscribedStill) {
       _subscribe(still: _seg.isStill);
       _updateNotification();
@@ -223,7 +253,10 @@ class LoggerTaskHandler extends TaskHandler {
   void _estimateAfter(TripStore store, List<SegmentEvent> events) {
     final leftStay = [
       for (final e in events)
-        if (e case StayEnded(:final stay)) stay.id,
+        // Not one that ended while locations were missing or wrong.
+        if (e case StayEnded(:final stay)
+            when DateTime.now().difference(stay.leave!) < Segmenter.longGap)
+          stay.id,
     ].nonNulls.firstOrNull;
     final drove = events.any((e) => e is TripEnded && e.trip.mode == TripMode.drive);
     if (leftStay == null && !drove) return;
@@ -248,6 +281,7 @@ class LoggerTaskHandler extends TaskHandler {
       final now = DateTime.now();
       await _checkLocation(now);
       if (_locationOff) return _sendState();
+      _checkUnsure(now);
       await _apply(_seg.tick(now));
       final changed = _seg.isStill != _subscribedStill;
       if (changed) {
@@ -269,6 +303,20 @@ class LoggerTaskHandler extends TaskHandler {
     });
   }
 
+  /// Notices that the phone's location hasn't been right for a while, or is
+  /// again. Only the recording notification says so, without a sound: there is
+  /// nothing the driver has to do.
+  void _checkUnsure(DateTime now) {
+    final since = _seg.unsureSince;
+    final unsure = since != null && now.difference(since) >= unsureAfter;
+    if (unsure == _unsure) return;
+    _unsure = unsure;
+    _updateNotification();
+  }
+
+  /// When the phone was last known to be where it is recorded.
+  DateTime? get _lastSeenAt => _seg.unsureSince ?? _lastFixAt;
+
   /// Notices location being switched off, says so, and starts over when it is
   /// back. Without this the silence would become a stop that never happened,
   /// or one drive hours long.
@@ -278,8 +326,10 @@ class LoggerTaskHandler extends TaskHandler {
     if (off) {
       await _sampleBattery(now);
       final stay = _seg.currentStay;
-      if (stay != null) await _store?.closeStay(stay, _lastFixAt ?? now);
-      _seg = Segmenter();
+      if (stay != null) await _store?.closeStay(stay, _lastSeenAt ?? now);
+      // Turning it off and on again doesn't make a wrong location right.
+      _seg = Segmenter(lastSeen: _seg.lastSeen);
+      _unsure = false;
     }
     _locationOff = off;
     _updateNotification();
@@ -310,10 +360,12 @@ class LoggerTaskHandler extends TaskHandler {
     String t(Bi b) => _arabic ? b.ar : b.en;
     _shownSuggestion = null;
     FlutterForegroundTask.updateService(
-      notificationTitle: t(_locationOff ? S.notifPausedTitle : S.notifTitle),
+      notificationTitle: t(_locationOff || _unsure ? S.notifPausedTitle : S.notifTitle),
       notificationText: t(
         _locationOff
             ? S.notifLocationOff
+            : _unsure
+            ? S.notifLocationUnsure
             : _seg.isStill
             ? S.notifStill
             : S.notifMoving,
@@ -327,6 +379,7 @@ class LoggerTaskHandler extends TaskHandler {
   void _maybeSuggest(DateTime now) {
     final stayId = _seg.currentStay?.id;
     if (!_seg.isStill || stayId == null || _checking) return;
+    if (_seg.unsureSince != null) return; // It may have left long ago.
     final last = _lastCheck;
     if (last != null && now.difference(last) < _checkEvery) return;
     _lastCheck = now;
@@ -366,7 +419,7 @@ class LoggerTaskHandler extends TaskHandler {
     };
     if (s == null) return;
     // Left while this was being worked out: too late to say it.
-    if (_seg.currentStay?.id != stayId) return;
+    if (_seg.currentStay?.id != stayId || _seg.unsureSince != null) return;
     final id = await store.addSuggestion(s, now, held: held);
     if (!held) _showSuggestion(id, s, learned);
     FlutterForegroundTask.sendDataToMain({LoggerMsg.suggestion: id});
@@ -407,6 +460,8 @@ class LoggerTaskHandler extends TaskHandler {
     FlutterForegroundTask.sendDataToMain({
       LoggerMsg.state: _locationOff
           ? LoggerMsg.locationOff
+          : _unsure
+          ? LoggerMsg.locationUnsure
           : last == null
           ? 'waiting'
           : (_seg.isStill ? 'still' : 'moving'),
@@ -424,6 +479,7 @@ class LoggerTaskHandler extends TaskHandler {
       _enqueue(() {
         _seg = Segmenter();
         _lastFixAt = null;
+        _checkUnsure(DateTime.now());
         _sendState();
       });
     }
@@ -438,7 +494,7 @@ class LoggerTaskHandler extends TaskHandler {
     final stay = _seg.currentStay;
     final store = _store;
     if (stay != null && store != null) {
-      await store.closeStay(stay, _lastFixAt ?? timestamp);
+      await store.closeStay(stay, _lastSeenAt ?? timestamp);
     }
     await _sampleBattery(DateTime.now());
     await store?.stopSession(DateTime.now());

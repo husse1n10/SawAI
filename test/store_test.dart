@@ -37,8 +37,12 @@ late Directory tmp;
 Future<Database> openCurrent(String path) => databaseFactoryFfiNoIsolate.openDatabase(
   path,
   options: OpenDatabaseOptions(
-    // Thousands of single inserts; skip the disk sync the phone would do.
-    onConfigure: (db) => db.execute('PRAGMA synchronous = OFF'),
+    // Thousands of single inserts; skip the disk sync the phone would do, and
+    // the journal file it would create for each one.
+    onConfigure: (db) async {
+      await db.execute('PRAGMA synchronous = OFF');
+      await db.rawQuery('PRAGMA journal_mode = MEMORY');
+    },
     version: TripStore.schemaVersion,
     onCreate: TripStore.onCreate,
     onUpgrade: TripStore.onUpgrade,
@@ -584,5 +588,147 @@ void main() {
     await store.deleteAll();
     expect(await store.sessions(), isEmpty);
     expect(await store.asks(), isEmpty);
+  });
+
+  group('wrong locations', () {
+    DateTime at(int d, int h, [int m = 0]) => DateTime(2026, 12, d, h, m);
+    const min = Duration(minutes: 1);
+    late Database db;
+    late TripStore store;
+    setUp(() async {
+      db = await openCurrent(p.join(tmp.path, 'wrong.db'));
+      store = TripStore.forDatabase(db);
+    });
+    tearDown(() => db.close());
+
+    Future<void> record(Segmenter seg, List<Fix> fixes) async {
+      for (final f in fixes) {
+        await store.record(seg, f);
+      }
+    }
+
+    Future<int> marked() async =>
+        (await db.rawQuery('SELECT COUNT(*) AS n FROM fixes WHERE suspect = 1')).single['n']!
+            as int;
+
+    test('two hours at the airport while parked: nothing learned from it', () async {
+      final seg = Segmenter();
+      await record(seg, still(campus, at(14, 9), min * 60));
+      expect(await store.locationUnsure(), isFalse);
+
+      final lie = wrong(at(14, 10, 1), min * 120);
+      await record(seg, lie.take(3).toList());
+      expect(await store.locationUnsure(), isFalse, reason: 'a minute is not worth a word');
+      await record(seg, lie.skip(3).toList());
+      expect(await store.locationUnsure(), isTrue);
+      final last = (await store.lastPosition())!;
+      expect(distanceM(last.lat, last.lng, campus.$1, campus.$2), lessThan(40));
+      expect((await store.lastSeen())!.time, at(14, 10));
+      final day = await store.summary(at(14, 0));
+      expect((day.fixes, day.stops, day.drives, day.lastFix), (121, 1, 0, at(14, 10)));
+
+      await record(seg, still(campus, after(lie), min * 30));
+      expect(await store.locationUnsure(), isFalse);
+      final data = await store.learnData();
+      expect(data.places, hasLength(1));
+      expect(data.visits.single.leave, isNull);
+      expect(data.trips, isEmpty);
+      // Kept, but marked, so the raw data still shows what happened.
+      expect(await marked(), lie.length);
+      final path = await store.fixesBetween(at(14, 9), at(14, 13));
+      expect(path.every((f) => distanceM(f.lat, f.lng, campus.$1, campus.$2) < 40), isTrue);
+    });
+
+    test('nights at the airport don’t make it home', () async {
+      final seg = Segmenter();
+      var real = stillUntil(home, at(14, 18), at(18, 12), every: 300);
+      for (var d = 14; d < 18; d++) {
+        real = replaced(real, wrong(at(d, 23), min * 420, every: 300));
+      }
+      await record(seg, real);
+      final data = await store.learnData();
+      expect(data.places, hasLength(1));
+      expect(inferKinds(data.visits, at(18, 12)), {1: PlaceKind.home});
+    });
+
+    test('the place turns out real: its locations count after all', () async {
+      final seg = Segmenter();
+      await record(seg, wrong(at(14, 8), min * 10)); // Started at the wrong place.
+      final day = still(campus, at(14, 8, 11), min * 60);
+      await record(seg, day);
+      expect(await marked(), day.length);
+      final trip = drive(campus, home, after(day));
+      await record(seg, [...trip, ...still(home, after(trip), min * 10)]);
+      expect(await marked(), 0);
+      final data = await store.learnData();
+      expect(data.visits, hasLength(3));
+      expect(data.visits[1].arrive, at(14, 8, 11));
+      final t = data.trips.single;
+      expect((t.fromPlace, t.toPlace), (data.visits[1].placeId, data.visits[2].placeId));
+    });
+
+    test('it never left campus: the airport and the drive there are gone', () async {
+      final seg = Segmenter();
+      final day = still(home, at(14, 7), min * 10);
+      day.addAll(drive(home, campus, after(day)));
+      day.addAll(still(campus, after(day), min * 60));
+      final before = day.length;
+      await record(seg, day);
+      final lie = wrong(day.last.time.add(min * 5), min * 30);
+      await record(seg, lie);
+      var data = await store.learnData();
+      Future<int> moves() async => (await db.query('trips')).length;
+      expect((data.places.length, data.visits.length, await moves()), (3, 3, 2));
+
+      await record(seg, still(campus, after(lie), min * 10));
+      data = await store.learnData();
+      expect((data.places.length, data.visits.length, await moves()), (2, 2, 1));
+      expect(data.visits.last.leave, isNull, reason: 'still on campus');
+      expect(data.places.last.visits, 1);
+      expect(await marked(), lie.length);
+      expect((await store.summary(at(14, 0))).fixes, before + 21);
+    });
+
+    test('undoing keeps a place that was there before, and its name', () async {
+      final seg = Segmenter();
+      final day = still(airport, at(14, 6), min * 10); // A real visit.
+      day.addAll(drive(airport, campus, after(day)));
+      day.addAll(still(campus, after(day), min * 60));
+      await record(seg, day);
+      await store.renamePlace(1, 'Airport');
+      final lie = wrong(day.last.time.add(min * 5), min * 30);
+      await record(seg, [...lie, ...still(campus, after(lie), min * 10)]);
+      final data = await store.learnData();
+      expect([for (final p in data.places) (p.name, p.visits)], [('Airport', 1), (null, 1)]);
+      expect(data.visits, hasLength(2));
+    });
+
+    test('an old first location is marked, not learned from', () async {
+      const california = (37.4220, -122.0841);
+      final seg = Segmenter();
+      final old = wrong(at(13, 23, 59), Duration.zero, at: california).single;
+      await record(seg, [old, ...still(campus, at(14, 0), min * 20)]);
+      expect(await marked(), 1);
+      final data = await store.learnData();
+      expect(data.places, hasLength(1));
+      expect(data.daysRecorded, 1);
+    });
+
+    test('locations recorded before this version are believed', () async {
+      final path = p.join(tmp.path, 'v10.db');
+      final v10 = await databaseFactoryFfiNoIsolate.openDatabase(
+        path,
+        options: OpenDatabaseOptions(version: 10, onCreate: TripStore.onCreate),
+      );
+      await v10.insert('fixes', still(campus, at(14, 9), Duration.zero).single.toRow());
+      await v10.close();
+      final upgraded = await openCurrent(path);
+      addTearDown(upgraded.close);
+      final old = TripStore.forDatabase(upgraded);
+      expect(await old.lastPosition(), isNotNull);
+      expect(await old.locationUnsure(), isFalse);
+      expect((await old.summary(at(14, 0))).fixes, 1);
+      expect((await upgraded.query('fixes')).single['suspect'], 0);
+    });
   });
 }
