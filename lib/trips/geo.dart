@@ -8,6 +8,7 @@ class Fix {
     required this.lng,
     required this.accuracy,
     this.speed = -1,
+    this.mocked = false,
   });
 
   final DateTime time;
@@ -19,6 +20,9 @@ class Fix {
 
   /// Ground speed in m/s from the GPS, or negative when unknown.
   final double speed;
+
+  /// Android says an app made this up. Not stored.
+  final bool mocked;
 
   Map<String, Object> toRow() => {
     't': time.millisecondsSinceEpoch,

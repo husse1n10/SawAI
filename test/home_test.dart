@@ -80,6 +80,24 @@ void main() {
     expect(h.hush, isNull);
   });
 
+  test('the location can’t be right: SawAI doesn’t say where you are, or suggest', () {
+    final t = DateTime(2027, 1, 1, 15, 10);
+    final d = asOf(t);
+    final h = homeNow(
+      now: t,
+      running: true,
+      data: d,
+      learned: Learned.from(d, t),
+      estimates: const [],
+      homeBy: 18 * 60,
+      past: const [],
+      unsure: true,
+    );
+    expect(h.activity, Activity.unsure);
+    expect((h.place, h.since, h.next, h.drive, h.hush), (null, null, null, null, null));
+    expect(h.homeBy, 18 * 60, reason: 'the goal stays');
+  });
+
   test('nothing recorded yet: waiting', () {
     expect(at(DateTime(2026, 11, 29, 12)).activity, Activity.waiting);
   });

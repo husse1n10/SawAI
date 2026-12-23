@@ -130,6 +130,9 @@ class _Answerer {
   bool get moving => c.home.activity == Activity.moving;
   int? get here => parked ? c.home.place : null;
 
+  /// When [here] isn't known.
+  Answer get nowhere => Answer(c.home.activity == Activity.unsure ? S.askUnsure : S.askWhereAreYou);
+
   /// Where to: the place asked about, else the next usual drive, else home.
   int? get dest => q.to ?? c.home.next?.to ?? kind(PlaceKind.home);
 
@@ -187,7 +190,7 @@ class _Answerer {
       return verdict(d.since.add(d.leg!.duration), d.leg!, to, goal, S.askOnThisDrive);
     }
     final from = here;
-    if (from == null) return const Answer(S.askWhereAreYou);
+    if (from == null) return nowhere;
     if (from == to) return Answer(S.askAlreadyThere(name(to)));
     final depart = departFor(to);
     final l = leg(from, to, depart);
@@ -214,7 +217,7 @@ class _Answerer {
     final goal = goalFor(to);
     if (goal == null) return const Answer(S.askByWhen);
     final from = here;
-    if (from == null) return const Answer(S.askWhereAreYou);
+    if (from == null) return nowhere;
     if (from == to) return Answer(S.askAlreadyThere(name(to)));
     final l = leg(from, to, departFor(to));
     if (l == null) return unknown(from, to);
@@ -243,7 +246,7 @@ class _Answerer {
       );
     }
     final from = q.place ?? here;
-    if (from == null) return const Answer(S.askWhereAreYou);
+    if (from == null) return nowhere;
     if (from == to) return Answer(S.askAlreadyThere(name(to)));
     final l = leg(from, to, now);
     if (l == null) return unknown(from, to);
@@ -259,7 +262,7 @@ class _Answerer {
     final to = dest;
     if (to == null) return const Answer(S.askNoDest);
     final from = here;
-    if (from == null) return const Answer(S.askWhereAreYou);
+    if (from == null) return nowhere;
     if (from == stop || stop == to) return Answer(S.askAlreadyThere(name(stop)));
     final depart = departFor(to, via: stop);
     // How long they usually stay there, else ten minutes.
@@ -301,7 +304,7 @@ class _Answerer {
     final to = dest;
     if (to == null) return const Answer(S.askNoDest);
     final from = here ?? (moving ? c.home.drive?.from : null);
-    if (from == null) return const Answer(S.askWhereAreYou);
+    if (from == null) return nowhere;
     if (from == to) return Answer(S.askAlreadyThere(name(to)));
     final pois = c.pois[cat];
     if (pois == null) {
@@ -365,7 +368,7 @@ class _Answerer {
 
   Answer usual() {
     final from = q.place ?? here ?? kind(PlaceKind.home);
-    if (from == null) return const Answer(S.askWhereAreYou);
+    if (from == null) return nowhere;
     final weekday = q.weekday ?? now.weekday;
     final days = S.days({weekday});
     final drives =
@@ -426,6 +429,7 @@ class _Answerer {
     return switch (c.home.activity) {
       Activity.off => const Answer(S.askRecordingOff),
       Activity.waiting when hush == null => const Answer(S.askWaiting),
+      Activity.unsure => const Answer(S.askUnsure),
       _ when hush == null => const Answer(S.askHasSuggestion),
       _ => Answer(hush.why, detail: S.askQuietRule),
     };

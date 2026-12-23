@@ -38,6 +38,7 @@ abstract final class S {
   static const atAStop = Bi('at a stop', 'في توقف');
   static const waitingForGps = Bi('waiting for GPS', 'بانتظار GPS');
   static const locationIsOff = Bi('location is off', 'خدمة الموقع متوقفة');
+  static const locationIsUnsure = Bi('location can’t be right', 'الموقع غير صحيح');
   static const startRecording = Bi('Start recording', 'بدء التسجيل');
   static const stopRecording = Bi('Stop', 'إيقاف');
   static Bi lastFix(String t) => Bi('Last location $t', 'آخر موقع $t');
@@ -81,6 +82,14 @@ abstract final class S {
   static const locationOff = Bi(
     'Location is turned off on this phone. Turn it on to record trips.',
     'خدمة الموقع متوقفة على هذا الهاتف. شغّلها لتسجيل الرحلات.',
+  );
+  static const locationUnsure = Bi(
+    'Your phone says it’s somewhere you can’t have driven to. GPS is probably being disturbed, so '
+        'SawAI isn’t using it. It goes on by itself when the location makes sense again. If you '
+        'did travel, stop recording and start it again.',
+    'يقول هاتفك إنه في مكان لا يمكن أن تكون قد وصلت إليه بالسيارة. على الأرجح هناك تشويش على '
+        'GPS، لذا لا يستخدمه SawAI. يتابع وحده حين يعود الموقع منطقيًا. إن كنت قد سافرت فعلًا، '
+        'فأوقف التسجيل ثم ابدأه من جديد.',
   );
   static const openSettings = Bi('Open Settings', 'فتح الإعدادات');
   static const startFailed = Bi(
@@ -489,6 +498,7 @@ abstract final class S {
     'Recording · waiting for the first stop',
     'التسجيل قيد التشغيل · بانتظار أول توقف',
   );
+  static const whereUnsure = Bi('Not sure where you are', 'لا يعرف SawAI أين أنت');
   static const notRecording = Bi('Not recording', 'التسجيل متوقف');
   static const offTitle = Bi('Recording is off', 'التسجيل متوقف');
   static const offBody = Bi(
@@ -988,6 +998,11 @@ abstract final class S {
     'SawAI is waiting for your first stop of the day.',
     'ينتظر SawAI توقفك الأول اليوم.',
   );
+  static const askUnsure = Bi(
+    'Your phone’s location can’t be right at the moment, so I don’t know where you are. I go on '
+        'when it makes sense again.',
+    'موقع هاتفك غير صحيح الآن، لذا لا أعرف أين أنت. أتابع حين يعود منطقيًا.',
+  );
   static const askQuietRule = Bi(
     'SawAI speaks only when you’re parked, about to leave, and a usual stop still fits your '
         'trip.',
@@ -1142,5 +1157,9 @@ abstract final class S {
   static const notifLocationOff = Bi(
     'It continues when location is back on',
     'يتابع عند تشغيل خدمة الموقع',
+  );
+  static const notifLocationUnsure = Bi(
+    'Your phone’s location can’t be right. It continues when it is.',
+    'موقع هاتفك غير صحيح الآن. يتابع التسجيل حين يصبح صحيحًا.',
   );
 }

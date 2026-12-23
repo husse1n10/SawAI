@@ -71,6 +71,7 @@ AskContext ctx(
   int sentTotal = 0,
   Schedule schedule = Schedule.none,
   LatLng? position,
+  bool unsure = false,
 }) {
   final d = asOf(t, schedule: schedule);
   final learned = Learned.from(d, t);
@@ -84,6 +85,7 @@ AskContext ctx(
       estimates: const [],
       homeBy: homeBy,
       past: const [],
+      unsure: unsure,
     ),
     learned: learned,
     data: d,
@@ -420,6 +422,10 @@ void main() {
     test('why SawAI is quiet, recording off, and what left the phone', () {
       expect(ask('Why are you quiet?', ctx(thursday)).text, Hush.noPlan.why);
       expect(ask('Why are you quiet?', ctx(thursday, running: false)).text, S.askRecordingOff);
+      // The location can't be right: no answer that depends on where they are.
+      final lost = ctx(thursday, homeBy: 18 * 60, unsure: true);
+      expect(ask('Why are you quiet?', lost).text, S.askUnsure);
+      expect(ask('Will I be home by 6?', lost).text, S.askUnsure);
       expect(ask('What did you send?', ctx(thursday)).text, S.askNothingSent);
       expect(
         ask('What did you send?', ctx(thursday, sentToday: 2, sentTotal: 14)).text.en,

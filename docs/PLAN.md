@@ -49,6 +49,15 @@ Dates are targets, to be confirmed against the faculty's FYP calendar.
     update), the stop it was in ends when it was last seen there. Left open, it
     would count until today: one short stop at campus could become "home".
     If Android brings SawAI back by itself at the same place, the stop goes on.
+  - GPS is disturbed in the region, and phones are shown at Beirut airport. A
+    location no car could have reached is not believed, nor what follows from
+    it, until the phone is back or drives around at the new place. Nothing is
+    learned or suggested from it, and after three minutes the app says it isn't
+    sure where you are. Doubted locations are kept, marked, for the evaluation.
+    Rules, limits and a simulation in [wrong-locations.md](wrong-locations.md).
+  - After more than 15 minutes without a believable location, a drive counts
+    only if the car is still on the road. Otherwise its start or end isn't
+    known, and it is left out.
 - **Drive-time comparison:**
   - *Past drives* are the median of earlier drives between the same two places,
     preferring the same time of day and the same kind of day (weekday or
@@ -182,7 +191,8 @@ Dates are targets, to be confirmed against the faculty's FYP calendar.
 |------|------|
 | The phone maker kills background apps (Xiaomi, Samsung, Huawei) | Logger gaps over 3 weeks, and the "Last location" time on screen. A reminder when recording stopped by itself, so a kill costs hours and not days. Try on 2–3 phone brands. |
 | Battery use | Measured by the app in study mode, parked and moving apart, plus a bench test with recording on and off ([performance.md](performance.md)). Lower the GPS rate if it's too high. |
-| Bad GPS indoors or in tunnels gives fake stops or misses stops | Stop detection checked against a written diary for one week. |
+| Bad GPS indoors or in tunnels gives fake stops or misses stops | Stop detection checked against a written diary for one week. A stray point 300–700 m away still makes a short fake drive. |
+| Disturbed GPS shows the phone somewhere else | Simulated ([wrong-locations.md](wrong-locations.md)): a false position that stays put makes no stops or drives any more, unless recording starts there. On the phone: look at the locations marked `suspect` in the export, and whether they were really wrong. |
 | The drive-time API is wrong or expensive for Lebanese roads | Milestone 3 compares providers on real drives before committing. First sign: OSRM gives Beirut to Zahle as 41 min, well under a usual real drive. |
 | OSRM's public server is best-effort, one request a second, and can be withdrawn | Fine for one driver's comparison. A deployment would run its own OSRM with the Lebanon map. |
 | Suggestions come too late or too often to help | Replay on the logged days before the field study: how many suggestions, how many were acted on, and how often the promised time held. |

@@ -9,6 +9,10 @@ const campus = (33.8366, 35.5408);
 const pharmacy = (33.8195, 35.8520);
 const home = (33.8463, 35.9020);
 
+/// Where phones in Beirut are shown when GPS is disturbed: the airport, 5 km
+/// from campus.
+const airport = (33.8209, 35.4884);
+
 /// Seeded, so every run sees the same jitter.
 final rng = math.Random(7);
 
@@ -60,3 +64,17 @@ DateTime after(List<Fix> fixes) => fixes.last.time.add(const Duration(seconds: 1
 /// Still at [at] from [from] until [until], a fix every [every] seconds.
 List<Fix> stillUntil((double, double) at, DateTime from, DateTime until, {int every = 120}) =>
     still(at, from, until.difference(from), every: every);
+
+/// A wrong position that stays put at [at] and looks fine: 15 m accuracy.
+List<Fix> wrong(DateTime from, Duration length, {(double, double) at = airport, int every = 30}) =>
+    still(at, from, length, every: every, acc: 15);
+
+/// [real], with everything the phone would have reported during [lie]
+/// replaced by it.
+List<Fix> replaced(List<Fix> real, List<Fix> lie) => [
+  for (final f in real)
+    if (f.time.isBefore(lie.first.time)) f,
+  ...lie,
+  for (final f in real)
+    if (f.time.isAfter(lie.last.time)) f,
+];
