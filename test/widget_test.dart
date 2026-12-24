@@ -808,6 +808,22 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('Home, driving from an unknown place: it doesn’t name one', (tester) async {
+    final left = DateTime.now().subtract(const Duration(minutes: 5));
+    final repo = FakeRepo(items: day)
+      ..running = true
+      ..homeState = HomeNow(
+        activity: Activity.moving,
+        since: left,
+        drive: CurrentDrive(since: left),
+        hush: Hush.moving,
+      );
+    await pump(tester, 'en', repo);
+    expect(find.text('On the move'), findsOneWidget);
+    expect(find.textContaining('left at'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Learned: routines in plain words, and a place can be named', (tester) async {
     final repo = FakeRepo(items: day);
     await pump(tester, 'en', repo);

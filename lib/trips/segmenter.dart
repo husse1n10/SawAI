@@ -98,12 +98,15 @@ class Segmenter {
   Segmenter({
     this.stayRadiusM = 120,
     this.minStay = const Duration(minutes: 4),
-    this.maxAccuracyM = 60,
+    this.maxAccuracyM = usableM,
     this.driveSpeed = 7, // m/s, about 25 km/h
     this.minTripM = 300,
     bool checkLocations = true,
     Fix? lastSeen,
   }) : _trust = checkLocations ? LocationTrust(lastSeen: lastSeen) : null;
+
+  /// A location less accurate than this says too little about where the phone is.
+  static const usableM = 60.0;
 
   /// Longer than this without a believable location, and what happened
   /// meanwhile isn't known.

@@ -59,6 +59,7 @@ HomeNow at(DateTime t, Schedule schedule) {
     estimates: const [],
     homeBy: null,
     past: const [],
+    departure: lastDeparture(d),
   );
 }
 

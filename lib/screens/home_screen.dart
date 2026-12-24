@@ -304,7 +304,9 @@ class _TripCard extends StatelessWidget {
       if (to != null && arrive != null) {
         line(context.tr(S.probablyTo(learned.label(to), clockAt(arrive))));
       }
-      line(context.tr(S.fromLeftAt(learned.label(drive.from), clockAt(drive.since))));
+      if (drive.from case final from?) {
+        line(context.tr(S.fromLeftAt(learned.label(from), clockAt(drive.since))));
+      }
       if (to != null && arrive != null) spare(to, arrive);
     } else if (arrival != null) {
       head = context.tr(S.arrivedAt(clockAt(arrival.at)));

@@ -110,6 +110,7 @@ class LoggerRepo {
       estimates: await store.estimates(),
       homeBy: await homeBy(),
       past: past,
+      departure: await store.departure(),
       suggestionsOn: await suggestionsOn(),
       unsure: await store.locationUnsure(),
     );

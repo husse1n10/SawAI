@@ -69,6 +69,16 @@ class DaySummary {
   final DateTime? lastFix;
 }
 
+/// When the phone set off, and from which place.
+class Departure {
+  const Departure(this.at, {this.from});
+
+  final DateTime at;
+
+  /// Null when it moved while recording was off, so the last stop isn't it.
+  final int? from;
+}
+
 /// Everything the place and routine finders read.
 /// A list downloaded from the SawAI server.
 class Pack {
@@ -350,7 +360,7 @@ class TripStore {
       if (last.isNotEmpty) {
         final r = last.single;
         final leave = r['leave'] as int?;
-        final near = distanceM(r['lat']! as double, r['lng']! as double, s.lat, s.lng) <= 150;
+        final near = _near(r['lat']! as double, r['lng']! as double, s.lat, s.lng);
         final recent =
             leave == null ||
             s.arrive.millisecondsSinceEpoch - leave <= const Duration(minutes: 30).inMilliseconds;
@@ -370,6 +380,10 @@ class TripStore {
       'place_id': await _assignPlace(_db, s.lat, s.lng),
     });
   }
+
+  /// Close enough to be the same place.
+  static bool _near(double lat1, double lng1, double lat2, double lng2) =>
+      distanceM(lat1, lng1, lat2, lng2) <= 150;
 
   /// Ends every stay left open, when the phone was last seen there.
   ///
@@ -782,6 +796,47 @@ class TripStore {
           need: (r['need'] as num?)?.toDouble(),
         ),
     ];
+  }
+
+  /// The departure since the last stop. Null while the phone is there, or
+  /// hasn't been seen moving since.
+  ///
+  /// A stop also ends when recording is stopped, when the phone closes SawAI
+  /// and when location is switched off, so its end doesn't mean it was left.
+  Future<Departure?> departure() async {
+    final stays = await _db.query('stays', orderBy: 'arrive DESC', limit: 1);
+    if (stays.isEmpty || stays.single['leave'] == null) return null;
+    final stay = stays.single;
+    final ended = stay['leave']! as int;
+    // When the driver started recording. Android restarting it goes on with
+    // the same recording.
+    final sessions = await _db.rawQuery(
+      'SELECT MAX(start) AS began FROM sessions WHERE by_system = 0',
+    );
+    final began = sessions.single['began'] as int? ?? 0;
+    final rows = await _db.query(
+      'fixes',
+      where: 't >= ? AND suspect = 0 AND acc <= ?',
+      whereArgs: [math.max(ended, began), Segmenter.usableM],
+      orderBy: 't',
+    );
+    if (rows.isEmpty) return null;
+
+    final fixes = [for (final r in rows) Fix.fromRow(r)];
+    var lat = stay['lat']! as double, lng = stay['lng']! as double;
+    var from = stay['place_id'] as int?;
+    // Moved while recording was off: it may be parked where it is now.
+    if (ended < began && !_near(lat, lng, fixes.first.lat, fixes.first.lng)) {
+      lat = fixes.first.lat;
+      lng = fixes.first.lng;
+      from = null;
+    }
+    var at = DateTime.fromMillisecondsSinceEpoch(ended);
+    for (final f in fixes) {
+      if (!_near(lat, lng, f.lat, f.lng)) return Departure(at, from: from);
+      at = f.time;
+    }
+    return null;
   }
 
   /// The place a stored stay belongs to.
