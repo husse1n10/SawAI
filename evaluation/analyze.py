@@ -52,7 +52,7 @@ def load_reports(folder):
     reports = []
     for p in sorted(Path(folder).glob('*.json')):
         j = json.loads(p.read_text(encoding='utf-8'))
-        if j.get('schema') != 3:
+        if j.get('schema') != 4:
             sys.exit(f'{p.name}: not a study report (schema {j.get("schema")})')
         reports.append(j)
     if not reports:

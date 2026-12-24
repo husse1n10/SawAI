@@ -1,6 +1,7 @@
 import '../drive/compare.dart';
 import '../drive/route_time.dart';
 import '../learn/learned.dart';
+import '../learn/shop_habits.dart';
 import '../stops/offers.dart';
 import '../stops/poi.dart';
 import '../stops/rank.dart';
@@ -51,11 +52,20 @@ OtherStop? otherStop({
     _ => (null, 0, 0, now),
   };
   final path = paths[(at, dest)];
-  final usualPlace = learned.places[stop];
-  if (at == null || path == null || usualPlace == null) return null;
+  if (at == null || path == null) return null;
 
-  final usual = shopAt(usualPlace, pois.values.expand((l) => l));
-  if (usual == null) return null;
+  // The shop at the usual place, or the one named for a kind of shop. Late for
+  // a kind of shop, there is no usual one.
+  final usualPlace = learned.places[stop];
+  final usual = usualPlace == null
+      ? active?.shop?.poi
+      : shopAt(usualPlace, switch (data.shops[stop]) {
+          final kind? => pois[kind] ?? const [],
+          null => pois.values.expand((l) => l),
+        });
+  final kind = kindOfShop(stop) ?? usual?.category;
+  if (kind == null) return null;
+  bool isUsual(StopChoice c) => c.poi.category == usual?.category && c.poi.id == usual?.id;
   final direct = legTime(
     at,
     dest,
@@ -67,9 +77,9 @@ OtherStop? otherStop({
   if (direct == null || direct.margin > maxMargin) return null;
 
   final ranked = rankStops(
-    usual.category,
+    kind,
     path: path,
-    pois: pois[usual.category]!,
+    pois: pois[kind] ?? const [],
     offers: offers,
     places: data.places,
     kinds: learned.kinds,
@@ -81,11 +91,11 @@ OtherStop? otherStop({
     goal: home.goalAt(dest, departAt),
   );
   if (late == null) {
-    final here = ranked.where((c) => c.poi == usual && c.offer != null).firstOrNull;
+    final here = ranked.where((c) => isUsual(c) && c.offer != null).firstOrNull;
     if (here != null) return OtherStop(here, dest: dest, same: true);
   }
   for (final c in ranked) {
-    if (c.late || c.avoided || c.poi == usual) continue;
+    if (c.late || c.avoided || isUsual(c)) continue;
     if (late == null && c.offer == null) continue;
     return OtherStop(c, dest: dest);
   }

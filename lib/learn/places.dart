@@ -62,7 +62,13 @@ void absorbVisit(Place p, double lat, double lng) {
 
 /// One stay at a place.
 class Visit {
-  const Visit({required this.placeId, required this.arrive, this.leave, this.byCar = false});
+  const Visit({
+    required this.placeId,
+    required this.arrive,
+    this.leave,
+    this.byCar = false,
+    this.shopPlace,
+  });
 
   final int placeId;
   final DateTime arrive;
@@ -73,6 +79,9 @@ class Visit {
   /// Reached by a drive (not a walk, and not the first stay after recording
   /// started).
   final bool byCar;
+
+  /// The place itself, when [placeId] stands for any shop of its kind.
+  final int? shopPlace;
 }
 
 /// Picks home and campus from when time is spent where.

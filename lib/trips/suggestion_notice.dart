@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 
+import '../ask/answer.dart' show suggestionTitle;
 import '../l10n/strings.dart';
 import '../learn/learned.dart';
 import '../learn/places.dart';
@@ -28,7 +29,7 @@ Future<void> showSuggestionNotice(
   final time = clockBi(s.promised.hour * 60 + s.promised.minute);
   return _call('show', {
     'id': id,
-    'title': t(S.suggestTitle(l.label(s.stop))),
+    'title': t(suggestionTitle(s.stop, s.shop, l)),
     'text': t(S.suggestShort(home ? null : l.label(s.dest), time)),
     'add': t(S.addStop),
     'straight': t(home ? S.goStraightHome : S.goStraight),

@@ -13,6 +13,7 @@ import 'package:sawai/l10n/strings.dart';
 import 'package:sawai/learn/learned.dart';
 import 'package:sawai/learn/places.dart';
 import 'package:sawai/learn/schedule.dart';
+import 'package:sawai/learn/shop_habits.dart';
 import 'package:sawai/stops/corridor.dart';
 import 'package:sawai/stops/offers.dart';
 import 'package:sawai/stops/poi.dart';
@@ -546,6 +547,30 @@ void main() {
         isNull,
         reason: 'what the usual stop is isn’t known',
       );
+    });
+
+    test('a suggestion for a kind of shop: the one it named is the usual one', () {
+      final c = ctx(friday);
+      final base = suggested(c);
+      SuggestionRecord named(Poi shop) => SuggestionRecord(
+        id: 1,
+        madeAt: base.madeAt,
+        at: base.at,
+        stop: anyShop(Category.pharmacy),
+        dest: base.dest,
+        departAt: base.departAt,
+        arriveAt: base.arriveAt,
+        promised: base.promised,
+        dwell: base.dwell,
+        weekdays: base.weekdays,
+        // Read back from the database: equal, not the same object.
+        shop: ShopStop(
+          Poi(id: shop.id, category: shop.category, lat: shop.lat, lng: shop.lng, name: 'X'),
+          alongM: 9000,
+        ),
+      );
+      expect(other(c, active: named(onRoad)), isNull);
+      expect(other(c, active: named(onRoad), offers: [deal(onRoad)])!.same, isTrue);
     });
 
     test('with a suggestion: only a shop with an offer they can use', () {

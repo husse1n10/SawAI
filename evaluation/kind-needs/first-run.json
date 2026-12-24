@@ -1,0 +1,3607 @@
+{
+ "simulated": true,
+ "weeks": 10,
+ "firstDriver": 1,
+ "drivers": [
+  {
+   "type": "different",
+   "driver": 1,
+   "shop": "pharmacy",
+   "stops": 39,
+   "places": {
+    "notified": 1,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 13,
+    "cardsWanted": 1,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 37,
+    "wanted": 28,
+    "kept": 28,
+    "cards": 2,
+    "cardsWanted": 1,
+    "aboutAKind": 36,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "different",
+   "driver": 2,
+   "shop": "pharmacy",
+   "stops": 44,
+   "places": {
+    "notified": 3,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 13,
+    "cardsWanted": 3,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 34,
+    "wanted": 29,
+    "kept": 29,
+    "cards": 6,
+    "cardsWanted": 3,
+    "aboutAKind": 32,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "different",
+   "driver": 3,
+   "shop": "fuel",
+   "stops": 39,
+   "places": {
+    "notified": 2,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 3,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 38,
+    "wanted": 28,
+    "kept": 28,
+    "cards": 2,
+    "cardsWanted": 0,
+    "aboutAKind": 36,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "different",
+   "driver": 4,
+   "shop": "supermarket",
+   "stops": 42,
+   "places": {
+    "notified": 3,
+    "wanted": 1,
+    "kept": 1,
+    "cards": 14,
+    "cardsWanted": 4,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 7,
+    "wanted": 2,
+    "kept": 2,
+    "cards": 23,
+    "cardsWanted": 7,
+    "aboutAKind": 4,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "different",
+   "driver": 5,
+   "shop": "bakery",
+   "stops": 40,
+   "places": {
+    "notified": 7,
+    "wanted": 4,
+    "kept": 4,
+    "cards": 24,
+    "cardsWanted": 7,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 9,
+    "wanted": 5,
+    "kept": 5,
+    "cards": 29,
+    "cardsWanted": 8,
+    "aboutAKind": 2,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "different",
+   "driver": 6,
+   "shop": "fuel",
+   "stops": 43,
+   "places": {
+    "notified": 4,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 17,
+    "cardsWanted": 4,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 39,
+    "wanted": 29,
+    "kept": 28,
+    "cards": 5,
+    "cardsWanted": 3,
+    "aboutAKind": 35,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "different",
+   "driver": 7,
+   "shop": "bakery",
+   "stops": 42,
+   "places": {
+    "notified": 3,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 5,
+    "cardsWanted": 1,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 35,
+    "wanted": 23,
+    "kept": 23,
+    "cards": 5,
+    "cardsWanted": 5,
+    "aboutAKind": 34,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "different",
+   "driver": 8,
+   "shop": "bakery",
+   "stops": 45,
+   "places": {
+    "notified": 7,
+    "wanted": 2,
+    "kept": 2,
+    "cards": 28,
+    "cardsWanted": 9,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 13,
+    "wanted": 5,
+    "kept": 5,
+    "cards": 29,
+    "cardsWanted": 11,
+    "aboutAKind": 7,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "different",
+   "driver": 9,
+   "shop": "pharmacy",
+   "stops": 43,
+   "places": {
+    "notified": 5,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 13,
+    "cardsWanted": 1,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 38,
+    "wanted": 26,
+    "kept": 25,
+    "cards": 4,
+    "cardsWanted": 0,
+    "aboutAKind": 33,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "different",
+   "driver": 10,
+   "shop": "atm",
+   "stops": 39,
+   "places": {
+    "notified": 1,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 16,
+    "cardsWanted": 4,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 29,
+    "wanted": 19,
+    "kept": 19,
+    "cards": 11,
+    "cardsWanted": 4,
+    "aboutAKind": 28,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "different",
+   "driver": 11,
+   "shop": "pharmacy",
+   "stops": 34,
+   "places": {
+    "notified": 0,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 0,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 24,
+    "wanted": 15,
+    "kept": 15,
+    "cards": 14,
+    "cardsWanted": 8,
+    "aboutAKind": 24,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "different",
+   "driver": 12,
+   "shop": "fuel",
+   "stops": 43,
+   "places": {
+    "notified": 0,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 6,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 40,
+    "wanted": 34,
+    "kept": 34,
+    "cards": 1,
+    "cardsWanted": 0,
+    "aboutAKind": 40,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "different",
+   "driver": 13,
+   "shop": "fuel",
+   "stops": 42,
+   "places": {
+    "notified": 1,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 8,
+    "cardsWanted": 1,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 28,
+    "wanted": 20,
+    "kept": 19,
+    "cards": 9,
+    "cardsWanted": 4,
+    "aboutAKind": 27,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "different",
+   "driver": 14,
+   "shop": "bakery",
+   "stops": 43,
+   "places": {
+    "notified": 3,
+    "wanted": 1,
+    "kept": 1,
+    "cards": 13,
+    "cardsWanted": 4,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 33,
+    "wanted": 27,
+    "kept": 27,
+    "cards": 6,
+    "cardsWanted": 1,
+    "aboutAKind": 31,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "different",
+   "driver": 15,
+   "shop": "fuel",
+   "stops": 38,
+   "places": {
+    "notified": 2,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 12,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 34,
+    "wanted": 22,
+    "kept": 22,
+    "cards": 6,
+    "cardsWanted": 4,
+    "aboutAKind": 32,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "different",
+   "driver": 16,
+   "shop": "fuel",
+   "stops": 40,
+   "places": {
+    "notified": 1,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 9,
+    "cardsWanted": 2,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 31,
+    "wanted": 18,
+    "kept": 18,
+    "cards": 9,
+    "cardsWanted": 5,
+    "aboutAKind": 30,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "different",
+   "driver": 17,
+   "shop": "bakery",
+   "stops": 40,
+   "places": {
+    "notified": 1,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 6,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 37,
+    "wanted": 28,
+    "kept": 28,
+    "cards": 3,
+    "cardsWanted": 3,
+    "aboutAKind": 36,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "different",
+   "driver": 18,
+   "shop": "cafe",
+   "stops": 43,
+   "places": {
+    "notified": 2,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 17,
+    "cardsWanted": 5,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 39,
+    "wanted": 30,
+    "kept": 30,
+    "cards": 4,
+    "cardsWanted": 2,
+    "aboutAKind": 37,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "different",
+   "driver": 19,
+   "shop": "supermarket",
+   "stops": 39,
+   "places": {
+    "notified": 5,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 18,
+    "cardsWanted": 3,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 13,
+    "wanted": 5,
+    "kept": 5,
+    "cards": 20,
+    "cardsWanted": 7,
+    "aboutAKind": 8,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "different",
+   "driver": 20,
+   "shop": "pharmacy",
+   "stops": 39,
+   "places": {
+    "notified": 2,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 13,
+    "cardsWanted": 1,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 28,
+    "wanted": 21,
+    "kept": 21,
+    "cards": 12,
+    "cardsWanted": 5,
+    "aboutAKind": 27,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "different",
+   "driver": 21,
+   "shop": "supermarket",
+   "stops": 39,
+   "places": {
+    "notified": 3,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 16,
+    "cardsWanted": 5,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 21,
+    "wanted": 12,
+    "kept": 12,
+    "cards": 15,
+    "cardsWanted": 9,
+    "aboutAKind": 19,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "different",
+   "driver": 22,
+   "shop": "bakery",
+   "stops": 42,
+   "places": {
+    "notified": 1,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 16,
+    "cardsWanted": 4,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 38,
+    "wanted": 28,
+    "kept": 28,
+    "cards": 1,
+    "cardsWanted": 1,
+    "aboutAKind": 37,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "different",
+   "driver": 23,
+   "shop": "pharmacy",
+   "stops": 39,
+   "places": {
+    "notified": 1,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 5,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 8,
+    "wanted": 4,
+    "kept": 4,
+    "cards": 26,
+    "cardsWanted": 10,
+    "aboutAKind": 7,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "different",
+   "driver": 24,
+   "shop": "fuel",
+   "stops": 42,
+   "places": {
+    "notified": 2,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 16,
+    "cardsWanted": 6,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 32,
+    "wanted": 25,
+    "kept": 24,
+    "cards": 7,
+    "cardsWanted": 3,
+    "aboutAKind": 30,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "different",
+   "driver": 25,
+   "shop": "fuel",
+   "stops": 41,
+   "places": {
+    "notified": 6,
+    "wanted": 2,
+    "kept": 2,
+    "cards": 10,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 33,
+    "wanted": 22,
+    "kept": 22,
+    "cards": 6,
+    "cardsWanted": 3,
+    "aboutAKind": 30,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "favourite",
+   "driver": 1,
+   "shop": "pharmacy",
+   "stops": 39,
+   "places": {
+    "notified": 14,
+    "wanted": 7,
+    "kept": 7,
+    "cards": 22,
+    "cardsWanted": 13,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 35,
+    "wanted": 22,
+    "kept": 22,
+    "cards": 4,
+    "cardsWanted": 3,
+    "aboutAKind": 21,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "favourite",
+   "driver": 2,
+   "shop": "supermarket",
+   "stops": 43,
+   "places": {
+    "notified": 19,
+    "wanted": 11,
+    "kept": 11,
+    "cards": 18,
+    "cardsWanted": 10,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 41,
+    "wanted": 29,
+    "kept": 29,
+    "cards": 0,
+    "cardsWanted": 0,
+    "aboutAKind": 22,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "favourite",
+   "driver": 3,
+   "shop": "pharmacy",
+   "stops": 36,
+   "places": {
+    "notified": 8,
+    "wanted": 5,
+    "kept": 5,
+    "cards": 29,
+    "cardsWanted": 16,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 18,
+    "wanted": 9,
+    "kept": 9,
+    "cards": 21,
+    "cardsWanted": 15,
+    "aboutAKind": 10,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "favourite",
+   "driver": 4,
+   "shop": "cafe",
+   "stops": 39,
+   "places": {
+    "notified": 18,
+    "wanted": 10,
+    "kept": 10,
+    "cards": 18,
+    "cardsWanted": 15,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 39,
+    "wanted": 28,
+    "kept": 28,
+    "cards": 0,
+    "cardsWanted": 0,
+    "aboutAKind": 21,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "favourite",
+   "driver": 5,
+   "shop": "fuel",
+   "stops": 39,
+   "places": {
+    "notified": 12,
+    "wanted": 6,
+    "kept": 6,
+    "cards": 26,
+    "cardsWanted": 18,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 34,
+    "wanted": 23,
+    "kept": 23,
+    "cards": 4,
+    "cardsWanted": 4,
+    "aboutAKind": 22,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "favourite",
+   "driver": 6,
+   "shop": "bakery",
+   "stops": 39,
+   "places": {
+    "notified": 4,
+    "wanted": 2,
+    "kept": 2,
+    "cards": 29,
+    "cardsWanted": 17,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 5,
+    "wanted": 2,
+    "kept": 2,
+    "cards": 30,
+    "cardsWanted": 17,
+    "aboutAKind": 1,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "favourite",
+   "driver": 7,
+   "shop": "supermarket",
+   "stops": 40,
+   "places": {
+    "notified": 14,
+    "wanted": 6,
+    "kept": 6,
+    "cards": 21,
+    "cardsWanted": 13,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 39,
+    "wanted": 27,
+    "kept": 27,
+    "cards": 0,
+    "cardsWanted": 0,
+    "aboutAKind": 26,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "favourite",
+   "driver": 8,
+   "shop": "bakery",
+   "stops": 42,
+   "places": {
+    "notified": 12,
+    "wanted": 6,
+    "kept": 6,
+    "cards": 18,
+    "cardsWanted": 9,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 39,
+    "wanted": 27,
+    "kept": 27,
+    "cards": 2,
+    "cardsWanted": 0,
+    "aboutAKind": 28,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "favourite",
+   "driver": 9,
+   "shop": "cafe",
+   "stops": 46,
+   "places": {
+    "notified": 11,
+    "wanted": 5,
+    "kept": 5,
+    "cards": 25,
+    "cardsWanted": 15,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 34,
+    "wanted": 27,
+    "kept": 25,
+    "cards": 8,
+    "cardsWanted": 4,
+    "aboutAKind": 23,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "favourite",
+   "driver": 10,
+   "shop": "cafe",
+   "stops": 41,
+   "places": {
+    "notified": 35,
+    "wanted": 25,
+    "kept": 25,
+    "cards": 2,
+    "cardsWanted": 1,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 39,
+    "wanted": 29,
+    "kept": 29,
+    "cards": 0,
+    "cardsWanted": 0,
+    "aboutAKind": 7,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "favourite",
+   "driver": 11,
+   "shop": "bakery",
+   "stops": 37,
+   "places": {
+    "notified": 2,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 28,
+    "cardsWanted": 15,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 30,
+    "wanted": 22,
+    "kept": 20,
+    "cards": 6,
+    "cardsWanted": 3,
+    "aboutAKind": 28,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "favourite",
+   "driver": 12,
+   "shop": "cafe",
+   "stops": 39,
+   "places": {
+    "notified": 7,
+    "wanted": 3,
+    "kept": 3,
+    "cards": 28,
+    "cardsWanted": 15,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 7,
+    "wanted": 3,
+    "kept": 3,
+    "cards": 29,
+    "cardsWanted": 15,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "favourite",
+   "driver": 13,
+   "shop": "pharmacy",
+   "stops": 35,
+   "places": {
+    "notified": 3,
+    "wanted": 1,
+    "kept": 1,
+    "cards": 29,
+    "cardsWanted": 16,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 12,
+    "wanted": 4,
+    "kept": 4,
+    "cards": 22,
+    "cardsWanted": 16,
+    "aboutAKind": 10,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "favourite",
+   "driver": 14,
+   "shop": "pharmacy",
+   "stops": 36,
+   "places": {
+    "notified": 4,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 34,
+    "cardsWanted": 14,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 21,
+    "wanted": 13,
+    "kept": 13,
+    "cards": 21,
+    "cardsWanted": 12,
+    "aboutAKind": 18,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "favourite",
+   "driver": 15,
+   "shop": "cafe",
+   "stops": 40,
+   "places": {
+    "notified": 9,
+    "wanted": 3,
+    "kept": 3,
+    "cards": 31,
+    "cardsWanted": 20,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 35,
+    "wanted": 23,
+    "kept": 23,
+    "cards": 6,
+    "cardsWanted": 5,
+    "aboutAKind": 26,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "favourite",
+   "driver": 16,
+   "shop": "supermarket",
+   "stops": 37,
+   "places": {
+    "notified": 21,
+    "wanted": 13,
+    "kept": 13,
+    "cards": 16,
+    "cardsWanted": 10,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 30,
+    "wanted": 19,
+    "kept": 19,
+    "cards": 7,
+    "cardsWanted": 5,
+    "aboutAKind": 9,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "favourite",
+   "driver": 17,
+   "shop": "supermarket",
+   "stops": 36,
+   "places": {
+    "notified": 6,
+    "wanted": 3,
+    "kept": 3,
+    "cards": 32,
+    "cardsWanted": 16,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 7,
+    "wanted": 3,
+    "kept": 3,
+    "cards": 32,
+    "cardsWanted": 15,
+    "aboutAKind": 1,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "favourite",
+   "driver": 18,
+   "shop": "supermarket",
+   "stops": 38,
+   "places": {
+    "notified": 14,
+    "wanted": 8,
+    "kept": 8,
+    "cards": 21,
+    "cardsWanted": 8,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 37,
+    "wanted": 23,
+    "kept": 23,
+    "cards": 1,
+    "cardsWanted": 1,
+    "aboutAKind": 23,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "favourite",
+   "driver": 19,
+   "shop": "supermarket",
+   "stops": 41,
+   "places": {
+    "notified": 19,
+    "wanted": 13,
+    "kept": 13,
+    "cards": 18,
+    "cardsWanted": 11,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 38,
+    "wanted": 29,
+    "kept": 29,
+    "cards": 1,
+    "cardsWanted": 0,
+    "aboutAKind": 23,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "favourite",
+   "driver": 20,
+   "shop": "fuel",
+   "stops": 39,
+   "places": {
+    "notified": 14,
+    "wanted": 9,
+    "kept": 9,
+    "cards": 22,
+    "cardsWanted": 11,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 39,
+    "wanted": 25,
+    "kept": 25,
+    "cards": 2,
+    "cardsWanted": 1,
+    "aboutAKind": 25,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "favourite",
+   "driver": 21,
+   "shop": "pharmacy",
+   "stops": 38,
+   "places": {
+    "notified": 8,
+    "wanted": 3,
+    "kept": 3,
+    "cards": 26,
+    "cardsWanted": 13,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 36,
+    "wanted": 22,
+    "kept": 22,
+    "cards": 4,
+    "cardsWanted": 4,
+    "aboutAKind": 29,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "favourite",
+   "driver": 22,
+   "shop": "supermarket",
+   "stops": 43,
+   "places": {
+    "notified": 6,
+    "wanted": 1,
+    "kept": 1,
+    "cards": 26,
+    "cardsWanted": 18,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 41,
+    "wanted": 31,
+    "kept": 31,
+    "cards": 1,
+    "cardsWanted": 1,
+    "aboutAKind": 35,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "favourite",
+   "driver": 23,
+   "shop": "supermarket",
+   "stops": 38,
+   "places": {
+    "notified": 12,
+    "wanted": 6,
+    "kept": 6,
+    "cards": 26,
+    "cardsWanted": 14,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 23,
+    "wanted": 12,
+    "kept": 12,
+    "cards": 17,
+    "cardsWanted": 10,
+    "aboutAKind": 13,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "favourite",
+   "driver": 24,
+   "shop": "cafe",
+   "stops": 39,
+   "places": {
+    "notified": 23,
+    "wanted": 15,
+    "kept": 15,
+    "cards": 10,
+    "cardsWanted": 4,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 38,
+    "wanted": 27,
+    "kept": 27,
+    "cards": 0,
+    "cardsWanted": 0,
+    "aboutAKind": 15,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "favourite",
+   "driver": 25,
+   "shop": "fuel",
+   "stops": 35,
+   "places": {
+    "notified": 3,
+    "wanted": 2,
+    "kept": 2,
+    "cards": 27,
+    "cardsWanted": 12,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 24,
+    "wanted": 18,
+    "kept": 18,
+    "cards": 10,
+    "cardsWanted": 6,
+    "aboutAKind": 21,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "oneShop",
+   "driver": 1,
+   "shop": "fuel",
+   "stops": 44,
+   "places": {
+    "notified": 40,
+    "wanted": 35,
+    "kept": 34,
+    "cards": 0,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 40,
+    "wanted": 35,
+    "kept": 34,
+    "cards": 0,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "oneShop",
+   "driver": 2,
+   "shop": "bakery",
+   "stops": 38,
+   "places": {
+    "notified": 36,
+    "wanted": 29,
+    "kept": 29,
+    "cards": 0,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 36,
+    "wanted": 29,
+    "kept": 29,
+    "cards": 0,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "oneShop",
+   "driver": 3,
+   "shop": "pharmacy",
+   "stops": 39,
+   "places": {
+    "notified": 37,
+    "wanted": 28,
+    "kept": 28,
+    "cards": 2,
+    "cardsWanted": 2,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 37,
+    "wanted": 28,
+    "kept": 28,
+    "cards": 2,
+    "cardsWanted": 2,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "oneShop",
+   "driver": 4,
+   "shop": "supermarket",
+   "stops": 43,
+   "places": {
+    "notified": 40,
+    "wanted": 34,
+    "kept": 34,
+    "cards": 0,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 40,
+    "wanted": 34,
+    "kept": 34,
+    "cards": 0,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "oneShop",
+   "driver": 5,
+   "shop": "bakery",
+   "stops": 40,
+   "places": {
+    "notified": 34,
+    "wanted": 27,
+    "kept": 27,
+    "cards": 5,
+    "cardsWanted": 4,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 34,
+    "wanted": 27,
+    "kept": 27,
+    "cards": 5,
+    "cardsWanted": 4,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "oneShop",
+   "driver": 6,
+   "shop": "bakery",
+   "stops": 40,
+   "places": {
+    "notified": 37,
+    "wanted": 31,
+    "kept": 31,
+    "cards": 0,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 37,
+    "wanted": 31,
+    "kept": 31,
+    "cards": 0,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "oneShop",
+   "driver": 7,
+   "shop": "fuel",
+   "stops": 32,
+   "places": {
+    "notified": 15,
+    "wanted": 7,
+    "kept": 7,
+    "cards": 24,
+    "cardsWanted": 16,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 15,
+    "wanted": 7,
+    "kept": 7,
+    "cards": 24,
+    "cardsWanted": 16,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "oneShop",
+   "driver": 8,
+   "shop": "fuel",
+   "stops": 41,
+   "places": {
+    "notified": 39,
+    "wanted": 32,
+    "kept": 32,
+    "cards": 0,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 39,
+    "wanted": 32,
+    "kept": 32,
+    "cards": 0,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "oneShop",
+   "driver": 9,
+   "shop": "cafe",
+   "stops": 43,
+   "places": {
+    "notified": 41,
+    "wanted": 34,
+    "kept": 34,
+    "cards": 0,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 41,
+    "wanted": 34,
+    "kept": 34,
+    "cards": 0,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "oneShop",
+   "driver": 10,
+   "shop": "supermarket",
+   "stops": 40,
+   "places": {
+    "notified": 35,
+    "wanted": 28,
+    "kept": 26,
+    "cards": 4,
+    "cardsWanted": 3,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 35,
+    "wanted": 28,
+    "kept": 26,
+    "cards": 4,
+    "cardsWanted": 3,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "oneShop",
+   "driver": 11,
+   "shop": "supermarket",
+   "stops": 39,
+   "places": {
+    "notified": 37,
+    "wanted": 30,
+    "kept": 30,
+    "cards": 0,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 37,
+    "wanted": 30,
+    "kept": 30,
+    "cards": 0,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "oneShop",
+   "driver": 12,
+   "shop": "supermarket",
+   "stops": 43,
+   "places": {
+    "notified": 38,
+    "wanted": 34,
+    "kept": 34,
+    "cards": 0,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 38,
+    "wanted": 34,
+    "kept": 34,
+    "cards": 0,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "oneShop",
+   "driver": 13,
+   "shop": "fuel",
+   "stops": 37,
+   "places": {
+    "notified": 37,
+    "wanted": 25,
+    "kept": 25,
+    "cards": 3,
+    "cardsWanted": 3,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 37,
+    "wanted": 25,
+    "kept": 25,
+    "cards": 3,
+    "cardsWanted": 3,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "oneShop",
+   "driver": 14,
+   "shop": "bakery",
+   "stops": 43,
+   "places": {
+    "notified": 41,
+    "wanted": 34,
+    "kept": 33,
+    "cards": 0,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 41,
+    "wanted": 34,
+    "kept": 33,
+    "cards": 0,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "oneShop",
+   "driver": 15,
+   "shop": "bakery",
+   "stops": 41,
+   "places": {
+    "notified": 38,
+    "wanted": 32,
+    "kept": 32,
+    "cards": 0,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 38,
+    "wanted": 32,
+    "kept": 32,
+    "cards": 0,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "oneShop",
+   "driver": 16,
+   "shop": "supermarket",
+   "stops": 34,
+   "places": {
+    "notified": 35,
+    "wanted": 25,
+    "kept": 24,
+    "cards": 0,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 35,
+    "wanted": 25,
+    "kept": 24,
+    "cards": 0,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "oneShop",
+   "driver": 17,
+   "shop": "supermarket",
+   "stops": 38,
+   "places": {
+    "notified": 36,
+    "wanted": 27,
+    "kept": 27,
+    "cards": 3,
+    "cardsWanted": 2,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 36,
+    "wanted": 27,
+    "kept": 27,
+    "cards": 3,
+    "cardsWanted": 2,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "oneShop",
+   "driver": 18,
+   "shop": "fuel",
+   "stops": 43,
+   "places": {
+    "notified": 41,
+    "wanted": 34,
+    "kept": 34,
+    "cards": 0,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 41,
+    "wanted": 34,
+    "kept": 34,
+    "cards": 0,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "oneShop",
+   "driver": 19,
+   "shop": "bakery",
+   "stops": 42,
+   "places": {
+    "notified": 40,
+    "wanted": 33,
+    "kept": 33,
+    "cards": 0,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 40,
+    "wanted": 33,
+    "kept": 33,
+    "cards": 0,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "oneShop",
+   "driver": 20,
+   "shop": "bakery",
+   "stops": 43,
+   "places": {
+    "notified": 38,
+    "wanted": 34,
+    "kept": 34,
+    "cards": 0,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 38,
+    "wanted": 34,
+    "kept": 34,
+    "cards": 0,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "oneShop",
+   "driver": 21,
+   "shop": "fuel",
+   "stops": 42,
+   "places": {
+    "notified": 41,
+    "wanted": 33,
+    "kept": 33,
+    "cards": 0,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 41,
+    "wanted": 33,
+    "kept": 33,
+    "cards": 0,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "oneShop",
+   "driver": 22,
+   "shop": "cafe",
+   "stops": 41,
+   "places": {
+    "notified": 39,
+    "wanted": 32,
+    "kept": 32,
+    "cards": 0,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 39,
+    "wanted": 32,
+    "kept": 32,
+    "cards": 0,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "oneShop",
+   "driver": 23,
+   "shop": "fuel",
+   "stops": 36,
+   "places": {
+    "notified": 27,
+    "wanted": 20,
+    "kept": 20,
+    "cards": 9,
+    "cardsWanted": 7,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 27,
+    "wanted": 20,
+    "kept": 20,
+    "cards": 9,
+    "cardsWanted": 7,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "oneShop",
+   "driver": 24,
+   "shop": "pharmacy",
+   "stops": 39,
+   "places": {
+    "notified": 31,
+    "wanted": 24,
+    "kept": 24,
+    "cards": 6,
+    "cardsWanted": 6,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 31,
+    "wanted": 24,
+    "kept": 24,
+    "cards": 6,
+    "cardsWanted": 6,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "oneShop",
+   "driver": 25,
+   "shop": "supermarket",
+   "stops": 36,
+   "places": {
+    "notified": 34,
+    "wanted": 21,
+    "kept": 21,
+    "cards": 6,
+    "cardsWanted": 6,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 34,
+    "wanted": 21,
+    "kept": 21,
+    "cards": 6,
+    "cardsWanted": 6,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "unmapped",
+   "driver": 1,
+   "shop": "bakery",
+   "stops": 42,
+   "places": {
+    "notified": 7,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 23,
+    "cardsWanted": 8,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 11,
+    "wanted": 3,
+    "kept": 3,
+    "cards": 27,
+    "cardsWanted": 12,
+    "aboutAKind": 8,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "unmapped",
+   "driver": 2,
+   "shop": "cafe",
+   "stops": 39,
+   "places": {
+    "notified": 2,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 18,
+    "cardsWanted": 5,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 5,
+    "wanted": 1,
+    "kept": 1,
+    "cards": 36,
+    "cardsWanted": 16,
+    "aboutAKind": 5,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "unmapped",
+   "driver": 3,
+   "shop": "cafe",
+   "stops": 38,
+   "places": {
+    "notified": 3,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 17,
+    "cardsWanted": 5,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 13,
+    "wanted": 6,
+    "kept": 6,
+    "cards": 25,
+    "cardsWanted": 9,
+    "aboutAKind": 10,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "unmapped",
+   "driver": 4,
+   "shop": "supermarket",
+   "stops": 41,
+   "places": {
+    "notified": 3,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 17,
+    "cardsWanted": 2,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 3,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 17,
+    "cardsWanted": 2,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "unmapped",
+   "driver": 5,
+   "shop": "pharmacy",
+   "stops": 39,
+   "places": {
+    "notified": 1,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 2,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 7,
+    "wanted": 3,
+    "kept": 3,
+    "cards": 26,
+    "cardsWanted": 12,
+    "aboutAKind": 6,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "unmapped",
+   "driver": 6,
+   "shop": "cafe",
+   "stops": 38,
+   "places": {
+    "notified": 2,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 11,
+    "cardsWanted": 2,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 6,
+    "wanted": 1,
+    "kept": 1,
+    "cards": 25,
+    "cardsWanted": 10,
+    "aboutAKind": 4,
+    "wrongKind": 1
+   }
+  },
+  {
+   "type": "unmapped",
+   "driver": 7,
+   "shop": "supermarket",
+   "stops": 40,
+   "places": {
+    "notified": 9,
+    "wanted": 3,
+    "kept": 3,
+    "cards": 23,
+    "cardsWanted": 12,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 23,
+    "wanted": 19,
+    "kept": 19,
+    "cards": 17,
+    "cardsWanted": 8,
+    "aboutAKind": 17,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "unmapped",
+   "driver": 8,
+   "shop": "bakery",
+   "stops": 37,
+   "places": {
+    "notified": 34,
+    "wanted": 25,
+    "kept": 25,
+    "cards": 3,
+    "cardsWanted": 3,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 34,
+    "wanted": 25,
+    "kept": 25,
+    "cards": 3,
+    "cardsWanted": 3,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "unmapped",
+   "driver": 9,
+   "shop": "fuel",
+   "stops": 41,
+   "places": {
+    "notified": 2,
+    "wanted": 1,
+    "kept": 1,
+    "cards": 7,
+    "cardsWanted": 2,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 11,
+    "wanted": 5,
+    "kept": 5,
+    "cards": 23,
+    "cardsWanted": 11,
+    "aboutAKind": 9,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "unmapped",
+   "driver": 10,
+   "shop": "pharmacy",
+   "stops": 39,
+   "places": {
+    "notified": 0,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 1,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 6,
+    "wanted": 3,
+    "kept": 3,
+    "cards": 14,
+    "cardsWanted": 2,
+    "aboutAKind": 6,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "unmapped",
+   "driver": 11,
+   "shop": "bakery",
+   "stops": 42,
+   "places": {
+    "notified": 3,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 18,
+    "cardsWanted": 2,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 3,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 21,
+    "cardsWanted": 2,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "unmapped",
+   "driver": 12,
+   "shop": "fuel",
+   "stops": 40,
+   "places": {
+    "notified": 0,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 8,
+    "cardsWanted": 1,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 0,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 8,
+    "cardsWanted": 1,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "unmapped",
+   "driver": 13,
+   "shop": "pharmacy",
+   "stops": 41,
+   "places": {
+    "notified": 5,
+    "wanted": 1,
+    "kept": 1,
+    "cards": 10,
+    "cardsWanted": 2,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 16,
+    "wanted": 8,
+    "kept": 8,
+    "cards": 19,
+    "cardsWanted": 8,
+    "aboutAKind": 12,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "unmapped",
+   "driver": 14,
+   "shop": "pharmacy",
+   "stops": 40,
+   "places": {
+    "notified": 4,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 9,
+    "cardsWanted": 1,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 10,
+    "wanted": 3,
+    "kept": 3,
+    "cards": 23,
+    "cardsWanted": 6,
+    "aboutAKind": 6,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "unmapped",
+   "driver": 15,
+   "shop": "bakery",
+   "stops": 36,
+   "places": {
+    "notified": 0,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 16,
+    "cardsWanted": 2,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 34,
+    "wanted": 24,
+    "kept": 24,
+    "cards": 5,
+    "cardsWanted": 1,
+    "aboutAKind": 34,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "unmapped",
+   "driver": 16,
+   "shop": "cafe",
+   "stops": 46,
+   "places": {
+    "notified": 9,
+    "wanted": 5,
+    "kept": 5,
+    "cards": 22,
+    "cardsWanted": 8,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 8,
+    "wanted": 5,
+    "kept": 5,
+    "cards": 24,
+    "cardsWanted": 9,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "unmapped",
+   "driver": 17,
+   "shop": "bakery",
+   "stops": 43,
+   "places": {
+    "notified": 1,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 5,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 5,
+    "wanted": 1,
+    "kept": 1,
+    "cards": 28,
+    "cardsWanted": 13,
+    "aboutAKind": 5,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "unmapped",
+   "driver": 18,
+   "shop": "fuel",
+   "stops": 41,
+   "places": {
+    "notified": 1,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 2,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 3,
+    "wanted": 1,
+    "kept": 1,
+    "cards": 16,
+    "cardsWanted": 7,
+    "aboutAKind": 2,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "unmapped",
+   "driver": 19,
+   "shop": "bakery",
+   "stops": 39,
+   "places": {
+    "notified": 1,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 9,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 8,
+    "wanted": 3,
+    "kept": 3,
+    "cards": 33,
+    "cardsWanted": 15,
+    "aboutAKind": 7,
+    "wrongKind": 1
+   }
+  },
+  {
+   "type": "unmapped",
+   "driver": 20,
+   "shop": "supermarket",
+   "stops": 40,
+   "places": {
+    "notified": 3,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 10,
+    "cardsWanted": 1,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 3,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 13,
+    "cardsWanted": 2,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "unmapped",
+   "driver": 21,
+   "shop": "cafe",
+   "stops": 37,
+   "places": {
+    "notified": 4,
+    "wanted": 1,
+    "kept": 1,
+    "cards": 20,
+    "cardsWanted": 3,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 7,
+    "wanted": 3,
+    "kept": 3,
+    "cards": 30,
+    "cardsWanted": 10,
+    "aboutAKind": 3,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "unmapped",
+   "driver": 22,
+   "shop": "bakery",
+   "stops": 41,
+   "places": {
+    "notified": 0,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 10,
+    "cardsWanted": 1,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 0,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 12,
+    "cardsWanted": 1,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "unmapped",
+   "driver": 23,
+   "shop": "bakery",
+   "stops": 41,
+   "places": {
+    "notified": 3,
+    "wanted": 2,
+    "kept": 2,
+    "cards": 14,
+    "cardsWanted": 1,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 4,
+    "wanted": 2,
+    "kept": 2,
+    "cards": 24,
+    "cardsWanted": 4,
+    "aboutAKind": 1,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "unmapped",
+   "driver": 24,
+   "shop": "bakery",
+   "stops": 38,
+   "places": {
+    "notified": 2,
+    "wanted": 1,
+    "kept": 1,
+    "cards": 9,
+    "cardsWanted": 1,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 4,
+    "wanted": 2,
+    "kept": 2,
+    "cards": 16,
+    "cardsWanted": 3,
+    "aboutAKind": 2,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "unmapped",
+   "driver": 25,
+   "shop": "bakery",
+   "stops": 44,
+   "places": {
+    "notified": 1,
+    "wanted": 1,
+    "kept": 1,
+    "cards": 21,
+    "cardsWanted": 4,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 7,
+    "wanted": 4,
+    "kept": 4,
+    "cards": 31,
+    "cardsWanted": 10,
+    "aboutAKind": 6,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "errands",
+   "driver": 1,
+   "shop": "bakery",
+   "stops": 23,
+   "places": {
+    "notified": 0,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 4,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 3,
+    "wanted": 1,
+    "kept": 1,
+    "cards": 6,
+    "cardsWanted": 1,
+    "aboutAKind": 3,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "errands",
+   "driver": 2,
+   "shop": "fuel",
+   "stops": 31,
+   "places": {
+    "notified": 0,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 0,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 5,
+    "wanted": 4,
+    "kept": 4,
+    "cards": 13,
+    "cardsWanted": 2,
+    "aboutAKind": 5,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "errands",
+   "driver": 3,
+   "shop": "supermarket",
+   "stops": 18,
+   "places": {
+    "notified": 0,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 0,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 0,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 4,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "errands",
+   "driver": 4,
+   "shop": "cafe",
+   "stops": 22,
+   "places": {
+    "notified": 0,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 2,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 1,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 6,
+    "cardsWanted": 0,
+    "aboutAKind": 1,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "errands",
+   "driver": 5,
+   "shop": "pharmacy",
+   "stops": 23,
+   "places": {
+    "notified": 0,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 0,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 2,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 5,
+    "cardsWanted": 0,
+    "aboutAKind": 2,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "errands",
+   "driver": 6,
+   "shop": "cafe",
+   "stops": 21,
+   "places": {
+    "notified": 1,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 0,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 2,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 7,
+    "cardsWanted": 2,
+    "aboutAKind": 1,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "errands",
+   "driver": 7,
+   "shop": "atm",
+   "stops": 20,
+   "places": {
+    "notified": 0,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 1,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 0,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 4,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "errands",
+   "driver": 8,
+   "shop": "cafe",
+   "stops": 20,
+   "places": {
+    "notified": 1,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 0,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 4,
+    "wanted": 2,
+    "kept": 2,
+    "cards": 5,
+    "cardsWanted": 2,
+    "aboutAKind": 3,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "errands",
+   "driver": 9,
+   "shop": "pharmacy",
+   "stops": 15,
+   "places": {
+    "notified": 1,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 1,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 4,
+    "wanted": 1,
+    "kept": 1,
+    "cards": 5,
+    "cardsWanted": 2,
+    "aboutAKind": 3,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "errands",
+   "driver": 10,
+   "shop": "supermarket",
+   "stops": 16,
+   "places": {
+    "notified": 0,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 0,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 0,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 2,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "errands",
+   "driver": 11,
+   "shop": "bakery",
+   "stops": 23,
+   "places": {
+    "notified": 1,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 3,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 1,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 8,
+    "cardsWanted": 1,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "errands",
+   "driver": 12,
+   "shop": "pharmacy",
+   "stops": 20,
+   "places": {
+    "notified": 1,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 2,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 1,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 10,
+    "cardsWanted": 2,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "errands",
+   "driver": 13,
+   "shop": "supermarket",
+   "stops": 19,
+   "places": {
+    "notified": 0,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 0,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 1,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 5,
+    "cardsWanted": 2,
+    "aboutAKind": 1,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "errands",
+   "driver": 14,
+   "shop": "pharmacy",
+   "stops": 21,
+   "places": {
+    "notified": 0,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 1,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 4,
+    "wanted": 1,
+    "kept": 1,
+    "cards": 7,
+    "cardsWanted": 0,
+    "aboutAKind": 4,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "errands",
+   "driver": 15,
+   "shop": "atm",
+   "stops": 20,
+   "places": {
+    "notified": 0,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 0,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 1,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 3,
+    "cardsWanted": 0,
+    "aboutAKind": 1,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "errands",
+   "driver": 16,
+   "shop": "bakery",
+   "stops": 24,
+   "places": {
+    "notified": 0,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 5,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 1,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 11,
+    "cardsWanted": 0,
+    "aboutAKind": 1,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "errands",
+   "driver": 17,
+   "shop": "cafe",
+   "stops": 25,
+   "places": {
+    "notified": 0,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 0,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 1,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 17,
+    "cardsWanted": 5,
+    "aboutAKind": 1,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "errands",
+   "driver": 18,
+   "shop": "cafe",
+   "stops": 14,
+   "places": {
+    "notified": 0,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 0,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 1,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 2,
+    "cardsWanted": 0,
+    "aboutAKind": 1,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "errands",
+   "driver": 19,
+   "shop": "pharmacy",
+   "stops": 20,
+   "places": {
+    "notified": 0,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 1,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 0,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 4,
+    "cardsWanted": 1,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "errands",
+   "driver": 20,
+   "shop": "fuel",
+   "stops": 26,
+   "places": {
+    "notified": 0,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 3,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 3,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 14,
+    "cardsWanted": 3,
+    "aboutAKind": 3,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "errands",
+   "driver": 21,
+   "shop": "cafe",
+   "stops": 17,
+   "places": {
+    "notified": 0,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 0,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 0,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 1,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "errands",
+   "driver": 22,
+   "shop": "fuel",
+   "stops": 22,
+   "places": {
+    "notified": 0,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 0,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 1,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 8,
+    "cardsWanted": 1,
+    "aboutAKind": 1,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "errands",
+   "driver": 23,
+   "shop": "atm",
+   "stops": 14,
+   "places": {
+    "notified": 0,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 0,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 1,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 3,
+    "cardsWanted": 0,
+    "aboutAKind": 1,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "errands",
+   "driver": 24,
+   "shop": "pharmacy",
+   "stops": 17,
+   "places": {
+    "notified": 1,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 5,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 2,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 9,
+    "cardsWanted": 0,
+    "aboutAKind": 1,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "errands",
+   "driver": 25,
+   "shop": "pharmacy",
+   "stops": 15,
+   "places": {
+    "notified": 0,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 2,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 0,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 3,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "visits",
+   "driver": 1,
+   "shop": "supermarket",
+   "stops": 21,
+   "places": {
+    "notified": 0,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 8,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 0,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 8,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "visits",
+   "driver": 2,
+   "shop": "supermarket",
+   "stops": 19,
+   "places": {
+    "notified": 1,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 8,
+    "cardsWanted": 1,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 1,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 8,
+    "cardsWanted": 1,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "visits",
+   "driver": 3,
+   "shop": "pharmacy",
+   "stops": 14,
+   "places": {
+    "notified": 0,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 3,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 0,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 3,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "visits",
+   "driver": 4,
+   "shop": "atm",
+   "stops": 21,
+   "places": {
+    "notified": 1,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 5,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 1,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 5,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "visits",
+   "driver": 5,
+   "shop": "supermarket",
+   "stops": 20,
+   "places": {
+    "notified": 0,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 1,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 0,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 1,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "visits",
+   "driver": 6,
+   "shop": "pharmacy",
+   "stops": 28,
+   "places": {
+    "notified": 0,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 5,
+    "cardsWanted": 1,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 0,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 5,
+    "cardsWanted": 1,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "visits",
+   "driver": 7,
+   "shop": "fuel",
+   "stops": 23,
+   "places": {
+    "notified": 2,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 3,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 2,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 3,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "visits",
+   "driver": 8,
+   "shop": "fuel",
+   "stops": 17,
+   "places": {
+    "notified": 2,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 8,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 3,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 7,
+    "cardsWanted": 0,
+    "aboutAKind": 1,
+    "wrongKind": 1
+   }
+  },
+  {
+   "type": "visits",
+   "driver": 9,
+   "shop": "cafe",
+   "stops": 20,
+   "places": {
+    "notified": 0,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 2,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 0,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 5,
+    "cardsWanted": 1,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "visits",
+   "driver": 10,
+   "shop": "pharmacy",
+   "stops": 20,
+   "places": {
+    "notified": 2,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 2,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 2,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 2,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "visits",
+   "driver": 11,
+   "shop": "supermarket",
+   "stops": 24,
+   "places": {
+    "notified": 3,
+    "wanted": 1,
+    "kept": 1,
+    "cards": 4,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 4,
+    "wanted": 1,
+    "kept": 1,
+    "cards": 6,
+    "cardsWanted": 0,
+    "aboutAKind": 1,
+    "wrongKind": 1
+   }
+  },
+  {
+   "type": "visits",
+   "driver": 12,
+   "shop": "fuel",
+   "stops": 25,
+   "places": {
+    "notified": 2,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 9,
+    "cardsWanted": 1,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 2,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 9,
+    "cardsWanted": 1,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "visits",
+   "driver": 13,
+   "shop": "atm",
+   "stops": 20,
+   "places": {
+    "notified": 0,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 3,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 0,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 3,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "visits",
+   "driver": 14,
+   "shop": "bakery",
+   "stops": 21,
+   "places": {
+    "notified": 3,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 6,
+    "cardsWanted": 2,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 5,
+    "wanted": 1,
+    "kept": 1,
+    "cards": 13,
+    "cardsWanted": 3,
+    "aboutAKind": 3,
+    "wrongKind": 3
+   }
+  },
+  {
+   "type": "visits",
+   "driver": 15,
+   "shop": "bakery",
+   "stops": 19,
+   "places": {
+    "notified": 2,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 4,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 2,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 4,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "visits",
+   "driver": 16,
+   "shop": "supermarket",
+   "stops": 18,
+   "places": {
+    "notified": 2,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 5,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 2,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 5,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "visits",
+   "driver": 17,
+   "shop": "pharmacy",
+   "stops": 19,
+   "places": {
+    "notified": 2,
+    "wanted": 1,
+    "kept": 1,
+    "cards": 4,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 2,
+    "wanted": 1,
+    "kept": 1,
+    "cards": 4,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "visits",
+   "driver": 18,
+   "shop": "bakery",
+   "stops": 25,
+   "places": {
+    "notified": 0,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 7,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 0,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 7,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "visits",
+   "driver": 19,
+   "shop": "cafe",
+   "stops": 22,
+   "places": {
+    "notified": 1,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 4,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 1,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 4,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "visits",
+   "driver": 20,
+   "shop": "fuel",
+   "stops": 22,
+   "places": {
+    "notified": 1,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 8,
+    "cardsWanted": 2,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 1,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 8,
+    "cardsWanted": 2,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "visits",
+   "driver": 21,
+   "shop": "fuel",
+   "stops": 17,
+   "places": {
+    "notified": 2,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 1,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 2,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 1,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "visits",
+   "driver": 22,
+   "shop": "pharmacy",
+   "stops": 18,
+   "places": {
+    "notified": 0,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 6,
+    "cardsWanted": 1,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 0,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 10,
+    "cardsWanted": 1,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "visits",
+   "driver": 23,
+   "shop": "bakery",
+   "stops": 25,
+   "places": {
+    "notified": 1,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 5,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 1,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 10,
+    "cardsWanted": 2,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  },
+  {
+   "type": "visits",
+   "driver": 24,
+   "shop": "fuel",
+   "stops": 16,
+   "places": {
+    "notified": 0,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 7,
+    "cardsWanted": 1,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 1,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 9,
+    "cardsWanted": 3,
+    "aboutAKind": 1,
+    "wrongKind": 1
+   }
+  },
+  {
+   "type": "visits",
+   "driver": 25,
+   "shop": "cafe",
+   "stops": 19,
+   "places": {
+    "notified": 4,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 5,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   },
+   "kinds": {
+    "notified": 4,
+    "wanted": 0,
+    "kept": 0,
+    "cards": 5,
+    "cardsWanted": 0,
+    "aboutAKind": 0,
+    "wrongKind": 0
+   }
+  }
+ ]
+}

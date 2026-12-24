@@ -45,6 +45,24 @@ TripRecord? latestTrip(List<TripRecord> trips, int from, int to) {
   return best;
 }
 
+/// The most recent way from [from] to [to]: straight there, or if they never
+/// drove that, with one short stop.
+({DateTime start, DateTime end})? latestWay(List<TripRecord> trips, int from, int to) {
+  final direct = latestTrip(trips, from, to);
+  if (direct != null) return (start: direct.start, end: direct.end);
+  TripRecord? first, second;
+  for (final a in trips) {
+    if (a.fromPlace != from || first != null && !a.start.isAfter(first.start)) continue;
+    for (final b in trips) {
+      if (b.fromPlace != a.toPlace || b.toPlace != to) continue;
+      final stop = b.start.difference(a.end);
+      if (stop.isNegative || stop > const Duration(hours: 1)) continue;
+      (first, second) = (a, b);
+    }
+  }
+  return first == null ? null : (start: first.start, end: second!.end);
+}
+
 /// A recorded drive's fixes, one point every [everyM] or so, so a long drive
 /// stays a few hundred points.
 List<LatLng> thinPath(List<Fix> fixes, {double everyM = 50}) {

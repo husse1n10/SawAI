@@ -1,6 +1,6 @@
 {
   "simulated": true,
-  "schema": 3,
+  "schema": 4,
   "app": "0.9",
   "participant": "P03",
   "platform": "android",
@@ -29,7 +29,8 @@
     "routines": 5,
     "routinesRight": 2,
     "routinesWrong": 0,
-    "routinesNotChecked": 3
+    "routinesNotChecked": 3,
+    "shopHabits": 0
   },
   "drives": 65,
   "driveTimes": {
@@ -191,6 +192,10 @@
       -3.5,
       -2.1
     ],
+    "byKind": {
+      "shown": 0,
+      "stopped": 0
+    },
     "deferred": {
       "count": 0,
       "answers": {

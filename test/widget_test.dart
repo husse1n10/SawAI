@@ -17,12 +17,14 @@ import 'package:sawai/l10n/strings.dart';
 import 'package:sawai/learn/learned.dart';
 import 'package:sawai/learn/places.dart';
 import 'package:sawai/learn/routines.dart';
+import 'package:sawai/learn/shop_habits.dart';
 import 'package:sawai/learn/schedule.dart';
 import 'package:sawai/main.dart';
 import 'package:sawai/privacy/sent.dart';
 import 'package:sawai/screens/ask_screen.dart';
 import 'package:sawai/screens/splash_screen.dart';
 import 'package:sawai/screens/suggestion_cards.dart';
+import 'package:sawai/screens/suggestions_screen.dart';
 import 'package:sawai/stops/corridor.dart';
 import 'package:sawai/stops/offers.dart';
 import 'package:sawai/stops/poi.dart';
@@ -59,6 +61,26 @@ SuggestionRecord fridayPharmacy({SuggestionResponse? response, bool? useful, boo
       useful: useful,
       held: held,
     );
+
+/// The same Friday: a café on the way home, whichever one, and Café Younes
+/// is the one named.
+SuggestionRecord anyCafe({int id = 9}) => SuggestionRecord(
+  id: id,
+  madeAt: DateTime(2026, 12, 18, 15, 10),
+  at: 2,
+  stop: anyShop(Category.cafe),
+  dest: 1,
+  departAt: DateTime(2026, 12, 18, 15, 35),
+  arriveAt: DateTime(2026, 12, 18, 17, 1),
+  promised: DateTime(2026, 12, 18, 17, 10),
+  dwell: const Duration(minutes: 8),
+  weekdays: const {DateTime.friday},
+  extra: const Duration(minutes: 16),
+  shop: const ShopStop(
+    Poi(id: 5, category: Category.cafe, lat: 0, lng: 0, name: 'Café Younes', nameAr: 'مقهى يونس'),
+    alongM: 4210,
+  ),
+);
 
 const studentOffer = Offer(
   id: 'b',
@@ -365,6 +387,7 @@ class FakeRepo extends LoggerRepo {
     places: places,
     kinds: const {1: PlaceKind.home, 2: PlaceKind.campus},
     daysRecorded: 21,
+    shopRoutines: shopRoutines,
     routines: [
       Routine(
         type: RoutineType.trip,
@@ -392,6 +415,8 @@ class FakeRepo extends LoggerRepo {
   bool online = false;
   int fetches = 0;
 
+  List<Routine> shopRoutines = const [];
+  List<Category> kindsOff = const [];
   SuggestionCards cards = SuggestionCards.none;
   final answered = <(int, SuggestionResponse)>[];
   final rated = <(int, bool)>[];
@@ -410,8 +435,12 @@ class FakeRepo extends LoggerRepo {
   }
 
   @override
-  Future<void> allowSuggestions(int placeId) async =>
-      places.firstWhere((p) => p.id == placeId).noSuggest = false;
+  Future<void> allowSuggestions(int stop) async => kindOfShop(stop) == null
+      ? places.firstWhere((p) => p.id == stop).noSuggest = false
+      : kindsOff = [
+          for (final k in kindsOff)
+            if (anyShop(k) != stop) k,
+        ];
 
   @override
   Future<int?> homeBy() async => goal;
@@ -424,7 +453,9 @@ class FakeRepo extends LoggerRepo {
   Future<SuggestionsView> suggestionsView() async => SuggestionsView(
     learned: await learned(),
     homeBy: goal,
+    kindsOff: kindsOff,
     recent: [
+      if (kindsOff.isNotEmpty) anyCafe(),
       fridayPharmacy(response: SuggestionResponse.add, useful: true),
       fridayPharmacy(held: true),
     ],
@@ -757,6 +788,85 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await pump(tester, 'en', repo..other = OtherStop(choice, dest: 1));
     expect(find.text('$fits Offer there: ${studentOffer.headline.en}.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('A habit at a kind of shop: names one, says why, and can be turned off', (
+    tester,
+  ) async {
+    final repo = FakeRepo(items: day)..cards = SuggestionCards(active: anyCafe());
+    await pump(tester, 'en', repo);
+    expect(find.text('Café on your way: Café Younes'), findsOneWidget);
+    expect(find.text('You can stop at Café Younes and still be home by 5:10 PM.'), findsOneWidget);
+    String plain(Finder f) => tester.widget<Text>(f).data!.replaceAll('\u00A0', ' ');
+    expect(
+      plain(find.textContaining('You usually stop at a café')),
+      'You usually stop at a café: Fridays. This one is about 4 km from here. '
+      'Adds about 16 min if you leave around 3:35 PM.',
+    );
+    expect(find.text('Don’t suggest this place'), findsNothing);
+    await tester.ensureVisible(find.text('Don’t suggest cafés'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Don’t suggest cafés'));
+    await tester.pumpAndSettle();
+    expect(repo.answered, [(9, SuggestionResponse.never)]);
+    expect(find.text('SawAI won’t suggest cafés again.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.pumpWidget(const SizedBox());
+    await pump(tester, 'ar', FakeRepo(items: day)..cards = SuggestionCards(active: anyCafe()));
+    expect(find.text('مقهى على طريقك: مقهى يونس'), findsOneWidget);
+    expect(
+      plain(find.textContaining('تتوقف عادةً عند مقهى')),
+      contains('على بُعد نحو 4 كم من هنا.'),
+    );
+    expect(find.text('عدم اقتراح المقاهي'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Learned lists a kind of shop, and it can be allowed again', (tester) async {
+    final repo = FakeRepo(items: day)
+      ..kindsOff = [Category.cafe]
+      ..shopRoutines = [
+        Routine(
+          type: RoutineType.stop,
+          place: anyShop(Category.cafe),
+          nextPlace: 2,
+          weekdays: const {1, 2, 3, 4, 5},
+          minuteOfDay: 7 * 60 + 45,
+          typical: const Duration(minutes: 6),
+          count: 14,
+          lastSeen: DateTime(2026, 12, 18),
+          shops: 4,
+        ),
+      ];
+    await pump(tester, 'en', repo);
+    await tab(tester, 'Learned');
+    expect(find.text('Café'), findsOneWidget);
+    expect(find.textContaining('Seen on 14 days, at 4 different ones'), findsOneWidget);
+    expect(find.textContaining('on the way to Campus'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Suggestions'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Suggestions'));
+    await tester.pumpAndSettle();
+    final list = find.descendant(
+      of: find.byType(SuggestionsScreen),
+      matching: find.byType(Scrollable),
+    );
+    await tester.scrollUntilVisible(
+      find.textContaining('Café Younes · '),
+      200,
+      scrollable: list.first,
+    );
+    final allow = find.text('Tap to allow suggestions again');
+    await tester.scrollUntilVisible(allow, 200, scrollable: list.first);
+    await tester.ensureVisible(allow);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tap to allow suggestions again'));
+    await tester.pumpAndSettle();
+    expect(repo.kindsOff, isEmpty);
+    expect(find.text('Not suggested'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

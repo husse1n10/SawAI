@@ -1,4 +1,5 @@
-/// Kinds of stop SawAI can look for on the way.
+/// Kinds of stop SawAI can look for on the way. The order is stored with
+/// suggestions (`anyShop`): add new ones at the end.
 enum Category { pharmacy, fuel, bakery, cafe, atm, supermarket }
 
 /// A shop or service from OpenStreetMap, from the list for all of Lebanon
@@ -30,6 +31,14 @@ class Poi {
     name: j['name'] as String?,
     nameAr: j['name_ar'] as String?,
   );
+}
+
+/// The shop a suggestion names, and how far along the drive it is.
+class ShopStop {
+  const ShopStop(this.poi, {required this.alongM});
+
+  final Poi poi;
+  final double alongM;
 }
 
 /// How long a stop of each kind takes, when the driver has no stop of their

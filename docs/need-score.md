@@ -28,6 +28,8 @@ that didn't exist yet. (Added after the first O5 run, see
   few drives can't give a confident score.
 - A dismissal is a suggestion for this stop answered "Go straight home" or
   rated not useful. It counts as one more day without the stop.
+- The stop can also be one kind of shop, whichever shop it is
+  ([kind-needs.md](kind-needs.md)). The score is the same.
 
 | Score | Decision | What the driver sees |
 |---|---|---|

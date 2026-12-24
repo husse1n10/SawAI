@@ -1,4 +1,5 @@
 import '../learn/learned.dart';
+import '../stops/poi.dart';
 import 'record.dart';
 import 'replay.dart';
 
@@ -32,6 +33,7 @@ class SuggestionsView {
     required this.homeBy,
     required this.recent,
     required this.replay,
+    this.kindsOff = const [],
   });
 
   final Learned learned;
@@ -42,4 +44,7 @@ class SuggestionsView {
   /// Newest first.
   final List<SuggestionRecord> recent;
   final ReplayReport replay;
+
+  /// The kinds of shop turned off for suggestions.
+  final List<Category> kindsOff;
 }
