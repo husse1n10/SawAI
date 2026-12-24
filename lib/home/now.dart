@@ -200,6 +200,9 @@ HomeNow homeNow({
   required List<Estimate> estimates,
   required int? homeBy,
   required List<SuggestionRecord> past,
+
+  /// Null when the phone hasn't been seen moving since the last stop.
+  required Departure? departure,
   bool suggestionsOn = true,
 
   /// The phone's location can't be right.
@@ -239,19 +242,20 @@ HomeNow homeNow({
   );
   if (last == null) return waiting;
 
-  final left = last.leave;
-  if (left != null) {
-    if (now.difference(left) > longestMove) return waiting;
-    final from = last.placeId;
+  if (last.leave != null) {
+    if (departure == null || now.difference(departure.at) > longestMove) return waiting;
+    final Departure(at: left, :from) = departure;
     // Today's plan first (Fridays to the pharmacy, other days home), then
     // wherever they drive most from here at this time.
     PlannedDrive? usual;
-    for (final p in planned(from, left)) {
+    for (final p in from == null ? const <PlannedDrive>[] : planned(from, left)) {
       final gap = p.leaveAt.difference(left).abs();
       if (gap > const Duration(hours: 1)) continue;
       if (usual == null || gap < usual.leaveAt.difference(left).abs()) usual = p;
     }
-    final to = usual?.to ?? likelyDestinations(data.trips, from, left, max: 1).firstOrNull;
+    final to = from == null
+        ? null
+        : usual?.to ?? likelyDestinations(data.trips, from, left, max: 1).firstOrNull;
     return HomeNow(
       activity: Activity.moving,
       place: from,
@@ -260,7 +264,7 @@ HomeNow homeNow({
         since: left,
         from: from,
         to: to,
-        leg: to == null ? null : leg(from, to, left),
+        leg: from == null || to == null ? null : leg(from, to, left),
       ),
       hush: Hush.moving,
       homeBy: homeBy,

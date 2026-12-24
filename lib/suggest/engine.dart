@@ -7,6 +7,7 @@ import '../learn/places.dart';
 import '../learn/routines.dart';
 import '../learn/schedule.dart';
 import '../stops/corridor.dart';
+import 'leaving.dart';
 import 'need.dart';
 import 'plan.dart';
 import 'record.dart';
@@ -91,7 +92,8 @@ class Suggestion {
   /// Where they are heading after it.
   final int dest;
 
-  /// When they usually leave (or now, if that time has passed).
+  /// When they usually leave, or now if that time has passed or they are
+  /// leaving already.
   final DateTime departAt;
 
   /// Best estimate of the arrival at [dest], stop included.
@@ -202,6 +204,7 @@ class SuggestInput {
     this.past = const [],
     this.rule = SuggestRule.need,
     this.settings = const NeedSettings(),
+    this.leaving = false,
   });
 
   /// The place the driver is parked at.
@@ -234,6 +237,10 @@ class SuggestInput {
   final List<SuggestionRecord> past;
   final SuggestRule rule;
   final NeedSettings settings;
+
+  /// The driver is leaving now, whatever the usual time: they opened a map
+  /// ([LeavingWatch]).
+  final bool leaving;
 }
 
 /// Decides whether to suggest a stop now. Only called while parked.
@@ -241,7 +248,8 @@ class SuggestInput {
 /// SawAI speaks when all of these hold:
 /// 1. The driver isn't in class, and is expected to leave here at about this
 ///    time today ([plannedDrives]: a trip routine, or their schedule): it is
-///    between 30 minutes before and 20 after that time.
+///    between 30 minutes before and 20 after that time. Or they are leaving
+///    now ([SuggestInput.leaving]), up to [leavingWithin] from that time.
 /// 2. They usually make a short stop on the way on this weekday (a stop
 ///    routine whose next place is where they're heading).
 /// 3. They haven't stopped there yet today, it hasn't been suggested today,
@@ -273,13 +281,16 @@ Decision decide(SuggestInput i) {
     kinds: i.kinds,
     longestTo: (campus, depart) => leg(i.at, campus, depart)?.longest,
   )) {
-    if (now.isBefore(p.opens) || now.isAfter(p.closes)) continue;
-    if (plan == null || p.leaveAt.difference(now).abs() < plan.leaveAt.difference(now).abs()) {
+    final away = p.leaveAt.difference(now).abs();
+    if (i.leaving ? away > leavingWithin : now.isBefore(p.opens) || now.isAfter(p.closes)) {
+      continue;
+    }
+    if (plan == null || away < plan.leaveAt.difference(now).abs()) {
       plan = p;
     }
   }
   if (plan == null) return Quiet(QuietReason.noPlan);
-  final departAt = now.isAfter(plan.leaveAt) ? now : plan.leaveAt;
+  final departAt = i.leaving || now.isAfter(plan.leaveAt) ? now : plan.leaveAt;
 
   // 2. Short stops usually made on this way, today's weekday.
   final usualMinute = minuteOf(plan.leaveAt);

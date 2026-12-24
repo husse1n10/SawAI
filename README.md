@@ -155,6 +155,9 @@ stop background apps to save battery, so it is a good first test.
   driver when recording stopped by itself (the phone restarted, the app was
   updated, Android closed it) or the phone's location is off, and start again
   on a tap.
+- `lib/suggest/leaving.dart`, `lib/trips/phone_use.dart` and
+  `android/.../PhoneUse.kt`: optional, a map opened while parked counts as
+  leaving now ([docs/phone-use.md](docs/phone-use.md)).
 - `android/.../SuggestionNotice.kt` and `lib/trips/suggestion_notice.dart`: a
   suggestion's own notification, with its two answers.
 - `lib/trips/battery_reader.dart` and `android/.../SawaiApp.kt`: the battery
@@ -211,6 +214,9 @@ stop background apps to save battery, so it is a good first test.
 - `tool/schedule_test.dart`: how often the expected departure is right with and
   without a class schedule, on simulated students
   ([docs/schedule.md](docs/schedule.md)), output in `evaluation/schedule/`.
+- `tool/phone_use_test.dart`: suggestions for the right departure, with and
+  without noticing that a map was opened
+  ([docs/phone-use.md](docs/phone-use.md)), output in `evaluation/phone-use/`.
 - `tool/wrong_locations_test.dart`: stops and drives made up or lost when GPS is
   disturbed, with and without the check
   ([docs/wrong-locations.md](docs/wrong-locations.md)), output in

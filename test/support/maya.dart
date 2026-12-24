@@ -5,8 +5,16 @@ import 'dart:math' as math;
 
 import 'package:sawai/learn/places.dart';
 import 'package:sawai/learn/routines.dart';
+import 'package:sawai/trips/store.dart';
 
 const homeId = 1, campusId = 2, pharmacyId = 3, familyId = 4, coffeeId = 5;
+
+/// What the store would say while driving from the last stop in [d]. Null
+/// while parked.
+Departure? lastDeparture(LearnData d) => switch (d.visits.lastOrNull) {
+  Visit(:final leave?, :final placeId) => Departure(leave, from: placeId),
+  _ => null,
+};
 
 /// Maya from Monday 30 Nov 2026, with up to ±10 minutes of noise on every
 /// departure:

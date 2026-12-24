@@ -688,6 +688,131 @@ void main() {
     expect(await store.asks(), isEmpty);
   });
 
+  group('setting off', () {
+    DateTime at(int d, int h, [int m = 0]) => DateTime(2026, 12, d, h, m);
+    const min = Duration(minutes: 1);
+    late Database db;
+    late TripStore store;
+    setUp(() async {
+      db = await openCurrent(p.join(tmp.path, 'departure.db'));
+      store = TripStore.forDatabase(db);
+    });
+    tearDown(() => db.close());
+
+    Future<Segmenter> start(DateTime t, {bool bySystem = false}) async {
+      await store.startSession(t, bySystem: bySystem);
+      return Segmenter();
+    }
+
+    Future<void> record(Segmenter seg, List<Fix> fixes) async {
+      for (final f in fixes) {
+        await store.record(seg, f);
+      }
+    }
+
+    /// What the service does when the driver stops the recording.
+    Future<void> stop(Segmenter seg, DateTime t) async {
+      if (seg.currentStay case final stay?) await store.closeStay(stay, t);
+      await store.stopSession(t);
+    }
+
+    /// Parked on campus from 9:00 to 9:37, then recording is stopped.
+    Future<void> campusThenStopped() async {
+      final seg = await start(at(14, 9));
+      await record(seg, still(campus, at(14, 9), min * 37));
+      await stop(seg, at(14, 9, 37));
+    }
+
+    Future<(DateTime, int?)?> departure() async {
+      final d = await store.departure();
+      return d == null ? null : (d.at, d.from);
+    }
+
+    test('parked: it hasn’t', () async {
+      expect(await departure(), isNull, reason: 'nothing recorded yet');
+      final seg = await start(at(14, 9));
+      await record(seg, still(campus, at(14, 9), min * 37));
+      expect(await departure(), isNull);
+    });
+
+    test('a drive from the last stop: when it was last seen there', () async {
+      final seg = await start(at(14, 9));
+      final stay = still(campus, at(14, 9), min * 37);
+      final trip = drive(campus, home, stay.last.time);
+      await record(seg, [...stay, ...trip.take(12)]);
+      expect(await departure(), (at(14, 9, 37), 1));
+      await record(seg, [...trip.skip(12), ...still(home, after(trip), min * 10)]);
+      expect(await departure(), isNull, reason: 'parked at home');
+    });
+
+    test('recording stopped and started again without moving: it hasn’t', () async {
+      await campusThenStopped();
+      final seg = await start(at(14, 9, 38));
+      expect(await departure(), isNull, reason: 'no location yet');
+      await record(seg, still(campus, at(14, 9, 38), min * 3));
+      expect(await departure(), isNull);
+    });
+
+    test('nor when the phone closed SawAI and the driver started it again', () async {
+      await parkedThenKilled(store, campus, at(14, 9), at(14, 9, 35));
+      final seg = await start(at(14, 9, 38));
+      await record(seg, still(campus, at(14, 9, 38), min * 3));
+      expect(await departure(), isNull);
+    });
+
+    test('nor when Android stopped it properly and started it again', () async {
+      await campusThenStopped();
+      final seg = await start(at(14, 9, 38), bySystem: true);
+      await record(seg, still(campus, at(14, 9, 38), min * 3));
+      expect(await departure(), isNull);
+    });
+
+    test('nor when location was switched off and on', () async {
+      final seg = await start(at(14, 9));
+      await record(seg, still(campus, at(14, 9), min * 37));
+      await store.closeStay(seg.currentStay!, at(14, 9, 37));
+      await record(Segmenter(), still(campus, at(14, 9, 40), min * 3));
+      expect(await departure(), isNull);
+    });
+
+    test('driving off before the stop is confirmed again: from there, at that time', () async {
+      await campusThenStopped();
+      final seg = await start(at(14, 10));
+      final stay = still(campus, at(14, 10), min * 2);
+      await record(seg, [...stay, ...drive(campus, home, stay.last.time).take(12)]);
+      expect(await departure(), (at(14, 10, 2), 1), reason: 'not when recording stopped');
+    });
+
+    test('a drive under way when Android restarted the service goes on', () async {
+      final before = await start(at(14, 9));
+      final stay = still(campus, at(14, 9), min * 37);
+      final trip = drive(campus, home, stay.last.time);
+      await record(before, [...stay, ...trip.take(30)]);
+      final seg = await start(trip[36].time, bySystem: true);
+      expect(await departure(), (at(14, 9, 37), 1), reason: 'before its first location');
+      await record(seg, trip.sublist(36, 60));
+      expect(await departure(), (at(14, 9, 37), 1));
+    });
+
+    test('moved while recording was off: only a drive seen since counts', () async {
+      await campusThenStopped();
+      final seg = await start(at(14, 11));
+      final stay = still(home, at(14, 11), min * 2);
+      await record(seg, stay);
+      expect(await departure(), isNull, reason: 'parked at home, not confirmed yet');
+      await record(seg, drive(home, pharmacy, stay.last.time).take(12).toList());
+      expect(await departure(), (at(14, 11, 2), null), reason: 'it didn’t leave campus then');
+    });
+
+    test('a location that is wrong or too rough is not a drive', () async {
+      await campusThenStopped();
+      await start(at(14, 9, 38));
+      await store.addFix(wrong(at(14, 9, 39), Duration.zero).single, suspect: true);
+      await store.addFix(still(home, at(14, 9, 40), Duration.zero, acc: 900).single);
+      expect(await departure(), isNull);
+    });
+  });
+
   group('wrong locations', () {
     DateTime at(int d, int h, [int m = 0]) => DateTime(2026, 12, d, h, m);
     const min = Duration(minutes: 1);

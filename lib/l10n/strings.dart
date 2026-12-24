@@ -595,6 +595,32 @@ abstract final class S {
     'ما يحتفظ به SawAI على هذا الهاتف، وما يخرج منه.',
   );
   static const recordingLabel = Bi('Recording', 'التسجيل');
+  static const phoneUse = Bi('Phone use', 'استخدام الهاتف');
+  static const phoneUseTitle = Bi('Notice when I open a map', 'ملاحظة فتحي للخريطة');
+  static const phoneUseSub = Bi(
+    'Opening Google Maps or Waze while parked mostly means you’re about to leave. '
+        'SawAI sees only when, not what you look up, and doesn’t keep it.',
+    'فتح خرائط Google أو Waze وأنت متوقف يعني غالبًا أنك على وشك المغادرة. '
+        'يرى SawAI الوقت فقط، لا ما تبحث عنه، ولا يحتفظ به.',
+  );
+  static const phoneUseAskTitle = Bi('Android asks too', 'يطلب Android إذنًا أيضًا');
+  static const phoneUseAskBody = Bi(
+    'Android can only allow this for all apps at once, not just the two maps. '
+        'SawAI skips all the others. On the next screen, choose SawAI and allow it.',
+    'لا يتيح Android هذا الإذن إلا لكل التطبيقات معًا، لا لتطبيقَي الخرائط وحدهما. '
+        'يتجاهل SawAI كل التطبيقات الأخرى. في الشاشة التالية، اختر SawAI واسمح له.',
+  );
+  static const phoneUseDenied = Bi(
+    'Android hasn’t allowed it yet, so this isn’t working.',
+    'لم يسمح Android بذلك بعد، لذا لا يعمل هذا الخيار.',
+  );
+  static const phoneUseRestricted = Bi(
+    'Is the switch there greyed out? Open App info, tap the three dots at the top, then '
+        '“Allow restricted settings”.',
+    'هل الخيار هناك باهت؟ افتح معلومات التطبيق، واضغط النقاط الثلاث في الأعلى، ثم '
+        '«السماح بالإعدادات المحظورة».',
+  );
+  static const appInfo = Bi('App info', 'معلومات التطبيق');
   static const leftPhone = Bi('What left your phone', 'ما خرج من هاتفك');
   static const privateMode = Bi('Private mode', 'الوضع الخاص');
   static const privateModeSub = Bi(

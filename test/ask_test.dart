@@ -72,6 +72,7 @@ AskContext ctx(
   Schedule schedule = Schedule.none,
   LatLng? position,
   bool unsure = false,
+  bool moved = true,
 }) {
   final d = asOf(t, schedule: schedule);
   final learned = Learned.from(d, t);
@@ -85,6 +86,7 @@ AskContext ctx(
       estimates: const [],
       homeBy: homeBy,
       past: const [],
+      departure: moved ? lastDeparture(d) : null,
       unsure: unsure,
     ),
     learned: learned,
@@ -426,6 +428,10 @@ void main() {
       final lost = ctx(thursday, homeBy: 18 * 60, unsure: true);
       expect(ask('Why are you quiet?', lost).text, S.askUnsure);
       expect(ask('Will I be home by 6?', lost).text, S.askUnsure);
+      // Recording was turned off and on again at a stop: that isn't a drive.
+      final restarted = ctx(DateTime(2026, 12, 31, 16, 50), homeBy: 18 * 60, moved: false);
+      expect(ask('Why are you quiet?', restarted).text, S.askWaiting);
+      expect(ask('Will I be home by 6?', restarted).text, S.askWhereAreYou);
       expect(ask('What did you send?', ctx(thursday)).text, S.askNothingSent);
       expect(
         ask('What did you send?', ctx(thursday, sentToday: 2, sentTotal: 14)).text.en,

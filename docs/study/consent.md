@@ -30,6 +30,10 @@ phone. Final-year project, B.Eng. Software Engineering, Antonine University.
   campus) and your drives.
 - It also keeps your phone's battery level every 5 minutes while recording, to
   measure how much battery it uses.
+- **Notice when I open a map** (off unless you turn it on): while you are
+  parked, SawAI checks when Google Maps or Waze was last opened, to suggest a
+  stop at the right time. It ignores your other apps and doesn't save when you
+  opened the map.
 - I never receive your locations, place names or the times you drive.
 
 ### What leaves your phone
@@ -52,8 +56,9 @@ Like any website, these services also see your internet address.
 Only the **study report**, a file you see in full on your phone before you
 choose to share it. It holds counts, durations and battery use: how many days
 were recorded, how far off the drive-time estimates were, how many suggestions
-you got and what you answered, how fast answers came, and how much battery the
-phone used while recording. It has no locations, no place names and no times of day.
+you got and what you answered, how fast answers came, how much battery the phone
+used while recording, and which of SawAI's settings were on. It has no locations,
+no place names and no times of day.
 Your questions are in it only if you tick the box, and then only in the
 replaced form (P1, T1).
 
@@ -126,6 +131,9 @@ Researcher: _________________ Signature: ______________ Date: __________
   الخاصة بـ SawAI. ومنها يستنتج أماكنك (البيت، الجامعة) ورحلاتك.
 - ويحفظ أيضًا مستوى بطارية هاتفك كل 5 دقائق أثناء التسجيل، لقياس ما يستهلكه
   من البطارية.
+- **ملاحظة فتحي للخريطة** (متوقّفة ما لم تفعّلها): وأنت متوقّف، يتحقّق SawAI من
+  وقت آخر فتح لخرائط Google أو Waze، ليقترح التوقّف في الوقت المناسب. يتجاهل
+  تطبيقاتك الأخرى ولا يحفظ وقت فتح الخريطة.
 - لا أتلقّى أبدًا مواقعك ولا أسماء أماكنك ولا أوقات قيادتك.
 
 ### ما الذي يخرج من هاتفك
@@ -146,7 +154,7 @@ Researcher: _________________ Signature: ______________ Date: __________
 **تقرير الدراسة** فقط، وهو ملف تراه كاملًا على هاتفك قبل أن تقرّر إرساله.
 يحتوي على أعداد ومُدد واستهلاك البطارية: كم يومًا سُجّل، وكم أخطأت تقديرات مدة
 الرحلات، وكم اقتراحًا تلقّيت وبماذا أجبت، وسرعة الإجابات، وكم استهلك الهاتف من
-البطارية أثناء التسجيل. لا يحتوي على مواقع ولا أسماء أماكن ولا أوقات
+البطارية أثناء التسجيل، وأيّ إعدادات SawAI كانت مفعّلة. لا يحتوي على مواقع ولا أسماء أماكن ولا أوقات
 من اليوم. ولا تكون أسئلتك فيه إلا إذا اخترت ذلك، وبالصيغة المستبدلة فقط
 (P1، T1).
 

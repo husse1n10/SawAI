@@ -4,6 +4,7 @@ import '../learn/schedule.dart';
 import '../privacy/sent.dart';
 import '../stops/offers.dart';
 import '../suggest/views.dart';
+import '../trips/phone_use.dart';
 import '../trips/store.dart';
 import 'now.dart';
 import 'other_stop.dart';
@@ -53,6 +54,8 @@ class PrivacyView {
     this.downloads = false,
     this.hasServer = false,
     this.privateMode = false,
+    this.phoneUse = false,
+    this.phoneUseAccess = PhoneUseAccess.none,
   });
 
   static final empty = PrivacyView(
@@ -64,6 +67,11 @@ class PrivacyView {
   );
 
   final DaySummary today;
+
+  /// Opening a map while parked may count as leaving, and whether Android
+  /// lets SawAI see it.
+  final bool phoneUse;
+  final PhoneUseAccess phoneUseAccess;
 
   /// The latest requests that left the phone, newest first.
   final List<SentRecord> sent;

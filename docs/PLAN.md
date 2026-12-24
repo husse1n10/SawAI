@@ -81,10 +81,17 @@ Dates are targets, to be confirmed against the faculty's FYP calendar.
   - A suggestion is a notification of its own, with a sound and a pop-up. It
     used to replace the text of the recording notification, which Android keeps
     silent, so it was easy to miss in the few minutes it is good for. It comes
-    at most once a day for each stop, goes away when the driver leaves, answers
-    or runs out of time, and can be silenced by itself in Android's settings.
+    at most once a day for each stop (twice with phone use, below), goes away
+    when the driver leaves, answers or runs out of time, and can be silenced by
+    itself in Android's settings.
     A locked phone set to hide sensitive content shows only "SawAI has a
     suggestion", without the place or the time.
+  - Phone use (optional, Android only, off by default): opening Google Maps or
+    Waze while parked counts as leaving now, for the closest expected drive up
+    to 3 hours away. SawAI reads only when a map was last opened and doesn't
+    keep it. In a simulation, days with an unusual departure get the right time
+    in about half the cases instead of almost never. Rules, simulation and
+    limits in [phone-use.md](phone-use.md).
   - The stop must be a usual short stop on that weekday on the way to the
     usual next place. Not today if it was already suggested, already visited,
     or turned off by the user.
