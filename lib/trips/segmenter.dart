@@ -38,7 +38,8 @@ class Trip {
   final double maxSpeed;
   final TripMode mode;
 
-  /// Null for the first trip after recording starts away from any stay.
+  /// Null, or a stay that wasn't stored, for the first trip after recording
+  /// starts away from any place SawAI knows.
   final Stay? from;
   final Stay to;
 }
@@ -56,6 +57,17 @@ class StayStarted extends SegmentEvent {
 class StayEnded extends SegmentEvent {
   StayEnded(this.stay);
   final Stay stay;
+}
+
+/// The phone left where it was when recording began, before that could be
+/// confirmed as a stay. Whether it was at a place at all is for the store to
+/// say: it knows them.
+class StartLeft extends SegmentEvent {
+  StartLeft(this.stay, {required this.still});
+  final Stay stay;
+
+  /// It wasn't on the road yet at the first location.
+  final bool still;
 }
 
 /// A trip finished: it ends where the next stay begins. Always emitted right
@@ -151,6 +163,14 @@ class Segmenter {
   /// The stay it was at before a step nobody saw, if any.
   Stay? _unseenFrom;
 
+  /// Nothing is known about before the candidate: recording just began, or
+  /// started over.
+  bool _fresh = true;
+  bool _beganStill = false;
+
+  /// Went on after a restart, without a location since.
+  bool _waiting = false;
+
   /// True while the phone is at a confirmed stay.
   bool get isStill => _stay != null;
 
@@ -162,9 +182,20 @@ class Segmenter {
   /// The last location believed.
   Fix? get lastSeen => _trust?.lastSeen;
 
+  /// Goes on where an earlier one was cut off: at [stay], if it was at one,
+  /// with the [believed] locations since. Returns what happened, in order.
+  List<SegmentEvent> goOn(Stay? stay, Iterable<Fix> believed) {
+    if (stay != null) _resume(stay, stay.arrive);
+    _waiting = true;
+    return [
+      for (final f in believed) ...[..._afterGap(f), ..._feed(f)],
+    ];
+  }
+
   /// Feeds one fix. Returns what happened, in order.
   List<SegmentEvent> add(Fix f) {
     if (f.accuracy > maxAccuracyM) return const [];
+    _waiting = false;
     final trust = _trust;
     if (trust == null) return _feed(f);
     switch (trust.check(f, parked: isStill)) {
@@ -214,6 +245,7 @@ class Segmenter {
     _cLat = _cLng = _cStart = _cLast = _tripStart = _prev = null;
     _cCount = 0;
     _tripDist = _tripMaxSpeed = _distBeforeCandidate = 0;
+    _fresh = true;
     return [if (s != null) StayEnded(s)];
   }
 
@@ -224,6 +256,7 @@ class Segmenter {
     _cCount = 20; // Enough to keep the centre where it was.
     _cStart = s.arrive;
     _cLast = seen;
+    _fresh = false;
   }
 
   bool _inside(Fix f) => _cLat != null && distanceM(_cLat!, _cLng!, f.lat, f.lng) <= stayRadiusM;
@@ -253,7 +286,16 @@ class Segmenter {
       _tripStart = s.leave;
       _tripDist = 0;
       _tripMaxSpeed = 0;
+    } else if (_fresh && prev != null) {
+      final s = Stay(arrive: _cStart!, lat: _cLat!, lng: _cLng!, leave: _cLast);
+      _lastStay = s;
+      events.add(StartLeft(s, still: _beganStill));
+      _tripStart = s.leave;
+      _tripDist = 0;
+      _tripMaxSpeed = 0;
+      _fresh = false;
     }
+    if (_fresh) _beganStill = f.speed < _onTheRoad;
     _tripStart ??= f.time;
     if (prev != null) _travel(prev, f);
     _distBeforeCandidate = _tripDist;
@@ -277,7 +319,7 @@ class Segmenter {
   /// Call every minute or so: confirms a stay when fixes stop arriving
   /// (indoors, or the OS throttling GPS while the phone is still).
   List<SegmentEvent> tick(DateTime now) {
-    if (_stay != null || _cStart == null || unsureSince != null) return const [];
+    if (_stay != null || _cStart == null || unsureSince != null || _waiting) return const [];
     // Only if the last good fix is recent enough to trust.
     final silence = now.difference(_cLast!);
     if (silence > const Duration(minutes: 15)) return const [];
@@ -313,6 +355,7 @@ class Segmenter {
     _distBeforeCandidate = 0;
     _stay = stay;
     _lastStay = stay;
+    _fresh = false;
     return events;
   }
 }
