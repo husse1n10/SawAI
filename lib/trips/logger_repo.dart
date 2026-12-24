@@ -36,6 +36,8 @@ import '../suggest/replay.dart';
 import '../suggest/views.dart';
 import '../voice/voice.dart';
 import 'logger_service.dart';
+import 'phone_use.dart' as usage;
+import 'phone_use.dart' show PhoneUseAccess;
 import 'recording_guard.dart' as guard;
 import 'store.dart';
 
@@ -228,6 +230,7 @@ class LoggerRepo {
         'askOnline': await askOnline(),
         'downloads': await downloadsOn(),
         'privateMode': await privateMode(),
+        'phoneUse': await phoneUse() && await phoneUseAccess() == PhoneUseAccess.allowed,
         'readAloud': await readAloud(),
       },
     );
@@ -288,6 +291,20 @@ class LoggerRepo {
 
   Future<void> setPrivateMode(bool on) =>
       FlutterForegroundTask.saveData(key: privateModeKey, value: on);
+
+  /// Opening a map while parked may count as leaving now. Off until the user
+  /// turns it on, and it takes Android's permission too ([phoneUseAccess]).
+  Future<bool> phoneUse() async =>
+      await FlutterForegroundTask.getData<bool>(key: LoggerMsg.phoneUseKey) ?? false;
+
+  Future<void> setPhoneUse(bool on) async {
+    await FlutterForegroundTask.saveData(key: LoggerMsg.phoneUseKey, value: on);
+    if (await isRunning()) LoggerControl.phoneUseChanged();
+  }
+
+  Future<PhoneUseAccess> phoneUseAccess() => usage.phoneUseAccess();
+
+  Future<void> openPhoneUseSettings() => usage.openPhoneUseSettings();
 
   /// Off until the user turns it on.
   Future<bool> askOnline() async =>
@@ -390,6 +407,8 @@ class LoggerRepo {
       downloads: await downloadsOn(),
       hasServer: hasServer,
       privateMode: await privateMode(),
+      phoneUse: await phoneUse(),
+      phoneUseAccess: await phoneUseAccess(),
     );
   }
 

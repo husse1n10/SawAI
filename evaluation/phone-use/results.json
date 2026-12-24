@@ -1,0 +1,71 @@
+{
+ "simulated": true,
+ "drivers": 120,
+ "firstDriver": 1,
+ "weeksCounted": 5,
+ "versions": {
+  "without": {
+   "usual": {
+    "days": 790,
+    "told": 735,
+    "rightTime": 612
+   },
+   "earlier": {
+    "days": 128,
+    "told": 7,
+    "rightTime": 1
+   },
+   "later": {
+    "days": 124,
+    "told": 112,
+    "rightTime": 0
+   },
+   "notifications": 980,
+   "onDaysWithoutTheStop": 126,
+   "secondInADay": 0,
+   "onlyLooking": 0
+  },
+  "onceADay": {
+   "usual": {
+    "days": 790,
+    "told": 735,
+    "rightTime": 581
+   },
+   "earlier": {
+    "days": 128,
+    "told": 73,
+    "rightTime": 62
+   },
+   "later": {
+    "days": 124,
+    "told": 112,
+    "rightTime": 0
+   },
+   "notifications": 1056,
+   "onDaysWithoutTheStop": 136,
+   "secondInADay": 0,
+   "onlyLooking": 54
+  },
+  "onceMore": {
+   "usual": {
+    "days": 790,
+    "told": 748,
+    "rightTime": 632
+   },
+   "earlier": {
+    "days": 128,
+    "told": 73,
+    "rightTime": 65
+   },
+   "later": {
+    "days": 124,
+    "told": 113,
+    "rightTime": 56
+   },
+   "notifications": 1184,
+   "onDaysWithoutTheStop": 154,
+   "secondInADay": 110,
+   "onlyLooking": 56
+  }
+ }
+}

@@ -12,10 +12,12 @@ import '../privacy/gate.dart';
 import '../study/battery.dart';
 import '../suggest/context.dart';
 import '../suggest/engine.dart';
+import '../suggest/leaving.dart';
 import '../suggest/need.dart';
 import '../suggest/record.dart';
 import 'battery_reader.dart';
 import 'geo.dart';
+import 'phone_use.dart';
 import 'recording_guard.dart';
 import 'segmenter.dart';
 import 'store.dart';
@@ -61,6 +63,12 @@ abstract final class LoggerMsg {
 
   /// Saved setting: true when student offers count for this driver.
   static const studentKey = 'student';
+
+  /// Saved setting: true when opening a map while parked may count as leaving.
+  static const phoneUseKey = 'phone_use';
+
+  /// UI → service: [phoneUseKey] was changed.
+  static const phoneUseChanged = 'phone_use_changed';
 
   /// The participant code in study mode (P01 …), absent otherwise.
   static const studyKey = 'study_code';
@@ -117,6 +125,8 @@ abstract final class LoggerControl {
 
   static void reset() => FlutterForegroundTask.sendDataToTask(LoggerMsg.reset);
 
+  static void phoneUseChanged() => FlutterForegroundTask.sendDataToTask(LoggerMsg.phoneUseChanged);
+
   static void suggestionHandled() =>
       FlutterForegroundTask.sendDataToTask(LoggerMsg.suggestionHandled);
 }
@@ -142,6 +152,13 @@ class LoggerTaskHandler extends TaskHandler {
   DateTime? _lastCheck;
   bool _checking = false;
   int? _shownSuggestion;
+
+  // Optional: notices a map being opened while parked (docs/phone-use.md).
+  // Null while the driver hasn't turned it on.
+  static const _lookEvery = Duration(seconds: 15);
+  Timer? _look;
+  final _leaving = LeavingWatch();
+  DateTime? _parkedSince;
 
   // The phone's location is switched off: nothing can be recorded.
   bool _locationOff = false;
@@ -190,12 +207,36 @@ class LoggerTaskHandler extends TaskHandler {
     await Future<void>.delayed(const Duration(seconds: 2));
     _subscribe(still: false);
     _sendState();
+    await _watchPhoneUse();
+  }
+
+  /// Starts or stops looking for a map being opened, as the driver chose.
+  Future<void> _watchPhoneUse() async {
+    final on = await FlutterForegroundTask.getData<bool>(key: LoggerMsg.phoneUseKey) ?? false;
+    _look?.cancel();
+    _look = on ? Timer.periodic(_lookEvery, (_) => unawaited(_lookForMap())) : null;
+  }
+
+  Future<void> _lookForMap() async {
+    final parked = _parkedSince;
+    if (parked == null || _checking) return;
+    final opened = await lastMapOpened();
+    if (_checking || _look == null) return;
+    final now = DateTime.now();
+    if (_leaving.leaving(opened: opened, parkedSince: parked, now: now)) {
+      _maybeSuggest(now, leaving: true);
+    }
   }
 
   /// High accuracy throughout (balanced fixes are too coarse to notice
   /// leaving a stop), but far less often while the phone is still.
   void _subscribe({required bool still}) {
     _sub?.cancel();
+    if (!still) {
+      _parkedSince = null;
+    } else {
+      _parkedSince ??= DateTime.now();
+    }
     _subscribedStill = still;
     _subscribedAt = DateTime.now();
     _first = true;
@@ -377,23 +418,24 @@ class LoggerTaskHandler extends TaskHandler {
     );
   }
 
-  /// Suggestions are only ever made while parked.
-  void _maybeSuggest(DateTime now) {
+  /// Suggestions are only ever made while parked. [leaving]: the driver just
+  /// opened a map, so there is no time to wait for the next check.
+  void _maybeSuggest(DateTime now, {bool leaving = false}) {
     final stayId = _seg.currentStay?.id;
     if (!_seg.isStill || stayId == null || _checking) return;
     if (_seg.unsureSince != null) return; // It may have left long ago.
     final last = _lastCheck;
-    if (last != null && now.difference(last) < _checkEvery) return;
+    if (!leaving && last != null && now.difference(last) < _checkEvery) return;
     _lastCheck = now;
     _checking = true;
     unawaited(
-      _checkSuggestion(stayId, now)
+      _checkSuggestion(stayId, now, leaving: leaving)
           .catchError((Object e) => debugPrint('SawAI suggestions: $e'))
           .whenComplete(() => _checking = false),
     );
   }
 
-  Future<void> _checkSuggestion(int stayId, DateTime now) async {
+  Future<void> _checkSuggestion(int stayId, DateTime now, {required bool leaving}) async {
     final store = _store;
     if (store == null) return;
     if (!(await FlutterForegroundTask.getData<bool>(key: LoggerMsg.suggestKey) ?? true)) return;
@@ -412,6 +454,7 @@ class LoggerTaskHandler extends TaskHandler {
         estimates: estimates,
         homeBy: await FlutterForegroundTask.getData<int>(key: LoggerMsg.homeByKey),
         past: past,
+        leaving: leaving,
       ),
     );
     final (s, held) = switch (decision) {
@@ -458,6 +501,10 @@ class LoggerTaskHandler extends TaskHandler {
       if (_shownSuggestion != null) _updateNotification();
       return;
     }
+    if (data == LoggerMsg.phoneUseChanged) {
+      unawaited(_watchPhoneUse());
+      return;
+    }
     if (data == LoggerMsg.reset) {
       _enqueue(() {
         _seg = Segmenter();
@@ -472,6 +519,7 @@ class LoggerTaskHandler extends TaskHandler {
   @override
   Future<void> onDestroy(DateTime timestamp, bool isTimeout) async {
     await _sub?.cancel();
+    _look?.cancel();
     onSuggestionAnswer(null);
     await hideSuggestionNotice();
     await _queue;

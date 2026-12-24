@@ -36,6 +36,7 @@ import 'package:sawai/suggest/replay.dart';
 import 'package:sawai/suggest/views.dart';
 import 'package:sawai/theme/app_theme.dart';
 import 'package:sawai/trips/logger_repo.dart';
+import 'package:sawai/trips/phone_use.dart';
 import 'package:sawai/trips/segmenter.dart';
 import 'package:sawai/trips/store.dart';
 import 'package:sawai/widgets/common.dart';
@@ -175,6 +176,22 @@ class FakeRepo extends LoggerRepo {
   @override
   Future<void> setStudent(bool on) async => studentFlag = on;
 
+  bool phoneUseFlag = false;
+  PhoneUseAccess access = PhoneUseAccess.denied;
+  int usageSettings = 0, appSettings = 0;
+
+  @override
+  Future<PhoneUseAccess> phoneUseAccess() async => access;
+
+  @override
+  Future<void> setPhoneUse(bool on) async => phoneUseFlag = on;
+
+  @override
+  Future<void> openPhoneUseSettings() async => usageSettings++;
+
+  @override
+  Future<void> openAppSettings() async => appSettings++;
+
   bool privateFlag = false;
 
   @override
@@ -194,6 +211,8 @@ class FakeRepo extends LoggerRepo {
     downloads: downloads,
     hasServer: server,
     privateMode: privateFlag,
+    phoneUse: phoneUseFlag,
+    phoneUseAccess: access,
   );
 
   @override
@@ -1204,6 +1223,7 @@ void main() {
     Future<void> toggle() async {
       final s = find.byWidgetPredicate((w) => w is AppSwitch && w.semanticLabel == 'Private mode');
       await tester.ensureVisible(s);
+      await tester.pumpAndSettle();
       await tester.tap(s);
       await tester.pumpAndSettle();
     }
@@ -1226,6 +1246,80 @@ void main() {
     expect(of('Compare with online maps').value, isTrue);
     expect(of('Download offers and places').value, isTrue);
     expect(tester.takeException(), isNull);
+  });
+
+  group('Phone use, in Privacy', () {
+    final toggle = find.byWidgetPredicate(
+      (w) => w is AppSwitch && w.semanticLabel == 'Notice when I open a map',
+    );
+    const denied = 'Android hasn’t allowed it yet, so this isn’t working.';
+    Future<void> tap(WidgetTester tester, Finder f) async {
+      await tester.ensureVisible(f);
+      await tester.pumpAndSettle();
+      await tester.tap(f);
+      await tester.pumpAndSettle();
+    }
+
+    /// Back from Android's settings.
+    Future<void> comeBack(WidgetTester tester) async {
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('off at first; says what Android will show, then opens it', (tester) async {
+      final repo = FakeRepo(items: day);
+      await pump(tester, 'en', repo);
+      await tab(tester, 'Privacy');
+      expect(tester.widget<AppSwitch>(toggle).value, isFalse);
+      expect(find.text(denied), findsNothing);
+
+      await tap(tester, toggle);
+      expect(find.textContaining('all apps at once'), findsOneWidget);
+      await tap(tester, find.text('Cancel'));
+      expect((repo.phoneUseFlag, repo.usageSettings), (false, 0));
+
+      await tap(tester, toggle);
+      await tap(tester, find.text('Open Settings'));
+      expect((repo.phoneUseFlag, repo.usageSettings), (true, 1));
+
+      // Came back without allowing it.
+      await comeBack(tester);
+      expect(find.text(denied), findsOneWidget);
+      await tap(tester, find.text('App info'));
+      expect(repo.appSettings, 1);
+      await tap(tester, find.text('Open Settings'));
+      expect(repo.usageSettings, 2);
+
+      // Allowed now.
+      repo.access = PhoneUseAccess.allowed;
+      await comeBack(tester);
+      expect(find.text(denied), findsNothing);
+      expect(tester.widget<AppSwitch>(toggle).value, isTrue);
+
+      await tap(tester, toggle);
+      expect(repo.phoneUseFlag, isFalse);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('allowed already: one tap', (tester) async {
+      final repo = FakeRepo(items: day)..access = PhoneUseAccess.allowed;
+      await pump(tester, 'ar', repo);
+      await tab(tester, 'الخصوصية');
+      final s = find.byWidgetPredicate(
+        (w) => w is AppSwitch && w.semanticLabel == 'ملاحظة فتحي للخريطة',
+      );
+      await tap(tester, s);
+      expect((repo.phoneUseFlag, repo.usageSettings), (true, 0));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('not on iPhones', (tester) async {
+      await pump(tester, 'en', FakeRepo(items: day)..access = PhoneUseAccess.none);
+      await tab(tester, 'Privacy');
+      expect(find.text('Phone use'), findsNothing);
+      expect(toggle, findsNothing);
+    });
   });
 
   testWidgets('In private mode, Offers doesn’t offer to download', (tester) async {

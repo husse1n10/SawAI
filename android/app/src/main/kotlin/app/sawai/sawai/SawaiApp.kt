@@ -22,6 +22,7 @@ class SawaiApp : Application() {
         FlutterForegroundTaskPlugin.addTaskLifecycleListener(BatteryChannel(this))
         FlutterForegroundTaskPlugin.addTaskLifecycleListener(RecordingChannel(this))
         FlutterForegroundTaskPlugin.addTaskLifecycleListener(SuggestionChannel(this))
+        FlutterForegroundTaskPlugin.addTaskLifecycleListener(UsageChannel(this))
     }
 }
 
@@ -80,6 +81,19 @@ private class SuggestionChannel(private val context: Context) :
     override fun onTaskStart(starter: FlutterForegroundTaskStarter) {}
     override fun onTaskRepeatEvent() {}
     override fun onTaskDestroy() {}
+}
+
+/** "sawai/usage" for the service: see [PhoneUse]. */
+private class UsageChannel(private val context: Context) : FlutterForegroundTaskLifecycleListener {
+    override fun onEngineCreate(flutterEngine: FlutterEngine?) {
+        val messenger = flutterEngine?.dartExecutor?.binaryMessenger ?: return
+        PhoneUse.listen(messenger, context)
+    }
+
+    override fun onTaskStart(starter: FlutterForegroundTaskStarter) {}
+    override fun onTaskRepeatEvent() {}
+    override fun onTaskDestroy() {}
+    override fun onEngineWillDestroy() {}
 }
 
 /** "sawai/recording" for the service: what [RecordingGuard] needs to know. */

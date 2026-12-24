@@ -7,6 +7,8 @@ import '../privacy/sent.dart';
 import '../stops/poi.dart';
 import '../theme/app_theme.dart';
 import '../trips/logger_repo.dart';
+import '../trips/phone_use.dart';
+import '../widgets/buttons.dart';
 import '../widgets/common.dart';
 import 'parts.dart';
 
@@ -71,6 +73,36 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
     await widget.repo.setPrivateMode(on);
     widget.onChanged();
     await _load();
+  }
+
+  Future<void> _setPhoneUse(bool on) async {
+    final ask = on && _v.phoneUseAccess != PhoneUseAccess.allowed;
+    if (ask && !await _explainPhoneUse()) return;
+    await widget.repo.setPhoneUse(on);
+    if (ask) await widget.repo.openPhoneUseSettings();
+    await _load();
+  }
+
+  /// Android's permission is wider than what SawAI uses, so say so first.
+  Future<bool> _explainPhoneUse() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(context.tr(S.phoneUseAskTitle)),
+        content: Text(context.tr(S.phoneUseAskBody)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(context.tr(S.cancel)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(context.tr(S.openSettings)),
+          ),
+        ],
+      ),
+    );
+    return ok == true;
   }
 
   Future<void> _setAskOnline(bool on) async {
@@ -158,6 +190,29 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
                     if (live.problem case final p?) ...[
                       const SizedBox(height: Gap.s),
                       ProblemNote(problem: p, onOpen: widget.onFix),
+                    ],
+                    // iPhones don't say.
+                    if (_v.phoneUseAccess != PhoneUseAccess.none) ...[
+                      const SizedBox(height: Gap.xxl),
+                      SectionLabel(context.tr(S.phoneUse)),
+                      ListGroup(
+                        children: [
+                          ListRow(
+                            title: context.tr(S.phoneUseTitle),
+                            subtitle: context.tr(S.phoneUseSub),
+                            trailing: AppSwitch(
+                              value: _v.phoneUse,
+                              onChanged: _setPhoneUse,
+                              semanticLabel: context.tr(S.phoneUseTitle),
+                            ),
+                            chevron: false,
+                          ),
+                        ],
+                      ),
+                      if (_v.phoneUse && _v.phoneUseAccess == PhoneUseAccess.denied) ...[
+                        const SizedBox(height: Gap.s),
+                        _PhoneUseDenied(repo: widget.repo),
+                      ],
                     ],
                     const SizedBox(height: Gap.xxl),
                     SectionLabel(context.tr(S.leftPhone)),
@@ -256,6 +311,38 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Turned on here, but not in Android's settings.
+class _PhoneUseDenied extends StatelessWidget {
+  const _PhoneUseDenied({required this.repo});
+
+  final LoggerRepo repo;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          context.tr(S.phoneUseDenied),
+          style: AppText.of(context, 15, color: AppColors.amberInk),
+        ),
+        LinkButton(
+          label: context.tr(S.openSettings),
+          color: AppColors.ink,
+          onPressed: repo.openPhoneUseSettings,
+        ),
+        // Android 15 locks it for apps that didn't come from a store.
+        Text(context.tr(S.phoneUseRestricted), style: context.tSmall),
+        LinkButton(
+          label: context.tr(S.appInfo),
+          color: AppColors.ink,
+          onPressed: repo.openAppSettings,
+        ),
+      ],
     );
   }
 }

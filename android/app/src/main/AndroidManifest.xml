@@ -1,4 +1,5 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <!-- Online drive-time estimates, only when the user turns them on. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Trip recording. Location is only read while the recording service
@@ -12,6 +13,11 @@
     <!-- To say that recording stopped when the phone restarted. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- Optional: to notice a map being opened while parked (PhoneUse.kt). Only
+         the driver can allow it, in Android's settings. -->
+    <uses-permission
+        android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
 
     <application
         android:label="SawAI"
