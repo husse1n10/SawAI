@@ -196,10 +196,7 @@ class LoggerTaskHandler extends TaskHandler {
     onSuggestionAnswer(_onAnswer);
     // Brought back by Android: the phone is still about where it was. When the
     // driver starts recording, what the phone says now goes.
-    if (starter == TaskStarter.system) {
-      final last = await _store!.lastSeen();
-      if (last != null && last.time.isBefore(DateTime.now())) _seg = Segmenter(lastSeen: last);
-    }
+    if (starter == TaskStarter.system) _seg = await _store!.goOn(DateTime.now());
     await _store!.startSession(DateTime.now(), bySystem: starter == TaskStarter.system);
     await _sampleBattery(DateTime.now());
     // Geolocator binds its helper service asynchronously in this engine;
@@ -296,7 +293,7 @@ class LoggerTaskHandler extends TaskHandler {
     final leftStay = [
       for (final e in events)
         // Not one that ended while locations were missing or wrong.
-        if (e case StayEnded(:final stay)
+        if (e case StayEnded(:final stay) || StartLeft(:final stay)
             when DateTime.now().difference(stay.leave!) < Segmenter.longGap)
           stay.id,
     ].nonNulls.firstOrNull;
@@ -358,7 +355,7 @@ class LoggerTaskHandler extends TaskHandler {
   }
 
   /// When the phone was last known to be where it is recorded.
-  DateTime? get _lastSeenAt => _seg.unsureSince ?? _lastFixAt;
+  DateTime? get _lastSeenAt => _seg.unsureSince ?? _lastFixAt ?? _seg.lastSeen?.time;
 
   /// Notices location being switched off, says so, and starts over when it is
   /// back. Without this the silence would become a stop that never happened,
@@ -423,7 +420,8 @@ class LoggerTaskHandler extends TaskHandler {
   void _maybeSuggest(DateTime now, {bool leaving = false}) {
     final stayId = _seg.currentStay?.id;
     if (!_seg.isStill || stayId == null || _checking) return;
-    if (_seg.unsureSince != null) return; // It may have left long ago.
+    // It may have left long ago.
+    if (_seg.unsureSince != null || _lastFixAt == null) return;
     final last = _lastCheck;
     if (!leaving && last != null && now.difference(last) < _checkEvery) return;
     _lastCheck = now;

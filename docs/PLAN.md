@@ -48,7 +48,13 @@ Dates are targets, to be confirmed against the faculty's FYP calendar.
   - When the phone closes SawAI without warning (a dead battery, a restart, an
     update), the stop it was in ends when it was last seen there. Left open, it
     would count until today: one short stop at campus could become "home".
-    If Android brings SawAI back by itself at the same place, the stop goes on.
+    If Android brings SawAI back by itself, it goes on with the stop or drive it
+    was in, from what was recorded: a drive keeps its start and its origin.
+  - A stop is confirmed after 4 minutes. When the driver starts recording and
+    leaves sooner, the drive still starts from there if it is a place SawAI
+    knows. Already driving at the first location, it may just be passing by, so
+    then only the place it was last at counts. Somewhere new, the origin stays
+    unknown and the drive isn't used for routines.
   - GPS is disturbed in the region, and phones are shown at Beirut airport. A
     location no car could have reached is not believed, nor what follows from
     it, until the phone is back or drives around at the new place. Nothing is

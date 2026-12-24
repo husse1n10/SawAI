@@ -340,6 +340,55 @@ class TripStore {
     'suspect': suspect ? 1 : 0,
   }, conflictAlgorithm: ConflictAlgorithm.ignore);
 
+  /// For after Android closed SawAI and started it again: goes on with the
+  /// stop or drive the phone was in, from what was recorded.
+  Future<Segmenter> goOn(DateTime now) async {
+    final last = await lastSeen();
+    // The clock was set back: nothing would come after what was recorded.
+    if (last != null && !last.time.isBefore(now)) return Segmenter();
+    final began = await _began();
+    final rows = await _db.query('stays', orderBy: 'arrive DESC', limit: 1);
+    final row = rows.firstOrNull;
+    final arrive = row?['arrive'] as int?, leave = row?['leave'] as int?;
+    // One from an earlier recording: nobody saw how the phone got from there
+    // to where this one began.
+    final stay = row == null || (leave != null && leave < began)
+        ? null
+        : (Stay(
+            arrive: DateTime.fromMillisecondsSinceEpoch(arrive!),
+            lat: row['lat']! as double,
+            lng: row['lng']! as double,
+          )..id = row['id']! as int);
+    final seg = Segmenter(lastSeen: last);
+    final events = seg.goOn(
+      stay,
+      await _believed(stay == null ? began : math.max(began, leave ?? arrive!)),
+    );
+    // The recording was ended properly while parked there. That stop goes on
+    // once the phone turns out to be there still.
+    if (leave != null && stay != null && seg.currentStay == stay) return Segmenter(lastSeen: last);
+    await apply(events);
+    return seg;
+  }
+
+  /// When the driver started recording. Android starting it again goes on with
+  /// the same recording.
+  Future<int> _began() async {
+    final r = await _db.rawQuery('SELECT MAX(start) AS began FROM sessions WHERE by_system = 0');
+    return r.single['began'] as int? ?? 0;
+  }
+
+  /// The usable locations since [ms], oldest first.
+  Future<List<Fix>> _believed(int ms) async => [
+    for (final r in await _db.query(
+      'fixes',
+      where: 't >= ? AND suspect = 0 AND acc <= ?',
+      whereArgs: [ms, Segmenter.usableM],
+      orderBy: 't',
+    ))
+      Fix.fromRow(r),
+  ];
+
   /// Checks a fix, stores it, and saves what [seg] made of it.
   Future<List<SegmentEvent>> record(Segmenter seg, Fix f) async {
     final events = seg.add(f);
@@ -356,30 +405,56 @@ class TripStore {
   /// splitting one visit in two. Otherwise nothing before it stays open.
   Future<int> openStay(Stay s, {required bool mergeIfClose}) async {
     if (mergeIfClose) {
-      final last = await _db.query('stays', orderBy: 'id DESC', limit: 1);
-      if (last.isNotEmpty) {
-        final r = last.single;
-        final leave = r['leave'] as int?;
-        final near = _near(r['lat']! as double, r['lng']! as double, s.lat, s.lng);
-        final recent =
-            leave == null ||
-            s.arrive.millisecondsSinceEpoch - leave <= const Duration(minutes: 30).inMilliseconds;
-        if (near && recent) {
-          final id = r['id']! as int;
-          await _db.update('stays', {'leave': null}, where: 'id = ?', whereArgs: [id]);
-          return id;
-        }
+      final last = await _lastStay();
+      if (last != null && _continues(last, s)) {
+        final id = last['id']! as int;
+        await _db.update('stays', {'leave': null}, where: 'id = ?', whereArgs: [id]);
+        return id;
       }
     }
     await closeOpenStays(before: s.arrive);
-    return _db.insert('stays', {
-      'arrive': s.arrive.millisecondsSinceEpoch,
-      'leave': s.leave?.millisecondsSinceEpoch,
-      'lat': s.lat,
-      'lng': s.lng,
-      'place_id': await _assignPlace(_db, s.lat, s.lng),
-    });
+    return _addStay(s, await _assignPlace(_db, s.lat, s.lng));
   }
+
+  /// Stores where the phone was when recording began, if that is a place SawAI
+  /// knows, and returns its id. The phone left before it could be confirmed as
+  /// a stay, so nothing new is learned from it, but the drive starts there.
+  ///
+  /// Already on the road at the first location ([still] is false), it may just
+  /// be passing by. Then only the place it was last at counts.
+  Future<int?> leaveStart(Stay s, {required bool still}) async {
+    final last = await _lastStay();
+    if (last != null && _continues(last, s)) {
+      final id = last['id']! as int;
+      await closeStay(s..id = id, s.leave!);
+      return id;
+    }
+    final places = [for (final r in await _db.query('places')) _placeFrom(r)];
+    final place = nearestPlace(places, s.lat, s.lng)?.id;
+    if (place == null || !still && last?['place_id'] != place) return null;
+    await closeOpenStays(before: s.arrive);
+    await _db.rawUpdate('UPDATE places SET visits = visits + 1 WHERE id = ?', [place]);
+    return _addStay(s, place);
+  }
+
+  Future<Map<String, Object?>?> _lastStay() async =>
+      (await _db.query('stays', orderBy: 'id DESC', limit: 1)).firstOrNull;
+
+  /// Whether [s] is the same visit as the stored stay [last].
+  static bool _continues(Map<String, Object?> last, Stay s) {
+    final leave = last['leave'] as int?;
+    return _near(last['lat']! as double, last['lng']! as double, s.lat, s.lng) &&
+        (leave == null ||
+            s.arrive.millisecondsSinceEpoch - leave <= const Duration(minutes: 30).inMilliseconds);
+  }
+
+  Future<int> _addStay(Stay s, int place) => _db.insert('stays', {
+    'arrive': s.arrive.millisecondsSinceEpoch,
+    'leave': s.leave?.millisecondsSinceEpoch,
+    'lat': s.lat,
+    'lng': s.lng,
+    'place_id': place,
+  });
 
   /// Close enough to be the same place.
   static bool _near(double lat1, double lng1, double lat2, double lng2) =>
@@ -413,6 +488,8 @@ class TripStore {
           stay.id = await openStay(stay, mergeIfClose: !hasTrip);
         case StayEnded(:final stay):
           await closeStay(stay, stay.leave ?? DateTime.now());
+        case StartLeft(:final stay, :final still):
+          stay.id = await leaveStart(stay, still: still);
         case TripEnded(:final trip):
           await addTrip(trip);
         case NeverLeft():
@@ -808,21 +885,10 @@ class TripStore {
     if (stays.isEmpty || stays.single['leave'] == null) return null;
     final stay = stays.single;
     final ended = stay['leave']! as int;
-    // When the driver started recording. Android restarting it goes on with
-    // the same recording.
-    final sessions = await _db.rawQuery(
-      'SELECT MAX(start) AS began FROM sessions WHERE by_system = 0',
-    );
-    final began = sessions.single['began'] as int? ?? 0;
-    final rows = await _db.query(
-      'fixes',
-      where: 't >= ? AND suspect = 0 AND acc <= ?',
-      whereArgs: [math.max(ended, began), Segmenter.usableM],
-      orderBy: 't',
-    );
-    if (rows.isEmpty) return null;
+    final began = await _began();
+    final fixes = await _believed(math.max(ended, began));
+    if (fixes.isEmpty) return null;
 
-    final fixes = [for (final r in rows) Fix.fromRow(r)];
     var lat = stay['lat']! as double, lng = stay['lng']! as double;
     var from = stay['place_id'] as int?;
     // Moved while recording was off: it may be parked where it is now.
