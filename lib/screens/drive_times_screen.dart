@@ -5,6 +5,7 @@ import '../drive/route_time.dart';
 import '../l10n/strings.dart';
 import '../learn/learned.dart';
 import '../learn/routines.dart';
+import '../privacy/log.dart';
 import '../theme/app_theme.dart';
 import '../trips/logger_repo.dart';
 import '../widgets/common.dart';
@@ -42,7 +43,7 @@ class _DriveTimesScreenState extends State<DriveTimesScreen> {
     try {
       if (await widget.repo.fetchEstimates() > 0) await _load();
     } on Object catch (e) {
-      debugPrint('SawAI drive times: $e');
+      logProblem('drive times', e);
     } finally {
       if (mounted) setState(() => _checking = false);
     }

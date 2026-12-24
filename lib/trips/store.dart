@@ -13,12 +13,14 @@ import 'package:sqflite_sqlcipher/sqflite.dart';
 
 import '../drive/compare.dart';
 import '../drive/route_time.dart';
+import '../home/driving.dart';
 import '../learn/learned.dart';
 import '../learn/places.dart';
 import '../learn/routines.dart';
 import '../learn/schedule.dart';
 import '../learn/shop_habits.dart';
 import '../privacy/sent.dart';
+import '../privacy/shared_files.dart';
 import '../stops/corridor.dart';
 import '../stops/offers.dart';
 import '../stops/pick.dart';
@@ -1059,6 +1061,18 @@ class TripStore {
     return null;
   }
 
+  /// Since when somebody has been driving ([isDriving]). Null when nobody is.
+  Future<DateTime?> drivingSince(DateTime now) async {
+    var since = (await departure())?.at;
+    // Recording began on the road, before any stop was known.
+    if (since == null) {
+      if ((await _db.query('stays', limit: 1)).isNotEmpty) return null;
+      since = DateTime.fromMillisecondsSinceEpoch(await _began());
+    }
+    final fixes = await _believed(since.millisecondsSinceEpoch);
+    return isDriving(fixes, now) ? since : null;
+  }
+
   /// The place a stored stay belongs to.
   Future<int?> placeOfStay(int stayId) async {
     final r = await _db.query('stays', columns: ['place_id'], where: 'id = ?', whereArgs: [stayId]);
@@ -1076,7 +1090,7 @@ class TripStore {
   /// Writes one CSV per table to a temporary folder and returns the files.
   /// The caller shares them and the OS share sheet decides where they go.
   Future<List<File>> exportCsv() async {
-    final dir = Directory(p.join((await getTemporaryDirectory()).path, 'sawai_export'));
+    final dir = Directory(p.join((await getTemporaryDirectory()).path, exportFolder));
     if (dir.existsSync()) dir.deleteSync(recursive: true);
     dir.createSync(recursive: true);
     final files = <File>[];

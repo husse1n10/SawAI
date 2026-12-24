@@ -134,7 +134,8 @@ Dates are targets, to be confirmed against the faculty's FYP calendar.
     is stricter than sending a redacted summary: no place, time or drive
     leaves the phone.
   - Before a question leaves, place names become P1, P2, clock times T1, and
-    other numbers #. The server refuses anything that still looks like
+    other numbers #. A name counts in any Arabic spelling, and so does one
+    word of it ("Nour" for "Nour Pharmacy"). The server refuses anything that still looks like
     coordinates. What was sent is shown under the question and in Privacy.
   - A built-in parser reads English, Arabic and Lebanese Arabizi questions
     offline. Online parsing is off until the user turns it on. Comparing the
@@ -161,12 +162,30 @@ Dates are targets, to be confirmed against the faculty's FYP calendar.
   - No voice input for now: Android's speech recognition sends the audio to
     Google on many phones. Reading a suggestion aloud from the background
     service, with the app closed, is not built yet.
+- **On the road:**
+  - While somebody drives, one dark screen covers the app: the time left, where
+    to, and the stop they added, in large type, with one large button that reads
+    it aloud. No questions, lists or typing; those come back when they park,
+    where they were left. The proposal asks for distracting interactions to be
+    deferred while driving.
+  - Driving means two locations at 7 m/s (25 km/h) or more since leaving the last
+    stop, until the car has stood still for 2 minutes. Walking doesn't count, a
+    red light doesn't end it, and after 15 minutes without a location the app
+    opens as usual.
+  - "I'm not driving" opens it for the rest of that drive: SawAI can't tell a
+    passenger from a driver.
+  - Directions to a stop open the driver's own map app (Google Maps, Waze or any
+    other), only on a tap. That app gets the stop's position and nothing else:
+    no name, and not where the drive goes after. It is listed in Privacy. In private mode SawAI asks first:
+    it sends nothing itself, but the map app may go online.
+  - After "Add stop" on the notification, the notification itself offers the
+    directions, until the driver leaves.
 - **App layout:**
   - Five tabs: Home (today's status, the next or current drive, a
     suggestion or why SawAI is quiet, today's timeline), Learned (routines,
     places, how SawAI decides), Ask, Offers, and Privacy (recording, what left
     the phone, export and delete). Settings opens from Home.
-  - Driving and arrival are states of Home, not separate screens.
+  - Arrival is a state of Home. Driving covers the whole app (above).
   - When SawAI is quiet, Home says why in plain words (no usual stop on this
     drive, not sure of the time, would be late), so the rules can be checked
     by eye on real days.
@@ -182,6 +201,8 @@ Dates are targets, to be confirmed against the faculty's FYP calendar.
     (23 Dec 2026) with Android's per-app data counters: no traffic from SawAI
     through the first screen, in both languages. The fonts used to be
     downloaded from Google there; they now come with the app.
+  - What the app promises about privacy is checked with made-up records, on the
+    computer and on an Android (O4): [privacy.md](privacy.md).
 - **Evaluation:**
   - Study mode is opt-in, with a participant code. While it's on, the phone
     also keeps each redacted question, its type, where it was parsed and the

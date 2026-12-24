@@ -9,6 +9,8 @@ import '../drive/google_routes.dart';
 import '../l10n/strings.dart';
 import '../learn/learned.dart';
 import '../privacy/gate.dart';
+import '../privacy/log.dart';
+import '../privacy/shared_files.dart';
 import '../study/battery.dart';
 import '../suggest/context.dart';
 import '../suggest/engine.dart';
@@ -133,6 +135,7 @@ abstract final class LoggerControl {
 
 @pragma('vm:entry-point')
 void startLoggerCallback() {
+  guardLog();
   FlutterForegroundTask.setTaskHandler(LoggerTaskHandler());
 }
 
@@ -184,7 +187,7 @@ class LoggerTaskHandler extends TaskHandler {
 
   void _enqueue(FutureOr<void> Function() job) {
     _queue = _queue.then((_) => job()).catchError((Object e, StackTrace st) {
-      debugPrint('SawAI logger: $e\n$st');
+      logProblem('logger', e, st);
     });
   }
 
@@ -245,7 +248,7 @@ class LoggerTaskHandler extends TaskHandler {
     _sub = Geolocator.getPositionStream(locationSettings: settings).listen((p) {
       final now = DateTime.now();
       _enqueue(() => _onPosition(p, now));
-    }, onError: (Object e) => debugPrint('SawAI logger: location error $e'));
+    }, onError: (Object e) => logProblem('location', e));
   }
 
   Future<void> _onPosition(Position p, DateTime now) async {
@@ -308,7 +311,7 @@ class LoggerTaskHandler extends TaskHandler {
         if (leftStay != null) await estimator.atDeparture(leftStay, DateTime.now());
         if (drove) await estimator.fillTimeless();
       } on Object catch (e) {
-        debugPrint('SawAI drive times: $e');
+        logProblem('drive times', e);
       } finally {
         client.close();
       }
@@ -327,6 +330,8 @@ class LoggerTaskHandler extends TaskHandler {
       if (changed) {
         _subscribe(still: _seg.isStill);
         _updateNotification();
+        // An export may still be there, if the app was closed soon after.
+        unawaited(clearShared());
       }
       if (changed || now.difference(_lastBattery ?? DateTime(0)) >= _batteryEvery) {
         await _sampleBattery(now);
@@ -392,7 +397,7 @@ class LoggerTaskHandler extends TaskHandler {
         BatterySample(at: now, percent: b.percent, plugged: b.plugged, still: _seg.isStill),
       );
     } on Object catch (e) {
-      debugPrint('SawAI battery: $e');
+      logProblem('battery', e);
     }
   }
 
@@ -428,7 +433,7 @@ class LoggerTaskHandler extends TaskHandler {
     _checking = true;
     unawaited(
       _checkSuggestion(stayId, now, leaving: leaving)
-          .catchError((Object e) => debugPrint('SawAI suggestions: $e'))
+          .catchError((Object e) => logProblem('suggestions', e))
           .whenComplete(() => _checking = false),
     );
   }
@@ -485,7 +490,8 @@ class LoggerTaskHandler extends TaskHandler {
   /// The driver tapped a button on the suggestion's notification.
   void _onAnswer(int id, SuggestionResponse response) => _enqueue(() async {
     await _store?.respondSuggestion(id, response);
-    if (_shownSuggestion == id) _shownSuggestion = null;
+    // After "Add stop" it stays, with the way there, until they leave.
+    if (_shownSuggestion == id && response != SuggestionResponse.add) _shownSuggestion = null;
     FlutterForegroundTask.sendDataToMain({LoggerMsg.suggestion: id});
   });
 

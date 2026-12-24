@@ -358,6 +358,40 @@ abstract final class S {
       Bi('Don’t suggest ${categories(c).en}', 'عدم اقتراح ${categories(c).ar}');
   static Bi stopAdded(Bi time) =>
       Bi('Stop added. Arriving by ${time.en}.', 'أُضيف التوقف. الوصول قبل ${time.ar}.');
+  // A stop they added, and the way there.
+  static Bi yourStop(Bi stop) => Bi('Your stop: ${stop.en}', 'توقفك: ${stop.ar}');
+
+  /// Null [place]: home.
+  static Bi withThisStop(Bi? place, Bi time) => Bi(
+    '${place?.en ?? 'Home'} by ${time.en} with this stop.',
+    '${place?.ar ?? 'البيت'} قبل ${time.ar} مع هذا التوقف.',
+  );
+  static const directions = Bi('Directions', 'الاتجاهات');
+  static Bi directionsTo(Bi stop) => Bi('Directions to ${stop.en}', 'الاتجاهات إلى ${stop.ar}');
+  static const directionsNote = Bi(
+    'Opens your map app. It gets this stop’s location and nothing else.',
+    'يفتح تطبيق الخرائط لديك. يحصل على موقع هذا التوقف ولا شيء غيره.',
+  );
+  static const notStopping = Bi('I’m not stopping', 'لن أتوقف');
+  static const noMapApp = Bi(
+    'No app on this phone can show the way there.',
+    'لا يوجد على هذا الهاتف تطبيق يعرض الطريق إلى هناك.',
+  );
+  static const directionsPrivateTitle = Bi('Private mode is on', 'الوضع الخاص مفعّل');
+  static const directionsPrivate = Bi(
+    'SawAI itself sends nothing. Your map app would get this stop’s location, and it may go '
+        'online.',
+    'لا يُرسل SawAI نفسه أي شيء. سيحصل تطبيق الخرائط لديك على موقع هذا التوقف، وقد يتصل '
+        'بالإنترنت.',
+  );
+  static const openMap = Bi('Open the map', 'فتح الخريطة');
+
+  // While driving.
+  static const drivingNote = Bi(
+    'SawAI waits while you drive. Suggestions and questions come back when you park.',
+    'ينتظر SawAI أثناء قيادتك. تعود الاقتراحات والأسئلة حين تركن.',
+  );
+  static const notDriving = Bi('I’m not driving', 'لست أنا من يقود');
   static const wontSuggest = Bi(
     'SawAI won’t suggest this place again.',
     'لن يقترح SawAI هذا المكان مجددًا.',
@@ -675,6 +709,8 @@ abstract final class S {
     'Off while private mode is on. You can change that in Privacy.',
     'متوقفة ما دام الوضع الخاص مفعّلًا. يمكنك تغيير ذلك في الخصوصية.',
   );
+  static const serviceMapApp = Bi('Your map app', 'تطبيق الخرائط لديك');
+  static Bi gaveWhat(String payload) => Bi('got ${_iso(payload)}', 'حصل على ${_iso(payload)}');
   static const nothingLeft = Bi('Nothing has left your phone.', 'لم يخرج شيء من هاتفك.');
   static Bi sentWhat(String payload) => Bi('sent ${_iso(payload)}', 'أُرسل ${_iso(payload)}');
   static const failed = Bi('failed', 'فشل');

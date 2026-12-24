@@ -1,7 +1,6 @@
-import 'package:flutter/foundation.dart' show debugPrint;
-
 import '../learn/places.dart';
 import '../privacy/gate.dart';
+import '../privacy/log.dart';
 import '../privacy/sent.dart';
 import '../trips/store.dart';
 import 'compare.dart';
@@ -93,7 +92,7 @@ class Estimator {
       return false;
     } on Object catch (e) {
       // Offline, a server error or a bad key: skip it, try again next time.
-      debugPrint('SawAI drive times: ${provider.source.name}: $e');
+      logProblem('drive times: ${provider.source.name}', e);
       return false;
     } finally {
       // Logged whether it worked or not: either way it left the phone,

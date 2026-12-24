@@ -1,6 +1,7 @@
 import '../l10n/strings.dart';
 import '../learn/learned.dart';
 import '../learn/places.dart';
+import 'local_parser.dart' show isQuestionWord, normalize;
 
 /// A question with the driver's place names and times taken out.
 ///
@@ -23,6 +24,9 @@ class Redacted {
 /// P1, P2…, clock times with T1, T2…, and any other run of 3+ digits with #.
 /// "Home" and "campus" stay: every driver has them, so they say nothing.
 ///
+/// A name also counts without its Arabic marks ("دكان" for "دكّان"), and so does
+/// any one word of it that isn't an ordinary one: "Nour" for "Nour Pharmacy".
+///
 /// A bare hour with no AM or PM is the next time it comes round: "by 6"
 /// asked at 3 PM is 6 PM.
 Redacted redact(String question, Learned learned, DateTime now) {
@@ -40,6 +44,17 @@ Redacted redact(String question, Learned learned, DateTime now) {
         ..add((n.ar, p.id));
     }
   }
+  // Then its words. One that two places share says neither which.
+  final words = <String, Set<int>>{};
+  for (final (alias, id) in aliases) {
+    for (final w in alias.split(RegExp(r'[^\p{L}\p{N}\p{M}]+', unicode: true))) {
+      final plain = normalize(w);
+      if (plain.length < 3 || w == alias) continue;
+      if (_ordinary.contains(plain) || RegExp(r'^\d+$').hasMatch(plain)) continue;
+      if (isQuestionWord(plain)) continue;
+      (words[plain] ??= {}).add(id);
+    }
+  }
   aliases.sort((a, b) => b.$1.length.compareTo(a.$1.length));
   final places = <String, int>{};
   String placeToken(int id) {
@@ -49,14 +64,19 @@ Redacted redact(String question, Learned learned, DateTime now) {
     return 'P${places.length + 1}';
   }
 
-  for (final (alias, id) in aliases) {
+  for (final (alias, id) in [
+    for (final (alias, id) in aliases) (alias, id as int?),
+    for (final MapEntry(key: w, value: ids) in words.entries)
+      (w, ids.length == 1 ? ids.single : null),
+  ]) {
     // An Arabic name can carry a one-letter prefix: "بصيدلية نور".
     final re = RegExp(
-      '(^|[^\\p{L}\\p{N}])([وفبلك]?)(${RegExp.escape(alias)})(?![\\p{L}\\p{N}])',
+      '(^|[^\\p{L}\\p{N}])([وفبلك]?)(${_anySpelling(alias)})(?![\\p{L}\\p{N}\\p{M}])',
       caseSensitive: false,
       unicode: true,
     );
     text = text.replaceAllMapped(re, (m) {
+      if (id == null) return '${m[1]}${m[2]}#';
       final token = placeToken(id);
       places[token] = id;
       return '${m[1]}${m[2]}$token';
@@ -80,6 +100,32 @@ Redacted redact(String question, Learned learned, DateTime now) {
   text = text.replaceAll(RegExp(r'\d[\d.,:]{2,}'), '#');
   return Redacted(text, places: places, times: times);
 }
+
+/// Matches [name] however its Arabic letters are written: with or without
+/// marks, أ or ا, ة or ه, ى or ي. The parser reads them as one, too.
+String _anySpelling(String name) {
+  const same = {'ا': '[اأإآ]', 'ه': '[هة]', 'ي': '[يى]', "'": "['’]"};
+  final out = StringBuffer();
+  for (final c in normalize(name).runes.map(String.fromCharCode)) {
+    out.write(switch (c) {
+      ' ' => r'\s+',
+      _ => same[c] ?? RegExp.escape(c),
+    });
+    if (c != ' ') out.write('[\u064B-\u0652\u0640]*');
+  }
+  return out.toString();
+}
+
+/// More words that a question may use for something other than a place, as
+/// [normalize] writes them. Taking them out would only garble it.
+final _ordinary = {
+  ...'the and for from with near next new old big our your place way road street long day night '
+          'morning evening open good best first last early before after tomorrow how what will could '
+          'should does have get usual spot still there here back one two much many arrive going'
+      .split(' '),
+  ...'على علي الي من في عند قبل بعد مكان المكان طريق الطريق شارع وقت الوقت الصبح المسا هل كم وصل جديد الجديد'
+      .split(' '),
+};
 
 /// ٦:٣٠ → 6:30.
 String westernDigits(String s) {

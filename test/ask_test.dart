@@ -137,6 +137,39 @@ void main() {
       expect(r.times, {'T1': 18 * 60 + 30});
     });
 
+    test('a name as people type it: without marks, in one word, possessive', () {
+      Redacted r(String name, String q) =>
+          redact(q, Learned.from(asOf(friday, pharmacyName: name), friday), friday);
+      expect(r('صيدليّة الأمل', 'كم من الوقت لصيدلية الامل').text, 'كم من الوقت لP1');
+      expect(r('Nour Pharmacy', 'How long to Nour?').text, 'How long to P1?');
+      expect(r('Rima’s house', "How long to rima's?").text, "How long to P1's?");
+      expect(r('صيدلية زفيرون', 'كم من الوقت لزفيرون').text, 'كم من الوقت لP1');
+      expect(r('Tamer', 'How long to tamer’s house').text, 'How long to P1’s house');
+    });
+
+    test('a word that a question needs stays, whatever a place is called', () {
+      for (final (name, q) in [
+        ('Quiet Corner', 'Why are you quiet?'),
+        ('Discount House', 'Any discount near me?'),
+        ('Usual Spot', 'When do I usually leave?'),
+        ('مطعم متى', 'متى لازم اطلع؟'),
+      ]) {
+        final learned = Learned.from(asOf(friday, pharmacyName: name), friday);
+        expect(redact(q, learned, friday).text, q, reason: name);
+      }
+    });
+
+    test('a kind of shop, a day or an ordinary word in a name stays a word', () {
+      final learned = Learned.from(asOf(friday, pharmacyName: 'The Friday Way Pharmacy'), friday);
+      for (final q in [
+        'Is there a pharmacy on the way?',
+        'When do I leave on Friday?',
+        'How long is the drive home?',
+      ]) {
+        expect(redact(q, learned, friday).text, q);
+      }
+    });
+
     test('times: AM and PM, 24 h, the next one round; lengths and numbers', () {
       final learned = Learned.from(asOf(friday), friday);
       final morning = DateTime(2027, 1, 1, 7);

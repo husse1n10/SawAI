@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../ask/server.dart';
 import '../home/views.dart';
 import '../l10n/strings.dart';
+import '../privacy/log.dart';
 import '../privacy/sent.dart';
 import '../stops/poi.dart';
 import '../theme/app_theme.dart';
@@ -63,7 +64,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
     try {
       if (await widget.repo.fetchEstimates() > 0) widget.onChanged();
     } on Object catch (e) {
-      debugPrint('SawAI drive times: $e');
+      logProblem('drive times', e);
     } finally {
       if (mounted) setState(() => _checking = false);
     }
@@ -117,7 +118,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
     try {
       if (await widget.repo.downloadLists() > 0) widget.onChanged();
     } on Object catch (e) {
-      debugPrint('SawAI lists: $e');
+      logProblem('lists', e);
     }
     await _load();
   }
@@ -368,6 +369,11 @@ class _SentRow extends StatelessWidget {
             context.tr(S.sentWhat(r.payload)),
             ...failed,
           ].join(' · '),
+        );
+      case mapAppService:
+        return ListRow(
+          title: context.tr(S.serviceMapApp),
+          subtitle: '$when · ${timeOf(context, r.at)} · ${context.tr(S.gaveWhat(r.payload))}',
         );
       case SawaiServer.listService:
         final cat = Category.values.asNameMap()[r.payload.replaceFirst('pois/', '')];

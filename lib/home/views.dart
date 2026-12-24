@@ -3,6 +3,7 @@ import '../learn/learned.dart';
 import '../learn/schedule.dart';
 import '../privacy/sent.dart';
 import '../stops/offers.dart';
+import '../suggest/added.dart';
 import '../suggest/views.dart';
 import '../trips/phone_use.dart';
 import '../trips/store.dart';
@@ -17,6 +18,7 @@ class HomeView {
     required this.cards,
     required this.timeline,
     this.other,
+    this.added,
     this.readAloud = false,
   });
 
@@ -37,6 +39,9 @@ class HomeView {
   /// Another shop on the way that fits when the usual stop doesn't, or that
   /// has an offer.
   final OtherStop? other;
+
+  /// The stop they said yes to, while it is still ahead.
+  final AddedStop? added;
 
   /// Read a new suggestion aloud when it shows up.
   final bool readAloud;

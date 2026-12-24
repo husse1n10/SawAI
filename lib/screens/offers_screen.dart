@@ -2,10 +2,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../home/views.dart';
 import '../l10n/strings.dart';
+import '../privacy/log.dart';
 import '../theme/app_theme.dart';
 import '../trips/logger_repo.dart';
 import '../widgets/buttons.dart';
 import '../widgets/common.dart';
+import 'directions.dart';
 import 'stop_parts.dart';
 
 /// Offers near the driver's usual places and drives. The whole list is
@@ -45,7 +47,7 @@ class _OffersScreenState extends State<OffersScreen> {
     try {
       if (await widget.repo.downloadLists() == 0) return;
     } on Object catch (e) {
-      debugPrint('SawAI lists: $e');
+      logProblem('lists', e);
       return;
     }
     v = await widget.repo.offersView();
@@ -145,7 +147,14 @@ class _OffersScreenState extends State<OffersScreen> {
       else
         ListGroup(
           dividerIndent: Gap.l + 30 + Gap.m,
-          children: [for (final m in v.matches) OfferRow(match: m, learned: v.learned)],
+          children: [
+            for (final m in v.matches)
+              OfferRow(
+                match: m,
+                learned: v.learned,
+                onDirections: (shop) => openDirectionsToShop(context, widget.repo, shop),
+              ),
+          ],
         ),
       if (v.elsewhere > 0) ...[
         const SizedBox(height: Gap.s),

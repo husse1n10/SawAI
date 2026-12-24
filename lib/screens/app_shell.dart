@@ -7,6 +7,8 @@ import '../theme/app_theme.dart';
 import '../trips/logger_repo.dart';
 import '../trips/logger_service.dart';
 import 'ask_screen.dart';
+import 'directions.dart';
+import 'driving_screen.dart';
 import 'home_screen.dart';
 import 'learned_screen.dart';
 import 'offers_screen.dart';
@@ -41,6 +43,12 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   Timer? _tick;
   DateTime _lastRefresh = DateTime(0);
 
+  /// The driving screen, over everything else, while somebody drives.
+  Route<void>? _driving;
+
+  /// The drive for which they said that they aren't the one driving.
+  DateTime? _notDriving;
+
   @override
   void initState() {
     super.initState();
@@ -48,6 +56,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     widget.repo.listen(_onData);
     _refresh();
     _startIfAsked();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _directionsIfAsked());
     // Keeps "still here", the next drive and the quiet reason current.
     _tick = Timer.periodic(const Duration(seconds: 30), (_) => _refresh());
   }
@@ -65,6 +74,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     if (state != AppLifecycleState.resumed) return;
     _refresh();
     _startIfAsked();
+    _directionsIfAsked();
   }
 
   void _onData(Object data) {
@@ -108,6 +118,41 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     if (!mounted) return;
     // While recording, only a problem with the location is left.
     _set(running: running, clear: running && _locationProblem(_live.state) == null);
+    final since = await widget.repo.drivingSince();
+    if (mounted) _showDriving(since);
+  }
+
+  /// Puts the driving screen up or takes it down. It covers whatever was open,
+  /// which is still there afterwards.
+  void _showDriving(DateTime? since) {
+    final show = since != null && since != _notDriving;
+    if (show == (_driving != null)) return;
+    final navigator = Navigator.of(context);
+    if (_driving case final route?) {
+      _driving = null;
+      navigator.removeRoute(route);
+      return;
+    }
+    FocusManager.instance.primaryFocus?.unfocus();
+    final route = _driving = PageRouteBuilder<void>(
+      pageBuilder: (_, _, _) => DrivingScreen(
+        repo: widget.repo,
+        onNotDriving: () {
+          _notDriving = since;
+          _showDriving(since);
+        },
+      ),
+      transitionsBuilder: (_, animation, _, child) =>
+          FadeTransition(opacity: animation, child: child),
+    );
+    navigator.push(route);
+  }
+
+  /// Opened from "Directions" on the notification of an added stop.
+  Future<void> _directionsIfAsked() async {
+    if (!await widget.repo.takeDirectionsRequest()) return;
+    final added = (await widget.repo.homeView()).added;
+    if (added != null && mounted) await openDirections(context, widget.repo, added.at);
   }
 
   /// Opened from the "SawAI isn't recording" reminder: start again.
@@ -202,17 +247,22 @@ class _TabBar extends StatelessWidget {
         border: Border(top: BorderSide(color: AppColors.line, width: 0.8)),
       ),
       padding: EdgeInsets.only(bottom: bottom),
-      child: SizedBox(
-        height: 56,
-        child: Row(
-          children: [
-            // Outline when idle, filled when selected.
-            item(0, AppIcons.tabHome, AppIcons.tabHomeFill, S.navHome),
-            item(1, AppIcons.learned, AppIcons.learnedFill, S.navLearned),
-            item(2, AppIcons.ask, AppIcons.askFill, S.navAsk),
-            item(3, AppIcons.offer, AppIcons.offerFill, S.navOffers),
-            item(4, AppIcons.privacy, AppIcons.privacyFill, S.navPrivacy),
-          ],
+      // The bar keeps its height: with very large text only the labels stop
+      // growing, as in Android's own bars.
+      child: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.3,
+        child: SizedBox(
+          height: 56,
+          child: Row(
+            children: [
+              // Outline when idle, filled when selected.
+              item(0, AppIcons.tabHome, AppIcons.tabHomeFill, S.navHome),
+              item(1, AppIcons.learned, AppIcons.learnedFill, S.navLearned),
+              item(2, AppIcons.ask, AppIcons.askFill, S.navAsk),
+              item(3, AppIcons.offer, AppIcons.offerFill, S.navOffers),
+              item(4, AppIcons.privacy, AppIcons.privacyFill, S.navPrivacy),
+            ],
+          ),
         ),
       ),
     );

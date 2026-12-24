@@ -8,6 +8,7 @@ import '../stops/poi.dart';
 import '../stops/rank.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
+import 'directions.dart';
 
 IconData categoryIcon(Category? c) => switch (c) {
   Category.pharmacy => AppIcons.pharmacy,
@@ -21,9 +22,18 @@ IconData categoryIcon(Category? c) => switch (c) {
 /// A shop on the way: its name, the extra time, the arrival with it, and
 /// what else speaks for it.
 class WayRow extends StatelessWidget {
-  const WayRow({super.key, required this.option, required this.to, required this.learned});
+  const WayRow({
+    super.key,
+    required this.option,
+    required this.to,
+    required this.learned,
+    this.onDirections,
+  });
 
   final StopChoice option;
+
+  /// Opens the way there in the driver's map app.
+  final ValueChanged<Poi>? onDirections;
   final int? to;
   final Learned learned;
 
@@ -45,16 +55,23 @@ class WayRow extends StatelessWidget {
       leading: RowIcon(categoryIcon(option.way.poi.category)),
       title: context.tr(stopName(option)),
       subtitle: [facts, reasons].where((l) => l.isNotEmpty).map((l) => l.join(' · ')).join('\n'),
+      trailing: onDirections == null
+          ? null
+          : DirectionsButton(name: stopName(option), onPressed: () => onDirections!(option.poi)),
     );
   }
 }
 
 /// An offer: who, what, where it is for this driver, and for whom.
 class OfferRow extends StatelessWidget {
-  const OfferRow({super.key, required this.match, required this.learned});
+  const OfferRow({super.key, required this.match, required this.learned, this.onDirections});
 
   final OfferMatch match;
   final Learned learned;
+
+  /// Opens the way there in the driver's map app. Not for the samples: those
+  /// businesses don't exist.
+  final ValueChanged<Poi>? onDirections;
 
   @override
   Widget build(BuildContext context) {
@@ -92,6 +109,8 @@ class OfferRow extends StatelessWidget {
               ],
             ),
           ),
+          if (onDirections != null && !o.sample)
+            DirectionsButton(name: o.business, onPressed: () => onDirections!(o.asPoi)),
         ],
       ),
     );

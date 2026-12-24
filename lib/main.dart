@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'privacy/log.dart';
+import 'privacy/shared_files.dart';
 import 'screens/app_shell.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/parts.dart';
@@ -13,8 +17,10 @@ import 'trips/logger_service.dart';
 /// suggests a usual stop only when it still fits the trip.
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  guardLog();
   FlutterForegroundTask.initCommunicationPort();
   LoggerControl.init();
+  unawaited(clearShared());
   runApp(SawApp(repo: LoggerRepo()));
 }
 

@@ -66,6 +66,11 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
+        <!-- The recording plugin's own way of starting again, which any app on
+             the phone could call. Not used: RecordingGuard.kt does it. -->
+        <receiver
+            android:name="com.pravera.flutter_foreground_task.service.RebootReceiver"
+            tools:node="remove" />
         <!-- The buttons on a suggestion's notification (SuggestionNotice.kt). -->
         <receiver
             android:name=".SuggestionAnswerReceiver"
