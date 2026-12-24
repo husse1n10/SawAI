@@ -2,10 +2,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../home/views.dart';
 import '../l10n/strings.dart';
+import '../privacy/log.dart';
+import '../stops/poi.dart';
 import '../theme/app_theme.dart';
 import '../trips/logger_repo.dart';
 import '../widgets/buttons.dart';
 import '../widgets/common.dart';
+import 'directions.dart';
 import 'stop_parts.dart';
 
 /// Ask SawAI: questions about the driver's own drives, answered on the
@@ -59,7 +62,7 @@ class _AskScreenState extends State<AskScreen> {
       final reply = await widget.repo.ask(q, arabic: context.isAr);
       if (mounted) setState(() => turn.reply = reply);
     } on Object catch (e) {
-      debugPrint('SawAI ask: $e');
+      logProblem('ask', e);
     } finally {
       if (mounted) setState(() => _busy = false);
       _toEnd();
@@ -119,7 +122,13 @@ class _AskScreenState extends State<AskScreen> {
                             _Question(turn: t),
                             const SizedBox(height: Gap.l),
                             if (t.reply case final r?) ...[
-                              _Reply(reply: r, onAsk: _send, onSpeak: _speak),
+                              _Reply(
+                                reply: r,
+                                onAsk: _send,
+                                onSpeak: _speak,
+                                onDirections: (shop) =>
+                                    openDirectionsToShop(context, widget.repo, shop),
+                              ),
                               if (r.askId case final id?)
                                 _DidItAnswer(
                                   helped: t.helped,
@@ -229,11 +238,17 @@ class _Question extends StatelessWidget {
 
 /// SawAI's answer: plain text, how it knows, then any stops or offers.
 class _Reply extends StatelessWidget {
-  const _Reply({required this.reply, required this.onAsk, required this.onSpeak});
+  const _Reply({
+    required this.reply,
+    required this.onAsk,
+    required this.onSpeak,
+    required this.onDirections,
+  });
 
   final AskReply reply;
   final ValueChanged<String> onAsk;
   final ValueChanged<String> onSpeak;
+  final ValueChanged<Poi> onDirections;
 
   @override
   Widget build(BuildContext context) {
@@ -264,14 +279,23 @@ class _Reply extends StatelessWidget {
                 const SizedBox(height: Gap.m),
                 _Bordered(
                   children: [
-                    for (final w in a.ways) WayRow(option: w, to: a.to, learned: reply.learned),
+                    for (final w in a.ways)
+                      WayRow(
+                        option: w,
+                        to: a.to,
+                        learned: reply.learned,
+                        onDirections: onDirections,
+                      ),
                   ],
                 ),
               ],
               if (a.offers.isNotEmpty) ...[
                 const SizedBox(height: Gap.m),
                 _Bordered(
-                  children: [for (final m in a.offers) OfferRow(match: m, learned: reply.learned)],
+                  children: [
+                    for (final m in a.offers)
+                      OfferRow(match: m, learned: reply.learned, onDirections: onDirections),
+                  ],
                 ),
               ],
               if (a.examples.isNotEmpty) ...[

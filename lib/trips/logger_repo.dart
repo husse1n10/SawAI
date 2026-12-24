@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:path_provider/path_provider.dart';
@@ -23,17 +25,21 @@ import '../learn/routines.dart';
 import '../learn/schedule.dart';
 import '../learn/shop_habits.dart';
 import '../privacy/gate.dart';
+import '../privacy/sent.dart';
+import '../privacy/shared_files.dart';
 import '../stops/offers.dart';
 import '../stops/poi.dart';
 import '../study/battery.dart';
 import '../study/recording.dart';
 import '../study/records.dart';
 import '../study/report.dart';
+import '../suggest/added.dart';
 import '../suggest/need.dart';
 import '../suggest/record.dart';
 import '../suggest/replay.dart';
 import '../suggest/views.dart';
 import '../voice/voice.dart';
+import 'directions.dart' as directions;
 import 'logger_service.dart';
 import 'phone_use.dart' as usage;
 import 'phone_use.dart' show PhoneUseAccess;
@@ -63,10 +69,33 @@ class LoggerRepo {
       learned: learned,
       cards: cards,
       other: await _otherStop(store, data, learned, homeNow, cards.active, now),
+      added: addedStop(now, past, data),
       timeline: await store.timeline(_midnight()),
       readAloud: await readAloud(),
     );
   }
+
+  /// Since when somebody has been driving, or null. The app waits meanwhile.
+  Future<DateTime?> drivingSince() async =>
+      await isRunning() ? (await TripStore.open()).drivingSince(DateTime.now()) : null;
+
+  /// Opens the driver's own map app with the way to [at], which is all it gets.
+  /// Kept with what left the phone. False when no app can show it.
+  Future<bool> openDirections(LatLng at) async {
+    if (!await directions.openMapApp(at)) return false;
+    await (await TripStore.open()).logSent(
+      SentRecord(
+        at: DateTime.now(),
+        service: mapAppService,
+        payload: '${at.lat.toStringAsFixed(5)},${at.lng.toStringAsFixed(5)}',
+        ok: true,
+      ),
+    );
+    return true;
+  }
+
+  /// The app was opened from "Directions" on a notification. True once.
+  Future<bool> takeDirectionsRequest() => directions.takeDirectionsRequest();
 
   /// Reads the lists only when there is a stop to compare with.
   Future<OtherStop?> _otherStop(
@@ -257,10 +286,11 @@ class LoggerRepo {
 
   /// Opens the share sheet with the report the participant reviewed.
   Future<void> shareStudyReport(String json, String participant) async {
-    final dir = await getTemporaryDirectory();
+    final dir = Directory('${(await getTemporaryDirectory()).path}/$exportFolder');
+    await dir.create(recursive: true);
     final file = File('${dir.path}/sawai_study_$participant.json');
     await file.writeAsString(json);
-    await SharePlus.instance.share(
+    await _share(
       ShareParams(
         files: [XFile(file.path, mimeType: 'application/json')],
         subject: 'SawAI study report $participant',
@@ -295,7 +325,8 @@ class LoggerRepo {
     );
   }
 
-  bool get hasServer => serverUrl.isNotEmpty;
+  /// A release build only talks to a server over an encrypted connection.
+  bool get hasServer => usableServer(serverUrl, release: kReleaseMode);
 
   SawaiServer? get _server => hasServer
       ? SawaiServer(serverUrl, log: (r) async => (await TripStore.open()).logSent(r))
@@ -606,7 +637,7 @@ class LoggerRepo {
 
   Future<void> export() async {
     final files = await (await TripStore.open()).exportCsv();
-    await SharePlus.instance.share(
+    await _share(
       ShareParams(
         files: [for (final f in files) XFile(f.path, mimeType: 'text/csv')],
         subject: 'SawAI trip data',
@@ -614,8 +645,16 @@ class LoggerRepo {
     );
   }
 
+  /// Opens the share sheet, and deletes the files a while after. If the app is
+  /// closed before that, the next start does it.
+  Future<void> _share(ShareParams params) async {
+    await SharePlus.instance.share(params);
+    Timer(keepShared + const Duration(minutes: 1), clearShared);
+  }
+
   Future<void> deleteAll() async {
     await (await TripStore.open()).deleteAll();
+    await clearShared(all: true);
     if (await isRunning()) LoggerControl.reset();
   }
 

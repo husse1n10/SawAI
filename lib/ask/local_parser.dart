@@ -98,6 +98,26 @@ List<RegExp> _w(List<String> words) => [
 
 bool _isHome(String w) => _home.any((r) => r.hasMatch(' $w '));
 
+/// Whether a question needs [word]: it names a kind of shop, home, campus or a
+/// day, which every driver has, or it is another word the parser looks for.
+bool isQuestionWord(String word) {
+  final t = normalize(word);
+  return _spoken.contains(t) ||
+      _categories.values.any((words) => words.any((w) => w.hasMatch(t))) ||
+      _weekday(t, DateTime(2027)) != null;
+}
+
+/// Every word of every list the parser looks for.
+final _spoken = {
+  for (final words in [
+    ..._categories.values, _home, _campus, _sent, _why, _quiet, _offers, _usual, _today, //
+    _todayWhat, _whereWent, _stop, _whenLeave, _when, _leave, _onTime, _howLong,
+  ])
+    for (final w in words)
+      // What [_w] puts around a word has no three letters in a row.
+      for (final m in RegExp(r'[\p{L}\p{N}]{3,}', unicode: true).allMatches(w.pattern)) m[0]!,
+};
+
 final _categories = {
   Category.pharmacy: _w([
     'pharmacy', 'pharmacies', 'drugstore', 'chemist', 'medicine', 'meds', //

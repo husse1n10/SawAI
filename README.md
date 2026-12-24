@@ -68,7 +68,8 @@ offers and shop lists need the SawAI server ([server/](server/README.md)):
 flutter run --release --dart-define=SAWAI_SERVER=https://your-server
 ```
 
-Without it, those switches stay off and say why.
+Without it, those switches stay off and say why. A release build ignores an
+address that isn't https.
 
 ## Test
 
@@ -76,6 +77,7 @@ Without it, those switches stay off and say why.
 flutter test
 cd server && npm test
 python -m unittest discover evaluation
+python tool/privacy_check.py --canary … --release …   # on an emulator, see docs/privacy.md
 ```
 
 The evaluation (milestone 7, see [docs/study/](docs/study/PROTOCOL.md)):
@@ -118,6 +120,8 @@ stop background apps to save battery, so it is a good first test.
   Anything new that leaves the phone is also logged in the privacy log
   (`lib/privacy/sent.dart`) with exactly what it carried, and stays off until
   the user turns it on.
+- Errors go to Android's log only through `logProblem` (`lib/privacy/log.dart`),
+  which leaves out their text: it can hold a location. A test checks this too.
 - No keys in the code or in commits: the app gets them through
   `--dart-define`, the server through environment variables.
 
@@ -150,8 +154,15 @@ stop background apps to save battery, so it is a good first test.
   arrived, the next drive, why SawAI is quiet). Pure Dart, unit-tested.
 - `lib/home/other_stop.dart`: another shop of the same kind, when there is no
   time for the usual stop or one on the way has an offer.
+- `lib/home/driving.dart`, `lib/screens/driving_screen.dart`: when somebody is
+  driving, and the one screen the app shows then.
+- `lib/suggest/added.dart`, `lib/screens/directions.dart`,
+  `lib/trips/directions.dart` and `android/.../Directions.kt`: the stop they said
+  yes to, and the way there in their own map app.
 - `lib/privacy/`: `gate.dart` is the only way out of the phone, closed in private
-  mode; `sent.dart` is the log of every request that left.
+  mode; `sent.dart` is the log of every request that left; `log.dart` is the only
+  way into Android's log, without personal data; `shared_files.dart` deletes
+  exports once they are shared. Checked in [docs/privacy.md](docs/privacy.md).
 - `lib/ask/`: Ask SawAI. `redact.dart` swaps place names and times for tokens
   (P1, T1), `local_parser.dart` reads English, Arabic and Arabizi questions
   offline, `question.dart` checks what came back, `answer.dart` works out the
@@ -224,6 +235,10 @@ stop background apps to save battery, so it is a good first test.
 - `tool/schedule_test.dart`: how often the expected departure is right with and
   without a class schedule, on simulated students
   ([docs/schedule.md](docs/schedule.md)), output in `evaluation/schedule/`.
+- `tool/privacy_check.py` and `tool/privacy_seed.dart`: made-up personal records
+  in the real app on an emulator, and a search of its files, Android's log, its
+  requests and backups for them ([docs/privacy.md](docs/privacy.md)), output in
+  `evaluation/privacy/`.
 - `tool/phone_use_test.dart`: suggestions for the right departure, with and
   without noticing that a map was opened
   ([docs/phone-use.md](docs/phone-use.md)), output in `evaluation/phone-use/`.

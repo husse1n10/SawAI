@@ -996,6 +996,28 @@ void main() {
       expect(await departure(), (at(14, 11, 2), null), reason: 'it didn’t leave campus then');
     });
 
+    test('somebody is driving: from setting off until they have parked', () async {
+      Future<DateTime?> since(DateTime t) => store.drivingSince(t);
+      expect(await since(at(14, 9)), isNull, reason: 'nothing recorded yet');
+      final seg = await start(at(14, 9));
+      final stay = still(campus, at(14, 9), min * 37);
+      final trip = drive(campus, home, stay.last.time);
+      await record(seg, stay);
+      expect(await since(stay.last.time), isNull);
+      await record(seg, trip.take(60).toList());
+      expect(await since(trip[59].time), at(14, 9, 37));
+      final parked = still(home, after(trip), min * 3);
+      await record(seg, [...trip.skip(60), ...parked]);
+      expect(await since(parked.last.time), isNull, reason: 'before the stop is confirmed');
+    });
+
+    test('recording started on the road, before any stop was known', () async {
+      final seg = await start(at(14, 9));
+      final trip = drive(campus, home, at(14, 9)).take(30).toList();
+      await record(seg, trip);
+      expect(await store.drivingSince(trip.last.time), at(14, 9));
+    });
+
     /// Campus (1) and home (2) are known from the day before; recording is off
     /// since 20:00, at home.
     Future<void> dayBefore() async {

@@ -7,12 +7,15 @@ import '../home/views.dart';
 import '../l10n/strings.dart';
 import '../learn/learned.dart';
 import '../learn/shop_habits.dart';
+import '../stops/poi.dart';
+import '../suggest/added.dart';
 import '../suggest/record.dart';
 import '../theme/app_theme.dart';
 import '../trips/logger_repo.dart';
 import '../trips/logger_service.dart';
 import '../widgets/buttons.dart';
 import '../widgets/common.dart';
+import 'directions.dart';
 import 'parts.dart';
 import 'settings_screen.dart';
 import 'suggestion_cards.dart';
@@ -94,6 +97,12 @@ class _HomeScreenState extends State<HomeScreen> {
       case SuggestionResponse.straight:
         break;
     }
+  }
+
+  /// They changed their mind about a stop they had added.
+  Future<void> _skip(AddedStop added) async {
+    await widget.repo.respondSuggestion(added.suggestion.id, SuggestionResponse.straight);
+    widget.onChanged();
   }
 
   Future<void> _rate(SuggestionRecord s, bool useful) async {
@@ -188,9 +197,23 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 gap,
               ],
+              if (_v.added case final added? when live.running) ...[
+                AddedCard(
+                  added: added,
+                  learned: l,
+                  onDirections: () => openDirections(context, widget.repo, added.at),
+                  onSkip: () => _skip(added),
+                ),
+                gap,
+              ],
               if (_TripCard.has(now)) ...[_TripCard(now: now, learned: l), gap],
-              if (now.hush case final hush? when active == null) ...[
-                _QuietCard(hush, other: now.late == null ? null : _v.other, learned: l),
+              if (now.hush case final hush? when active == null && _v.added == null) ...[
+                _QuietCard(
+                  hush,
+                  other: now.late == null ? null : _v.other,
+                  learned: l,
+                  onDirections: (shop) => openDirectionsToShop(context, widget.repo, shop),
+                ),
                 gap,
               ],
               if (ask != null) ...[
@@ -355,13 +378,14 @@ class _TripCard extends StatelessWidget {
 
 /// Why SawAI says nothing right now.
 class _QuietCard extends StatelessWidget {
-  const _QuietCard(this.hush, {required this.learned, this.other});
+  const _QuietCard(this.hush, {required this.learned, required this.onDirections, this.other});
 
   final Hush hush;
   final Learned learned;
 
   /// A shop that still fits, when the usual one doesn't.
   final OtherStop? other;
+  final ValueChanged<Poi> onDirections;
 
   @override
   Widget build(BuildContext context) {
@@ -381,6 +405,15 @@ class _QuietCard extends StatelessWidget {
                 if (choice.offer case final offer?) S.offerThere(offer.headline),
               ].map(context.tr).join(' '),
               style: AppText.of(context, 16, height: 1.4),
+            ),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: LinkButton(
+                label: context.tr(S.directions),
+                icon: AppIcons.navigation,
+                color: AppColors.ink,
+                onPressed: () => onDirections(choice.poi),
+              ),
             ),
           ],
         ],

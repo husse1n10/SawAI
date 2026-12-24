@@ -11,6 +11,11 @@ import 'redact.dart';
 /// everything stays on the phone.
 const serverUrl = String.fromEnvironment('SAWAI_SERVER');
 
+/// Plain http is for trying the server on one's own desk: a release build
+/// treats such an address as none at all.
+bool usableServer(String url, {required bool release}) =>
+    url.startsWith('https://') || (!release && url.startsWith('http://'));
+
 /// Talks to the SawAI server. Every request is logged on the phone, sent or
 /// failed, with exactly what it carried. One that private mode stopped was
 /// neither, and isn't logged.

@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 
-import '../ask/answer.dart' show suggestionTitle;
+import '../ask/answer.dart' show suggestedStop, suggestionTitle;
 import '../l10n/strings.dart';
 import '../learn/learned.dart';
 import '../learn/places.dart';
@@ -33,6 +33,10 @@ Future<void> showSuggestionNotice(
     'text': t(S.suggestShort(home ? null : l.label(s.dest), time)),
     'add': t(S.addStop),
     'straight': t(home ? S.goStraightHome : S.goStraight),
+    // What it says after "Add stop".
+    'addedTitle': t(S.yourStop(suggestedStop(s.stop, s.shop, l))),
+    'addedText': t(S.withThisStop(home ? null : l.label(s.dest), time)),
+    'directions': t(S.directions),
     'forMs': s.departAt.add(speakAfter).difference(now).inMilliseconds,
   });
 }

@@ -32,7 +32,7 @@ SOURCES = [
     ('googleTraffic', 'Google, traffic'),
 ]
 SERVICES = {'ask': 'Ask', 'list': 'Lists', 'osrm': 'OSRM', 'google': 'Google',
-            'googleTraffic': 'Google, traffic'}
+            'googleTraffic': 'Google, traffic', 'mapApp': 'Map app, on a tap'}
 ASKED = {'local': 'on the phone', 'online': 'online', 'fallback': 'online, then the phone'}
 LANGS = [('en', 'English'), ('ar', 'Arabic'), ('leb', 'Lebanese'), ('arabizi', 'Arabizi'),
          ('all', 'All')]

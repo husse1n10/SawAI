@@ -102,6 +102,13 @@ void main() {
     expect(await store.estimates(), isEmpty);
   });
 
+  test('a release build has no server without encryption', () {
+    expect(usableServer('https://sawai.test', release: true), isTrue);
+    expect(usableServer('http://sawai.test', release: true), isFalse);
+    expect(usableServer('', release: false), isFalse);
+    expect(usableServer('http://10.0.2.2:8787', release: false), isTrue);
+  });
+
   test('nothing in the app can reach the network around the gate', () {
     final direct = RegExp(
       r'http\.Client\(|IOClient\(|HttpClient\(|\bhttp\.(get|post|put|patch|delete|head|read|readBytes)\(|'

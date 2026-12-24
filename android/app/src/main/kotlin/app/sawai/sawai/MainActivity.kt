@@ -13,7 +13,8 @@ import java.util.Locale
  * installed on the phone are used: a voice that needs the network would send
  * the text to the speech engine's server.
  *
- * Also passes on a tap on the "SawAI isn't recording" reminder ("sawai/recording").
+ * Also passes on a tap on the "SawAI isn't recording" reminder ("sawai/recording"),
+ * and on "Directions" on a suggestion's notification ("sawai/directions").
  */
 class MainActivity : FlutterActivity() {
     private var tts: TextToSpeech? = null
@@ -21,29 +22,34 @@ class MainActivity : FlutterActivity() {
     private var failed = false
     private val waiting = mutableListOf<() -> Unit>()
     private var startAsked = false
+    private var directionsAsked = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (savedInstanceState == null) noteStart(intent)
+        if (savedInstanceState == null) noteAsked(intent)
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        noteStart(intent)
+        noteAsked(intent)
     }
 
     // Reopening the app from the recent apps list repeats the old intent, and
-    // that isn't a tap on the reminder.
-    private fun noteStart(intent: Intent) {
-        val repeated = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
-        if (intent.getBooleanExtra(RecordingGuard.EXTRA_START, false) && !repeated) {
-            startAsked = true
-        }
+    // that isn't a tap on a notification.
+    private fun noteAsked(intent: Intent) {
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        if (intent.getBooleanExtra(RecordingGuard.EXTRA_START, false)) startAsked = true
+        if (intent.getBooleanExtra(Directions.EXTRA, false)) directionsAsked = true
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         PhoneUse.listen(flutterEngine.dartExecutor.binaryMessenger, this)
+        // Other apps can open this one with the same extra. The way it opens is
+        // always to the stop the driver added themselves.
+        Directions.listen(flutterEngine.dartExecutor.binaryMessenger, this) {
+            directionsAsked.also { directionsAsked = false }
+        }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "sawai/voice")
             .setMethodCallHandler { call, result ->
                 when (call.method) {

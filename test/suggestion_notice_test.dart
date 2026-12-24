@@ -54,6 +54,10 @@ void main() {
     expect(a['text'], 'You can stop and still be home by 5:30 PM.');
     expect(a['add'], 'Add stop');
     expect(a['straight'], 'Go straight home');
+    // And what it says once they add it.
+    expect(a['addedTitle'], 'Your stop: Saydaliyat Nour');
+    expect(a['addedText'], 'Home by 5:30 PM with this stop.');
+    expect(a['directions'], 'Directions');
   });
 
   test('for a kind of shop, names the one to stop at', () async {

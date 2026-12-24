@@ -1,3 +1,7 @@
+/// [SentRecord.service] for a stop handed to the driver's own map app. SawAI
+/// sends nothing then, but the stop's location leaves it.
+const mapAppService = 'mapApp';
+
 /// One request that left the phone, kept so the Privacy tab can show
 /// exactly what was sent, and to whom.
 class SentRecord {

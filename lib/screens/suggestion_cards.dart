@@ -6,6 +6,7 @@ import '../l10n/strings.dart';
 import '../learn/learned.dart';
 import '../learn/places.dart';
 import '../learn/shop_habits.dart';
+import '../suggest/added.dart';
 import '../suggest/record.dart';
 import '../theme/app_theme.dart';
 import '../widgets/buttons.dart';
@@ -132,6 +133,59 @@ class SuggestionCard extends StatelessWidget {
               label: context.tr(kind == null ? S.dontSuggest : S.dontSuggestKind(kind)),
               color: AppColors.ink2,
               onPressed: () => onAnswer(SuggestionResponse.never),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The stop they said yes to, until they make it: by when they arrive with it,
+/// and the way there.
+class AddedCard extends StatelessWidget {
+  const AddedCard({
+    super.key,
+    required this.added,
+    required this.learned,
+    required this.onDirections,
+    required this.onSkip,
+  });
+
+  final AddedStop added;
+  final Learned learned;
+  final VoidCallback onDirections;
+  final VoidCallback onSkip;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = added.suggestion;
+    final home = learned.kindOf(s.dest) == PlaceKind.home;
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(context.tr(S.yourStop(suggestedStop(s.stop, s.shop, learned))), style: context.tH2),
+          const SizedBox(height: Gap.xs),
+          Text(
+            context.tr(
+              S.withThisStop(home ? null : learned.label(s.dest), clockBi(_minutes(s.promised))),
+            ),
+            style: AppText.of(context, 16, height: 1.4),
+          ),
+          const SizedBox(height: Gap.l),
+          SolidButton(
+            label: context.tr(S.directions),
+            icon: AppIcons.navigation,
+            onPressed: onDirections,
+          ),
+          const SizedBox(height: Gap.s),
+          Text(context.tr(S.directionsNote), textAlign: TextAlign.center, style: context.tSmall),
+          Center(
+            child: LinkButton(
+              label: context.tr(S.notStopping),
+              color: AppColors.ink2,
+              onPressed: onSkip,
             ),
           ),
         ],

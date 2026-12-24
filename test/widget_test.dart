@@ -22,6 +22,7 @@ import 'package:sawai/learn/schedule.dart';
 import 'package:sawai/main.dart';
 import 'package:sawai/privacy/sent.dart';
 import 'package:sawai/screens/ask_screen.dart';
+import 'package:sawai/screens/driving_screen.dart';
 import 'package:sawai/screens/splash_screen.dart';
 import 'package:sawai/screens/suggestion_cards.dart';
 import 'package:sawai/screens/suggestions_screen.dart';
@@ -32,6 +33,7 @@ import 'package:sawai/stops/rank.dart';
 import 'package:sawai/study/recording.dart';
 import 'package:sawai/study/records.dart';
 import 'package:sawai/study/report.dart';
+import 'package:sawai/suggest/added.dart';
 import 'package:sawai/suggest/engine.dart';
 import 'package:sawai/suggest/record.dart';
 import 'package:sawai/suggest/replay.dart';
@@ -188,6 +190,7 @@ class FakeRepo extends LoggerRepo {
     cards: cards,
     timeline: items,
     other: other,
+    added: added,
     readAloud: readAloudFlag,
   );
 
@@ -426,6 +429,7 @@ class FakeRepo extends LoggerRepo {
   Future<void> respondSuggestion(int id, SuggestionResponse response) async {
     answered.add((id, response));
     cards = SuggestionCards.none;
+    added = null;
   }
 
   @override
@@ -535,6 +539,29 @@ class FakeRepo extends LoggerRepo {
 
   @override
   Future<bool> takeStartRequest() async => startAsked;
+
+  /// On the road: since when somebody drives, the stop they added, and what
+  /// their map app was asked to show.
+  DateTime? driving;
+  AddedStop? added;
+  bool directionsAsked = false, hasMapApp = true;
+  final directions = <(double, double)>[];
+
+  @override
+  Future<DateTime?> drivingSince() async => driving;
+
+  @override
+  Future<bool> takeDirectionsRequest() async {
+    final asked = directionsAsked;
+    directionsAsked = false;
+    return asked;
+  }
+
+  @override
+  Future<bool> openDirections(LatLng at) async {
+    if (hasMapApp) directions.add((at.lat, at.lng));
+    return hasMapApp;
+  }
 
   @override
   void listen(DataCallback onData) => send = onData;
@@ -1638,6 +1665,182 @@ void main() {
     expect(find.text('Stop added. Arriving by 5:10 PM.'), findsOneWidget);
     expect(find.text('Place 3 on your way'), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  final stories = AddedStop(anyCafe(), const LatLng(33.9, 35.57));
+
+  /// What the recording service sends once the car moves, or has stopped.
+  Future<void> moves(WidgetTester tester, FakeRepo repo, DateTime? since) async {
+    repo
+      ..driving = since
+      ..send({'suggestion': 0});
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('An added stop: the way there in their own map app', (tester) async {
+    final repo = FakeRepo(items: day)
+      ..running = true
+      ..homeState = const HomeNow(activity: Activity.waiting, hush: Hush.noPlan)
+      ..added = stories;
+    await pump(tester, 'en', repo);
+    expect(find.text('Your stop: Café Younes'), findsOneWidget);
+    expect(find.text('Home by 5:10 PM with this stop.'), findsOneWidget);
+    expect(find.text('Nothing to say right now'), findsNothing);
+    await tester.tap(find.text('Directions'));
+    await tester.pumpAndSettle();
+    expect(repo.directions, [(33.9, 35.57)]);
+
+    repo.hasMapApp = false;
+    await tester.tap(find.text('Directions'));
+    await tester.pumpAndSettle();
+    expect(find.text('No app on this phone can show the way there.'), findsOneWidget);
+
+    await tester.tap(find.text('I’m not stopping'));
+    await tester.pumpAndSettle();
+    expect(repo.answered, [(9, SuggestionResponse.straight)]);
+    expect(find.text('Your stop: Café Younes'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('In private mode, directions ask first', (tester) async {
+    final repo = FakeRepo(items: day)
+      ..running = true
+      ..privateFlag = true
+      ..added = stories;
+    await pump(tester, 'en', repo);
+    await tester.tap(find.text('Directions'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('SawAI itself sends nothing.'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(repo.directions, isEmpty);
+    await tester.tap(find.text('Directions'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Open the map'));
+    await tester.pumpAndSettle();
+    expect(repo.directions, hasLength(1));
+  });
+
+  testWidgets('Opened from “Directions” on the notification', (tester) async {
+    final repo = FakeRepo(items: day)
+      ..running = true
+      ..directionsAsked = true
+      ..added = stories;
+    await pump(tester, 'en', repo);
+    expect(repo.directions, hasLength(1));
+    // Nothing to show once the stop is made.
+    final late = FakeRepo(items: day)..directionsAsked = true;
+    await pump(tester, 'en', late);
+    expect(late.directions, isEmpty);
+  });
+
+  testWidgets('While somebody drives, the app waits', (tester) async {
+    final repo = FakeRepo(items: day)
+      ..running = true
+      ..cards = SuggestionCards(ask: fridayPharmacy(response: SuggestionResponse.add))
+      ..added = stories;
+    await pump(tester, 'en', repo);
+    // Even with something else open.
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    final left = DateTime(2026, 12, 18, 15, 36);
+    await moves(tester, repo, left);
+    expect(find.byType(DrivingScreen), findsOneWidget);
+    expect(find.text('Your stop: Café Younes'), findsOneWidget);
+    expect(find.text('Home by 5:10 PM with this stop.'), findsOneWidget);
+    for (final gone in ['Ask', 'Settings', 'Directions', 'Yes']) {
+      expect(find.text(gone), findsNothing, reason: gone);
+    }
+    expect(find.byType(TextField), findsNothing);
+
+    await tester.tap(find.text('Read aloud'));
+    await tester.pumpAndSettle();
+    expect(repo.spoken.single.$1, 'Your stop: Café Younes. Home by 5:10 PM with this stop.');
+
+    // Parked: what was open is still there.
+    await moves(tester, repo, null);
+    expect(find.byType(DrivingScreen), findsNothing);
+    expect(find.text('Settings'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('A passenger says so once a drive', (tester) async {
+    final repo = FakeRepo(items: day)..running = true;
+    await pump(tester, 'en', repo);
+    final left = DateTime(2026, 12, 18, 15, 36);
+    await moves(tester, repo, left);
+    expect(find.text('On the move'), findsOneWidget);
+    await tester.tap(find.text('I’m not driving'));
+    await tester.pumpAndSettle();
+    expect(find.byType(DrivingScreen), findsNothing);
+    await moves(tester, repo, left);
+    expect(find.byType(DrivingScreen), findsNothing, reason: 'the same drive');
+    await tab(tester, 'Ask');
+    expect(find.byType(TextField), findsOneWidget);
+    await moves(tester, repo, null);
+    await moves(tester, repo, DateTime(2026, 12, 18, 18));
+    expect(find.byType(DrivingScreen), findsOneWidget, reason: 'the next one');
+  });
+
+  testWidgets('While driving, in Arabic and with large text', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final repo = FakeRepo(items: day)
+      ..running = true
+      ..added = stories;
+    await pump(tester, 'ar', repo);
+    await moves(tester, repo, DateTime(2026, 12, 18, 15, 36));
+    expect(find.text('توقفك: مقهى يونس'), findsOneWidget);
+    expect(find.text('البيت قبل 5:10 م مع هذا التوقف.'), findsOneWidget);
+    await tester.ensureVisible(find.text('لست أنا من يقود'));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Ask: directions to a shop on the way, not to a sample', (tester) async {
+    final repo = FakeRepo(items: day)
+      ..answerFor = (_) => Answer(
+        const Bi('Two.', 'اثنان.'),
+        ways: [onRoad('Total')],
+        offers: const [
+          OfferMatch(studentOffer, atPlace: 2),
+          OfferMatch(
+            Offer(
+              id: 's',
+              business: Bi('Made up', 'خيالي'),
+              headline: Bi('x', 'x'),
+              lat: 0,
+              lng: 0,
+              sample: true,
+            ),
+            atPlace: 2,
+          ),
+        ],
+      );
+    await pump(tester, 'en', repo);
+    await tab(tester, 'Ask');
+    await tester.tap(find.text('Why are you quiet?').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Directions to Total'));
+    await tester.pumpAndSettle();
+    expect(repo.directions, hasLength(1));
+    expect(find.byTooltip('Directions to Bean Corner'), findsOneWidget);
+    expect(find.byTooltip('Directions to Made up'), findsNothing);
+  });
+
+  testWidgets('Privacy lists what the map app got', (tester) async {
+    final repo = FakeRepo(items: day)
+      ..sentLog = [
+        SentRecord(
+          at: DateTime(2026, 12, 18, 15, 35),
+          service: mapAppService,
+          payload: '33.90025,35.57318',
+          ok: true,
+        ),
+      ];
+    await pump(tester, 'en', repo);
+    await tab(tester, 'Privacy');
+    await tester.scrollUntilVisible(find.text('Your map app'), 200);
+    expect(find.text('Fri 18/12 · 3:35 PM · got \u206833.90025,35.57318\u2069'), findsOneWidget);
   });
 
   testWidgets('Study mode: a code, routines checked, and the report shared as shown', (
