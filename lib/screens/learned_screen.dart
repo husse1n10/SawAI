@@ -4,10 +4,12 @@ import '../l10n/strings.dart';
 import '../learn/learned.dart';
 import '../learn/places.dart';
 import '../learn/routines.dart';
+import '../learn/shop_habits.dart';
 import '../theme/app_theme.dart';
 import '../trips/logger_repo.dart';
 import '../widgets/common.dart';
 import 'drive_times_screen.dart';
+import 'stop_parts.dart' show categoryIcon;
 import 'suggestions_screen.dart';
 
 /// The Learned tab: places and routines SawAI found in the recorded trips,
@@ -95,7 +97,7 @@ class _LearnedScreenState extends State<LearnedScreen> {
                       children: [
                         const SizedBox(height: Gap.l),
                         SectionLabel(context.tr(S.routines)),
-                        if (l.routines.isEmpty)
+                        if (l.routines.isEmpty && l.shopHabits.isEmpty)
                           _Hint(
                             '${context.tr(S.noRoutines)} ${context.tr(S.daysRecorded(l.daysRecorded))}',
                           )
@@ -103,7 +105,8 @@ class _LearnedScreenState extends State<LearnedScreen> {
                           ListGroup(
                             dividerIndent: indent,
                             children: [
-                              for (final r in l.routines) RoutineRow(routine: r, learned: l),
+                              for (final r in l.routines.followedBy(l.shopHabits))
+                                RoutineRow(routine: r, learned: l),
                             ],
                           ),
                         const SizedBox(height: Gap.xxl),
@@ -241,7 +244,7 @@ class RoutineRow extends StatelessWidget {
               '$days · ${context.tr(S.leavesAround(time))} · ${context.tr(S.usually(duration))}\n$seen',
         );
       case RoutineType.stop:
-        final next = r.nextPlace;
+        final next = r.nextPlace, shop = kindOfShop(r.place);
         final way = next == null
             ? null
             : learned.kindOf(next) == PlaceKind.home && learned.places[next]?.name == null
@@ -254,9 +257,10 @@ class RoutineRow extends StatelessWidget {
           if (way != null) context.tr(way),
         ];
         return ListRow(
-          leading: const RowIcon(AppIcons.pin),
+          leading: RowIcon(shop == null ? AppIcons.pin : categoryIcon(shop)),
           title: context.tr(learned.label(r.place)),
-          subtitle: '${facts.join(' · ')}\n$seen',
+          subtitle:
+              '${facts.join(' · ')}\n${shop == null ? seen : context.tr(S.seenAtShops(r.count, r.shops))}',
         );
     }
   }

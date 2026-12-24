@@ -40,8 +40,11 @@ too little data per driver to fit them.
 - **Home, with a suggestion:** one line if the usual stop, or another shop of its kind on the way,
   has an offer they can use.
 
-Home never sends a notification for another shop. The need score is about the stop the driver usually
-makes, and says nothing about wanting a different shop.
+- **A habit at a kind of shop** (added later, [kind-needs.md](kind-needs.md)): the first shop in the
+  ranking is the one the suggestion names.
+
+When the usual stop is one place, SawAI never sends a notification for another shop. The need score is
+then about that place, and says nothing about wanting a different one.
 
 ## Does it help? A simulation
 

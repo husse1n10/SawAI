@@ -443,23 +443,33 @@ class LoggerTaskHandler extends TaskHandler {
     final learned = Learned.from(data, now);
     final estimates = await store.estimates();
     final past = await store.suggestions(since: now.subtract(needLookback));
-    final decision = decide(
-      suggestInputFor(
-        at: at,
-        now: now,
-        data: data,
-        learned: learned,
-        estimates: estimates,
-        homeBy: await FlutterForegroundTask.getData<int>(key: LoggerMsg.homeByKey),
-        past: past,
-        leaving: leaving,
-      ),
+    final homeBy = await FlutterForegroundTask.getData<int>(key: LoggerMsg.homeByKey);
+    final decision = decideNow(
+      at: at,
+      now: now,
+      data: data,
+      learned: learned,
+      estimates: estimates,
+      homeBy: homeBy,
+      past: past,
+      leaving: leaving,
     );
-    final (s, held) = switch (decision) {
+    final (found, held) = switch (decision) {
       Speak(:final suggestion) => (suggestion, false),
       Defer(:final suggestion) => (suggestion, true),
       Quiet() => (null, false),
     };
+    final s = found == null
+        ? null
+        : await store.nameShop(
+            found,
+            data: data,
+            learned: learned,
+            estimates: estimates,
+            now: now,
+            homeBy: homeBy,
+            student: await FlutterForegroundTask.getData<bool>(key: LoggerMsg.studentKey) ?? false,
+          );
     if (s == null) return;
     // Left while this was being worked out: too late to say it.
     if (_seg.currentStay?.id != stayId || _seg.unsureSince != null) return;

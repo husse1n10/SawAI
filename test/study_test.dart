@@ -9,6 +9,8 @@ import 'package:sawai/drive/compare.dart';
 import 'package:sawai/drive/route_time.dart';
 import 'package:sawai/learn/learned.dart';
 import 'package:sawai/learn/places.dart';
+import 'package:sawai/learn/shop_habits.dart';
+import 'package:sawai/stops/poi.dart';
 import 'package:sawai/privacy/sent.dart';
 import 'package:sawai/study/battery.dart';
 import 'package:sawai/study/recording.dart';
@@ -238,6 +240,37 @@ void main() {
       expect(ask, isNot(contains('log')), reason: 'not included unless chosen');
       expect(j['privacy'], containsPair('requests', {'osrm': 2, 'list': 1}));
       expect(j['privacy'], containsPair('failed', 1));
+    });
+
+    test('a kind of shop: any shop of it counts as the stop', () {
+      final cafes = StudyDraft(
+        participant: draft.participant,
+        platform: draft.platform,
+        battery: draft.battery,
+        made: draft.made,
+        recording: draft.recording,
+        data: LearnData(
+          places: data.places,
+          visits: data.visits,
+          trips: data.trips,
+          daysRecorded: data.daysRecorded,
+          nearShops: const {
+            pharmacyId: [Category.pharmacy],
+          },
+        ),
+        learned: learned,
+        comparison: draft.comparison,
+        suggestions: [suggestion.about(anyShop(Category.pharmacy)), deferred],
+        replay: draft.replay,
+        asks: const [],
+        sent: const [],
+        settings: const {},
+      );
+      final s = cafes.toJson()['suggestions']! as Map<String, Object?>;
+      expect((s['shown'], s['stopped'], s['keptPromise']), (1, 1, 1));
+      expect(s['byKind'], {'shown': 1, 'stopped': 1});
+      expect((draft.toJson()['suggestions']! as Map)['byKind'], {'shown': 0, 'stopped': 0});
+      expect((draft.toJson()['learning']! as Map)['shopHabits'], 0);
     });
 
     test('battery use and response times', () {

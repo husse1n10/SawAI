@@ -1,3 +1,5 @@
+import '../stops/poi.dart';
+
 /// What the driver did with a suggestion.
 enum SuggestionResponse {
   /// "Add stop".
@@ -28,11 +30,14 @@ class SuggestionRecord {
     this.useful,
     this.held = false,
     this.need,
+    this.shop,
   });
 
   final int id;
   final DateTime madeAt;
   final int at;
+
+  /// A place, or a kind of shop (`anyShop`).
   final int stop;
   final int dest;
   final DateTime departAt;
@@ -51,6 +56,29 @@ class SuggestionRecord {
 
   /// The need score it was made with, 0 to 1.
   final double? need;
+
+  /// The shop it named, when [stop] is a kind of shop.
+  final ShopStop? shop;
+
+  /// The same suggestion, about [stop].
+  SuggestionRecord about(int stop) => SuggestionRecord(
+    id: id,
+    madeAt: madeAt,
+    at: at,
+    stop: stop,
+    dest: dest,
+    departAt: departAt,
+    arriveAt: arriveAt,
+    promised: promised,
+    dwell: dwell,
+    weekdays: weekdays,
+    extra: extra,
+    response: response,
+    useful: useful,
+    held: held,
+    need: need,
+    shop: shop,
+  );
 
   /// The driver didn't want it: they went straight, or it wasn't useful.
   bool get dismissed => response == SuggestionResponse.straight || useful == false;

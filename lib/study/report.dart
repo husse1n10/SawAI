@@ -3,6 +3,8 @@ import 'dart:convert';
 import '../drive/compare.dart';
 import '../learn/learned.dart';
 import '../learn/places.dart';
+import '../learn/routines.dart' show TripRecord;
+import '../learn/shop_habits.dart';
 import '../privacy/sent.dart';
 import '../suggest/engine.dart';
 import '../suggest/record.dart';
@@ -15,7 +17,8 @@ import 'records.dart';
 /// Bumped when the report's fields change; `evaluation/analyze.py` reads it.
 /// 2: deferred suggestions counted apart from the ones with a notification.
 /// 3: the platform, battery use and response times.
-const studySchema = 3;
+/// 4: habits of stopping at a kind of shop, and the suggestions they led to.
+const studySchema = 4;
 
 /// The app build, so reports from different builds can be told apart.
 const studyAppVersion = '0.9';
@@ -105,6 +108,8 @@ class StudyDraft {
         'routinesRight': right,
         'routinesWrong': wrong,
         'routinesNotChecked': routines - right - wrong,
+        // Not among the routines above, nor checked.
+        'shopHabits': learned.shopHabits.length,
       },
       'drives': data.trips.length,
       'driveTimes': {
@@ -155,9 +160,19 @@ class StudyDraft {
           .convert(toJson(checks: checks, includeQuestions: includeQuestions));
 
   Map<String, Object?> _suggestions() {
+    // For a kind of shop, any shop of that kind counts as the stop, by what was
+    // known when it was suggested.
+    List<TripRecord> tripsFor(SuggestionRecord r) => kindOfShop(r.stop) == null
+        ? data.trips
+        : asShopKinds(
+            trips: data.trips,
+            visits: data.visits,
+            shops: shopKinds(data.nearShops, data.visits.where((v) => v.arrive.isBefore(r.madeAt))),
+            kinds: learned.kinds,
+          ).trips;
     List<ReplayCase> outcomesOf(List<SuggestionRecord> records) => [
       for (final r in records)
-        if (_stayOf(r) case final stay?) outcomeOf(_asSuggestion(r), r.madeAt, stay, data.trips),
+        if (_stayOf(r) case final stay?) outcomeOf(_asSuggestion(r), r.madeAt, stay, tripsFor(r)),
     ];
     final held = [
       for (final s in this.suggestions)
@@ -184,6 +199,11 @@ class StudyDraft {
         'notAnswered': suggestions.where((s) => s.useful == null).length,
       },
       'arrivalErrorsMin': _sorted([for (final o in outcomes) ?o.arrivalError]),
+      // Of the ones above, those about a kind of shop.
+      'byKind': {
+        'shown': suggestions.where((s) => kindOfShop(s.stop) != null).length,
+        'stopped': outcomes.where((o) => o.stopped && kindOfShop(o.suggestion.stop) != null).length,
+      },
       // Waited on Home only. Unanswered ones may never have been seen.
       'deferred': {
         'count': held.length,

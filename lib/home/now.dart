@@ -3,7 +3,9 @@ import '../drive/history.dart';
 import '../l10n/strings.dart';
 import '../learn/learned.dart';
 import '../learn/places.dart';
+import '../learn/routines.dart';
 import '../learn/schedule.dart';
+import '../learn/shop_habits.dart';
 import '../suggest/context.dart';
 import '../suggest/engine.dart';
 import '../suggest/plan.dart';
@@ -33,6 +35,9 @@ enum Hush {
   /// No routines yet.
   learning,
 
+  /// A usual stop at a kind of shop, but there is none to name on the road.
+  noShop,
+
   // The rest come from [QuietReason].
   inClass,
   noPlan,
@@ -54,6 +59,7 @@ extension HushWhy on Hush {
     Hush.moving => S.hushMoving,
     Hush.suggestionsOff => S.hushOff,
     Hush.learning => S.hushLearning,
+    Hush.noShop => S.hushNoShop,
     Hush.inClass => S.hushInClass,
     Hush.noPlan => S.hushNoPlan,
     Hush.noErrand => S.hushNoErrand,
@@ -79,6 +85,7 @@ class NextDrive {
     this.afterClass = false,
   });
 
+  /// A place, or a kind of shop ([anyShop]).
   final int to;
 
   /// The usual departure time today, or the one the schedule gives.
@@ -135,6 +142,7 @@ class HomeNow {
     this.arrival,
     this.hush,
     this.late,
+    this.toName,
     this.homeBy,
     this.kinds = const {},
     this.schedule = Schedule.none,
@@ -156,21 +164,32 @@ class HomeNow {
 
   /// The usual stop there isn't time for, when that is why.
   final LateStop? late;
+
+  /// About to be suggested, but only as a kind of shop: whether there is one to
+  /// name takes the shop lists ([noShop]).
+  final Suggestion? toName;
   final int? homeBy;
   final Map<int, PlaceKind> kinds;
   final Schedule schedule;
 
+  /// The same, when there was no shop to name for [toName].
+  HomeNow noShop() => HomeNow(
+    activity: activity,
+    place: place,
+    since: since,
+    next: next,
+    drive: drive,
+    arrival: arrival,
+    hush: Hush.noShop,
+    homeBy: homeBy,
+    kinds: kinds,
+    schedule: schedule,
+  );
+
   /// When they need to be at [place] for a drive leaving at [depart]: their
   /// goal for home, the next class for campus. Null without either.
-  DateTime? goalAt(int place, DateTime depart) => switch (kinds[place]) {
-    PlaceKind.home when homeBy != null => DateTime(
-      depart.year,
-      depart.month,
-      depart.day,
-    ).add(Duration(minutes: homeBy!)),
-    PlaceKind.campus => schedule.classFor(depart),
-    _ => null,
-  };
+  DateTime? goalAt(int place, DateTime depart) =>
+      goalFor(place, depart, kinds: kinds, homeBy: homeBy, schedule: schedule);
 
   /// Time to spare before the "be home by" goal when arriving at [place] at
   /// [at]; negative when late. Null without a goal, or if [place] isn't home.
@@ -210,8 +229,14 @@ HomeNow homeNow({
 }) {
   if (!running) return HomeNow.off;
   final comparison = DriveComparison.from(data.trips, estimates);
-  Leg? leg(int from, int to, DateTime at) =>
-      legTime(from, to, at, trips: data.trips, estimates: estimates, comparison: comparison);
+  Leg? leg(int from, int to, DateTime at, {List<TripRecord>? trips}) => legTime(
+    from,
+    to,
+    at,
+    trips: trips ?? data.trips,
+    estimates: estimates,
+    comparison: comparison,
+  );
 
   Visit? last;
   for (final v in data.visits) {
@@ -231,10 +256,10 @@ HomeNow homeNow({
       schedule: data.schedule,
     );
   }
-  List<PlannedDrive> planned(int from, DateTime day) => plannedDrives(
+  List<PlannedDrive> planned(int from, DateTime day, List<Routine> routines) => plannedDrives(
     from: from,
     midnight: DateTime(day.year, day.month, day.day),
-    routines: learned.routines,
+    routines: routines,
     trips: data.trips,
     schedule: data.schedule,
     kinds: learned.kinds,
@@ -248,7 +273,7 @@ HomeNow homeNow({
     // Today's plan first (Fridays to the pharmacy, other days home), then
     // wherever they drive most from here at this time.
     PlannedDrive? usual;
-    for (final p in from == null ? const <PlannedDrive>[] : planned(from, left)) {
+    for (final p in from == null ? const <PlannedDrive>[] : planned(from, left, learned.routines)) {
       final gap = p.leaveAt.difference(left).abs();
       if (gap > const Duration(hours: 1)) continue;
       if (usual == null || gap < usual.leaveAt.difference(left).abs()) usual = p;
@@ -291,43 +316,61 @@ HomeNow homeNow({
   }
 
   // The earliest drive expected from here today that hasn't been missed.
-  NextDrive? next;
-  for (final p in planned(at, now)) {
-    if (p.closes.isBefore(now)) continue;
-    if (next != null && !p.leaveAt.isBefore(next.usual)) continue;
-    final leaveAt = p.leaveAt.isBefore(now) ? now : p.leaveAt;
-    next = NextDrive(
-      to: p.to,
-      usual: p.leaveAt,
-      leaveAt: leaveAt,
-      leg: leg(at, p.to, leaveAt),
-      due: p.due,
-      latest: p.latest,
-      afterClass: p.afterClass,
+  NextDrive? nextOf(List<PlannedDrive> drives, List<TripRecord> trips) {
+    NextDrive? next;
+    for (final p in drives) {
+      if (p.closes.isBefore(now)) continue;
+      if (next != null && !p.leaveAt.isBefore(next.usual)) continue;
+      final leaveAt = p.leaveAt.isBefore(now) ? now : p.leaveAt;
+      next = NextDrive(
+        to: p.to,
+        usual: p.leaveAt,
+        leaveAt: leaveAt,
+        leg: leg(at, p.to, leaveAt, trips: trips),
+        due: p.due,
+        latest: p.latest,
+        afterClass: p.afterClass,
+      );
+    }
+    return next;
+  }
+
+  var next = nextOf(planned(at, now, learned.routines), data.trips);
+  // Always out to a café, but never the same one: a usual drive all the same.
+  if (next == null && learned.shopRoutines.isNotEmpty) {
+    next = nextOf(
+      planned(at, now, learned.shopRoutines),
+      asShopKinds(
+        trips: data.trips,
+        visits: data.visits,
+        shops: data.shops,
+        kinds: learned.kinds,
+      ).trips,
     );
   }
 
   Hush? hush;
   LateStop? late;
+  Suggestion? toName;
   if (!suggestionsOn) {
     hush = Hush.suggestionsOff;
   } else {
-    final d = decide(
-      suggestInputFor(
-        at: at,
-        now: now,
-        data: data,
-        learned: learned,
-        estimates: estimates,
-        homeBy: homeBy,
-        past: past,
-      ),
+    final d = decideNow(
+      at: at,
+      now: now,
+      data: data,
+      learned: learned,
+      estimates: estimates,
+      homeBy: homeBy,
+      past: past,
     );
-    if (d is Quiet) {
-      late = d.late;
-      hush = learned.routines.isEmpty && d.reason != QuietReason.inClass
-          ? Hush.learning
-          : Hush.of(d.reason);
+    switch (d) {
+      case Quiet():
+        late = d.late;
+        final nothingYet = learned.routines.isEmpty && learned.shopRoutines.isEmpty;
+        hush = nothingYet && d.reason != QuietReason.inClass ? Hush.learning : Hush.of(d.reason);
+      case Speak(:final suggestion) || Defer(:final suggestion):
+        if (kindOfShop(suggestion.stop) != null) toName = suggestion;
     }
   }
 
@@ -339,6 +382,7 @@ HomeNow homeNow({
     arrival: arrival,
     hush: hush,
     late: late,
+    toName: toName,
     homeBy: homeBy,
     kinds: learned.kinds,
     schedule: data.schedule,

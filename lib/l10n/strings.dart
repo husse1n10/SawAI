@@ -26,6 +26,15 @@ abstract final class S {
     return Bi('$h${nb}h$nb$m${nb}min', '$h$nbس$nb$m$nbد');
   }
 
+  /// "800 m", "4 km": rounded, for "about".
+  static Bi distance(double metres) {
+    const nb = '\u00A0';
+    final m = (metres / 50).round() * 50;
+    if (m < 1000) return Bi('$m${nb}m', '$m$nbم');
+    final k = (metres / 1000).round();
+    return Bi('$k$nb${km.en}', '$k$nb${km.ar}');
+  }
+
   // ── Trip logger ─────────────────────────────────────────────────────
   static const loggerTitle = Bi('Trip logger', 'مسجّل الرحلات');
   static const loggerSub = Bi(
@@ -131,6 +140,12 @@ abstract final class S {
       Bi(_en(n, 'visit'), _ar(n, 'زيارة واحدة', 'زيارتان', 'زيارات', 'زيارة'));
   static Bi seenOn(int n) =>
       Bi('Seen on ${_en(n, 'day')}', 'تكرّرت في ${_ar(n, 'يوم واحد', 'يومين', 'أيام', 'يومًا')}');
+
+  /// For a kind of shop: [shops] is at least two.
+  static Bi seenAtShops(int n, int shops) => Bi(
+    '${seenOn(n).en}, at $shops different ones',
+    '${seenOn(n).ar}، في ${_ar(shops, 'مكان واحد', 'مكانين مختلفين', 'أماكن مختلفة', 'مكانًا مختلفًا')}',
+  );
   static const everyDay = Bi('Every day', 'كل يوم');
   static const weekdays = Bi('Weekdays', 'أيام الأسبوع');
   static const _dayEn = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -264,6 +279,8 @@ abstract final class S {
 
   // ── Suggestions ─────────────────────────────────────────────────────
   static Bi suggestTitle(Bi stop) => Bi('${stop.en} on your way', '${stop.ar} على طريقك');
+  static Bi suggestKindTitle(Bi kind, Bi shop) =>
+      Bi('${kind.en} on your way: ${shop.en}', '${kind.ar} على طريقك: ${shop.ar}');
 
   /// [dest] is null when it's home.
   static Bi suggestMessage(Bi stop, Bi? dest, Bi time) => dest == null
@@ -287,8 +304,21 @@ abstract final class S {
           'يمكنك التوقف والوصول إلى ${dest.ar} قبل ${time.ar}.',
         );
 
-  static Bi suggestWhy(Bi days, Duration? extra, Bi leave) {
-    final usual = Bi('A usual stop: ${days.en}.', 'توقف معتاد: ${days.ar}.');
+  /// [kind]: the stop is a habit at this kind of shop, and the one suggested
+  /// is [awayM] metres down the road.
+  static Bi suggestWhy(Bi days, Duration? extra, Bi leave, {Category? kind, double? awayM}) {
+    final Bi usual;
+    if (kind == null) {
+      usual = Bi('A usual stop: ${days.en}.', 'توقف معتاد: ${days.ar}.');
+    } else {
+      final a = aCategory(kind), away = awayM == null ? null : distance(awayM);
+      usual = Bi(
+        'You usually stop at ${a.en}: ${days.en}.'
+            '${away == null ? '' : ' This one is about ${away.en} from here.'}',
+        'تتوقف عادةً عند ${a.ar}: ${days.ar}.'
+            '${away == null ? '' : ' هذا التوقف على بُعد نحو ${away.ar} من هنا.'}',
+      );
+    }
     if (extra == null || extra.inMinutes < 1) {
       return Bi(
         '${usual.en} Assumes you leave around ${leave.en}.',
@@ -324,11 +354,17 @@ abstract final class S {
     'تُحتسب عروض الطلاب حين يرتّب SawAI التوقفات. يبقى هذا على هاتفك.',
   );
   static const dontSuggest = Bi('Don’t suggest this place', 'عدم اقتراح هذا المكان');
+  static Bi dontSuggestKind(Category c) =>
+      Bi('Don’t suggest ${categories(c).en}', 'عدم اقتراح ${categories(c).ar}');
   static Bi stopAdded(Bi time) =>
       Bi('Stop added. Arriving by ${time.en}.', 'أُضيف التوقف. الوصول قبل ${time.ar}.');
   static const wontSuggest = Bi(
     'SawAI won’t suggest this place again.',
     'لن يقترح SawAI هذا المكان مجددًا.',
+  );
+  static Bi wontSuggestKind(Category c) => Bi(
+    'SawAI won’t suggest ${categories(c).en} again.',
+    'لن يقترح SawAI ${categories(c).ar} مجددًا.',
   );
   static Bi usefulQuestion(Bi stop) => Bi(
     'Was the suggestion to stop at ${stop.en} useful?',
@@ -412,10 +448,10 @@ abstract final class S {
       'تغادر عادةً من هنا في مثل هذا الوقت في هذا اليوم، أو انتهت محاضراتك للتو.',
     ),
     Bi(
-      'You usually make a short stop on this way on this day. Recent weeks count more, and so '
-          'does turning a suggestion down.',
-      'تتوقف عادةً توقفًا قصيرًا على هذا الطريق في هذا اليوم. تُحسب الأسابيع الأخيرة أكثر، '
-          'ويُحسب رفضك لاقتراح سابق.',
+      'You usually make a short stop on this way on this day, at one place or at one kind of '
+          'shop, like a café. Recent weeks count more, and so does turning a suggestion down.',
+      'تتوقف عادةً توقفًا قصيرًا على هذا الطريق في هذا اليوم، في مكان واحد أو عند نوع واحد من '
+          'المحلات، كالمقاهي. تُحسب الأسابيع الأخيرة أكثر، ويُحسب رفضك لاقتراح سابق.',
     ),
     Bi(
       'Both drives have a known time, plus room for their usual error.',
@@ -552,6 +588,10 @@ abstract final class S {
   static const hushLearning = Bi(
     'SawAI is still learning your routines. That takes about three weeks of drives.',
     'لا يزال SawAI يتعلّم عاداتك. يحتاج ذلك إلى نحو ثلاثة أسابيع من الرحلات.',
+  );
+  static const hushNoShop = Bi(
+    'You usually stop at a shop on this way, but SawAI knows none that fits this drive.',
+    'تتوقف عادةً عند محل على هذا الطريق، لكن SawAI لا يعرف محلًا يناسب هذه الرحلة.',
   );
   static const hushNoPlan = Bi(
     'You don’t usually leave here around now.',
@@ -1091,6 +1131,15 @@ abstract final class S {
     Category.atm => const Bi('ATM', 'صرّاف آلي'),
     Category.supermarket => const Bi('Supermarket', 'سوبرماركت'),
   };
+
+  /// "a pharmacy", inside a sentence.
+  static Bi aCategory(Category c) {
+    final name = category(c);
+    return Bi(switch (c) {
+      Category.atm => 'an ATM',
+      _ => 'a ${name.en.toLowerCase()}',
+    }, name.ar);
+  }
 
   /// "pharmacies" / "الصيدليات": plural, and definite in Arabic.
   static Bi categories(Category c) => switch (c) {

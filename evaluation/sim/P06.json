@@ -1,6 +1,6 @@
 {
   "simulated": true,
-  "schema": 3,
+  "schema": 4,
   "app": "0.9",
   "participant": "P06",
   "platform": "android",
@@ -29,7 +29,8 @@
     "routines": 6,
     "routinesRight": 5,
     "routinesWrong": 1,
-    "routinesNotChecked": 0
+    "routinesNotChecked": 0,
+    "shopHabits": 0
   },
   "drives": 62,
   "driveTimes": {
@@ -182,6 +183,10 @@
       "notAnswered": 0
     },
     "arrivalErrorsMin": [],
+    "byKind": {
+      "shown": 0,
+      "stopped": 0
+    },
     "deferred": {
       "count": 2,
       "answers": {

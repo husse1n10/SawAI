@@ -101,19 +101,19 @@ bool offerCounts(
     (o.eligibility == Eligibility.everyone || student);
 
 /// The shop [p] is at, or null.
-Poi? shopAt(Place p, Iterable<Poi> shops) {
-  Poi? best;
-  var bestM = atShopM;
-  for (final s in shops) {
-    // A degree of latitude is 111 km everywhere: a cheap first check.
-    if ((s.lat - p.lat).abs() > 0.001) continue;
-    final m = distanceM(p.lat, p.lng, s.lat, s.lng);
-    if (m <= bestM) {
-      best = s;
-      bestM = m;
-    }
-  }
-  return best;
+Poi? shopAt(Place p, Iterable<Poi> shops) => shopsAt(p, shops).firstOrNull;
+
+/// The shops within [atShopM] of [p], the nearest first.
+List<Poi> shopsAt(Place p, Iterable<Poi> shops) {
+  final found = [
+    for (final s in shops)
+      // A degree of latitude is 111 km everywhere: a cheap first check.
+      if ((s.lat - p.lat).abs() <= 0.001) (s, distanceM(p.lat, p.lng, s.lat, s.lng)),
+  ]..sort((a, b) => a.$2.compareTo(b.$2));
+  return [
+    for (final (s, m) in found)
+      if (m <= atShopM) s,
+  ];
 }
 
 /// Ranks the shops of one kind along [path], the best first.

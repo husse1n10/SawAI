@@ -13,10 +13,16 @@ import 'package:sqflite_sqlcipher/sqflite.dart';
 
 import '../drive/compare.dart';
 import '../drive/route_time.dart';
+import '../learn/learned.dart';
 import '../learn/places.dart';
 import '../learn/routines.dart';
 import '../learn/schedule.dart';
+import '../learn/shop_habits.dart';
 import '../privacy/sent.dart';
+import '../stops/corridor.dart';
+import '../stops/offers.dart';
+import '../stops/pick.dart';
+import '../stops/poi.dart';
 import '../study/battery.dart';
 import '../study/records.dart';
 import '../suggest/engine.dart';
@@ -96,6 +102,8 @@ class LearnData {
     required this.trips,
     required this.daysRecorded,
     this.schedule = Schedule.none,
+    this.nearShops = const {},
+    this.kindsOff = const {},
   });
 
   final List<Place> places;
@@ -107,6 +115,16 @@ class LearnData {
 
   /// The classes the driver typed in, if any.
   final Schedule schedule;
+
+  /// The kinds of shop at each place, the nearest first ([kindsNear]). Empty
+  /// without the shop lists.
+  final Map<int, List<Category>> nearShops;
+
+  /// What kind of shop each place counts as, from all of [visits].
+  Map<int, Category> get shops => shopKinds(nearShops, visits);
+
+  /// Kinds of shop the user asked not to be told about, as `anyShop`.
+  final Set<int> kindsOff;
 }
 
 /// Encrypted on-device store for raw fixes, stays, trips, places and
@@ -177,8 +195,8 @@ class TripStore {
   /// 6: downloaded lists. 7: study sessions and questions. 8: deferred
   /// suggestions, and the need score behind each one. 9: battery samples,
   /// and how long requests and answers took. 10: the class schedule.
-  /// 11: which fixes can't be right.
-  static const schemaVersion = 11;
+  /// 11: which fixes can't be right. 12: suggestions for a kind of shop.
+  static const schemaVersion = 12;
 
   @visibleForTesting
   static Future<void> createV1(Database db) async {
@@ -291,6 +309,21 @@ class TripStore {
     if (from < 11 && to >= 11) {
       // Locations the phone can't have been at: kept, but never learned from.
       await db.execute('ALTER TABLE fixes ADD COLUMN suspect INTEGER NOT NULL DEFAULT 0');
+    }
+    if (from < 12 && to >= 12) {
+      // For a kind of shop, stop_place holds its [anyShop], and these the shop
+      // that was named. kinds_off: the kinds the user doesn't want suggested.
+      for (final column in const [
+        'shop_id INTEGER',
+        'shop_name TEXT',
+        'shop_name_ar TEXT',
+        'shop_lat REAL',
+        'shop_lng REAL',
+        'shop_along_m REAL',
+      ]) {
+        await db.execute('ALTER TABLE suggestions ADD COLUMN $column');
+      }
+      await db.execute('CREATE TABLE kinds_off(kind INTEGER PRIMARY KEY)');
     }
   }
 
@@ -588,10 +621,19 @@ class TripStore {
       'weekdays': (s.weekdays.toList()..sort()).join(' '),
       'held': held ? 1 : 0,
       'need': s.need,
+      if (s.shop case final shop?) ...{
+        'shop_id': shop.poi.id,
+        'shop_name': shop.poi.name,
+        'shop_name_ar': shop.poi.nameAr,
+        'shop_lat': shop.poi.lat,
+        'shop_lng': shop.poi.lng,
+        'shop_along_m': shop.alongM,
+      },
     });
   }
 
-  /// "Don't suggest this place" also turns the place off for suggestions.
+  /// "Don't suggest this place" also turns the place off for suggestions, and
+  /// "Don't suggest cafés" the kind.
   Future<void> respondSuggestion(int id, SuggestionResponse response) => _db.transaction((
     tx,
   ) async {
@@ -602,14 +644,21 @@ class TripStore {
         '(SELECT stop_place FROM suggestions WHERE id = ?)',
         [id],
       );
+      await tx.rawInsert(
+        'INSERT OR IGNORE INTO kinds_off(kind) '
+        'SELECT stop_place FROM suggestions WHERE id = ? AND stop_place < 0',
+        [id],
+      );
     }
   });
 
   Future<void> rateSuggestion(int id, {required bool useful}) =>
       _db.update('suggestions', {'useful': useful ? 1 : 0}, where: 'id = ?', whereArgs: [id]);
 
-  Future<void> allowSuggestions(int placeId) =>
-      _db.update('places', {'no_suggest': 0}, where: 'id = ?', whereArgs: [placeId]);
+  /// [stop]: a place, or a kind of shop ([anyShop]).
+  Future<void> allowSuggestions(int stop) => kindOfShop(stop) == null
+      ? _db.update('places', {'no_suggest': 0}, where: 'id = ?', whereArgs: [stop])
+      : _db.delete('kinds_off', where: 'kind = ?', whereArgs: [stop]);
 
   // ── Reads (UI) ──────────────────────────────────────────────────────
 
@@ -698,6 +747,8 @@ class TripStore {
       ],
       daysRecorded: (days.single['n'] as int?) ?? 0,
       schedule: await schedule(),
+      nearShops: kindsNear(places, (await shops()).values.expand((l) => l)),
+      kindsOff: {for (final r in await _db.query('kinds_off')) r['kind']! as int},
     );
   }
 
@@ -800,6 +851,92 @@ class TripStore {
     );
   }
 
+  static const offersPack = 'offers';
+  static String shopPack(Category c) => 'pois/${c.name}';
+
+  /// The downloaded shop lists. A kind that isn't there is left out.
+  ///
+  /// Read for every decision, so they are kept until a list changes. The
+  /// recording service has its own copy of this store: it asks the database.
+  Future<Map<Category, List<Poi>>> shops() async {
+    final rows = await _db.query('packs', columns: ['name', 'fetched'], orderBy: 'name');
+    final stamp = [for (final r in rows) '${r['name']} ${r['fetched']}'].join(',');
+    if (stamp == _shopsStamp) return _shops;
+    final out = <Category, List<Poi>>{};
+    for (final c in Category.values) {
+      final p = await pack(shopPack(c));
+      if (p == null) continue;
+      try {
+        final list = (jsonDecode(p.body) as Map<String, Object?>)['pois']! as List<Object?>;
+        out[c] = [for (final j in list) Poi.fromJson(c, j! as Map<String, Object?>)];
+      } catch (_) {}
+    }
+    _shopsStamp = stamp;
+    return _shops = out;
+  }
+
+  String? _shopsStamp;
+  Map<Category, List<Poi>> _shops = const {};
+
+  /// The downloaded offers.
+  Future<List<Offer>> offers() async {
+    final p = await pack(offersPack);
+    if (p == null) return const [];
+    try {
+      final list = (jsonDecode(p.body) as Map<String, Object?>)['offers']! as List<Object?>;
+      return [for (final o in list) Offer.fromJson(o! as Map<String, Object?>)];
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  /// Names the shop when [s] is about a kind of shop ([pickShop]). Null when
+  /// there is none to name.
+  Future<Suggestion?> nameShop(
+    Suggestion s, {
+    required LearnData data,
+    required Learned learned,
+    required List<Estimate> estimates,
+    required DateTime now,
+    required int? homeBy,
+    required bool student,
+  }) async {
+    final kind = kindOfShop(s.stop);
+    if (kind == null) return s;
+    return pickShop(
+      s,
+      path: await roadBetween(data.trips, s.at, s.dest),
+      pois: (await shops())[kind] ?? const [],
+      offers: await offers(),
+      places: data.places,
+      kinds: learned.kinds,
+      visits: data.visits,
+      now: now,
+      student: student,
+      direct: legTime(
+        s.at,
+        s.dest,
+        s.departAt,
+        trips: data.trips,
+        estimates: estimates,
+        comparison: DriveComparison.from(data.trips, estimates),
+      ),
+      goal: goalFor(
+        s.dest,
+        s.departAt,
+        kinds: learned.kinds,
+        homeBy: homeBy,
+        schedule: data.schedule,
+      ),
+    );
+  }
+
+  /// The road of the drive that [latestWay] finds. Empty without one.
+  Future<List<LatLng>> roadBetween(List<TripRecord> trips, int from, int to) async {
+    final way = latestWay(trips, from, to);
+    return way == null ? const [] : thinPath(await fixesBetween(way.start, way.end));
+  }
+
   /// The fixes recorded between [start] and [end]: one drive's path, without
   /// the ones that can't be right.
   Future<List<Fix>> fixesBetween(DateTime start, DateTime end) async => [
@@ -871,8 +1008,25 @@ class TripStore {
           useful: r['useful'] == null ? null : r['useful'] == 1,
           held: r['held'] == 1,
           need: (r['need'] as num?)?.toDouble(),
+          shop: _shopFrom(r),
         ),
     ];
+  }
+
+  static ShopStop? _shopFrom(Map<String, Object?> r) {
+    final id = r['shop_id'] as int?, kind = kindOfShop(r['stop_place']! as int);
+    if (id == null || kind == null) return null;
+    return ShopStop(
+      Poi(
+        id: id,
+        category: kind,
+        lat: r['shop_lat']! as double,
+        lng: r['shop_lng']! as double,
+        name: r['shop_name'] as String?,
+        nameAr: r['shop_name_ar'] as String?,
+      ),
+      alongM: r['shop_along_m']! as double,
+    );
   }
 
   /// The departure since the last stop. Null while the phone is there, or
@@ -968,6 +1122,8 @@ class TripStore {
           'useful',
           'held',
           'need',
+          'shop_id',
+          'shop_name',
         ],
         'estimates' => const [
           'id',
@@ -1091,6 +1247,7 @@ class TripStore {
     await tx.delete('asks');
     await tx.delete('battery');
     await tx.delete('classes');
+    await tx.delete('kinds_off');
   });
 }
 

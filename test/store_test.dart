@@ -14,15 +14,18 @@ import 'package:sawai/drive/compare.dart';
 import 'package:sawai/drive/estimator.dart';
 import 'package:sawai/drive/google_routes.dart';
 import 'package:sawai/drive/route_time.dart';
+import 'package:sawai/home/now.dart';
 import 'package:sawai/learn/learned.dart';
 import 'package:sawai/learn/places.dart';
 import 'package:sawai/learn/routines.dart';
 import 'package:sawai/learn/schedule.dart';
+import 'package:sawai/learn/shop_habits.dart';
 import 'package:sawai/privacy/sent.dart';
 import 'package:sawai/stops/corridor.dart';
 import 'package:sawai/study/battery.dart';
 import 'package:sawai/study/records.dart';
 import 'package:sawai/stops/poi.dart';
+import 'package:sawai/suggest/context.dart';
 import 'package:sawai/suggest/engine.dart';
 import 'package:sawai/suggest/record.dart';
 import 'package:sawai/trips/geo.dart';
@@ -600,6 +603,193 @@ void main() {
     ]);
     expect([for (final w in found) w.poi.id], [1]);
     expect(latestTrip(data.trips, trip.fromPlace!, trip.toPlace), same(trip));
+  });
+
+  group('a kind of shop', () {
+    /// Three cafés on the straight road from home to campus, 20 m off it.
+    (double, double) cafe(int i) {
+      final k = 0.3 + 0.2 * i;
+      return (home.$1 + (campus.$1 - home.$1) * k, home.$2 + (campus.$2 - home.$2) * k);
+    }
+
+    final list = jsonEncode({
+      'pois': [
+        for (var i = 0; i < 3; i++)
+          {'id': i + 1, 'lat': cafe(i).$1 + 0.0002, 'lng': cafe(i).$2, 'name': 'Café $i'},
+      ],
+    });
+    DateTime at(int d, int h, [int m = 0]) => DateTime(2026, 12, d, h, m);
+
+    test('from recorded drives to a named café, and turned off again', () async {
+      final db = await openCurrent(p.join(tmp.path, 'kinds.db'));
+      addTearDown(db.close);
+      final store = TripStore.forDatabase(db);
+      final seg = Segmenter();
+      Future<void> record(List<Fix> fixes) async {
+        for (final f in fixes) {
+          await store.addFix(f);
+          await store.apply(seg.add(f));
+        }
+      }
+
+      const every = 300;
+      // Two weeks: a different café each morning, straight home at four.
+      await record(stillUntil(home, at(6, 20), at(7, 7, 40), every: every));
+      for (var i = 0; i < 10; i++) {
+        final d = 7 + i + (i > 4 ? 2 : 0), stop = cafe(i % 3);
+        final there = drive(home, stop, at(d, 7, 40));
+        final waited = stillUntil(stop, after(there), after(there).add(const Duration(minutes: 9)));
+        final on = drive(stop, campus, after(waited));
+        final parked = stillUntil(campus, after(on), at(d, 16), every: every);
+        final back = drive(campus, home, at(d, 16));
+        final next = i == 4 ? d + 3 : d + 1;
+        await record([
+          ...there,
+          ...waited,
+          ...on,
+          ...parked,
+          ...back,
+          ...stillUntil(home, after(back), at(next, 7, 20), every: every),
+        ]);
+      }
+
+      final now = at(19, 7, 20).add(const Duration(days: 2)); // Monday
+      Future<Decision> said() async {
+        final data = await store.learnData();
+        return decideNow(
+          at: 1,
+          now: now,
+          data: data,
+          learned: Learned.from(data, now),
+          estimates: const [],
+          homeBy: null,
+          past: await store.suggestions(),
+        );
+      }
+
+      Future<Suggestion?> named(Suggestion s) async {
+        final data = await store.learnData();
+        return store.nameShop(
+          s,
+          data: data,
+          learned: Learned.from(data, now),
+          estimates: const [],
+          now: now,
+          homeBy: null,
+          student: false,
+        );
+      }
+
+      expect((await store.learnData()).shops, isEmpty, reason: 'no list yet');
+      expect(await said(), isNot(isA<Speak>()), reason: 'no café is a habit by itself');
+
+      await store.savePack(TripStore.shopPack(Category.cafe), list, at: at(8, 9));
+      final data = await store.learnData();
+      expect(data.shops.values, everyElement(Category.cafe));
+      expect(data.shops, hasLength(3));
+      final s = (await said() as Speak).suggestion;
+      expect(s.stop, anyShop(Category.cafe));
+
+      // They never drove straight there, so the road is one with a stop.
+      expect(latestTrip(data.trips, s.at, s.dest), isNull);
+      final withShop = (await named(s))!;
+      expect(withShop.shop!.poi.name, startsWith('Café '));
+      expect(withShop.shop!.alongM, greaterThan(5000));
+
+      // No name to look for: nothing to say, and Home says so.
+      await store.savePack(
+        TripStore.shopPack(Category.cafe),
+        list.replaceAll('name', 'noname'),
+        at: at(8, 10),
+      );
+      expect(await named(s), isNull);
+      await store.savePack(TripStore.shopPack(Category.cafe), list, at: at(8, 11));
+      final screen = homeNow(
+        now: now,
+        running: true,
+        data: data,
+        learned: Learned.from(data, now),
+        estimates: const [],
+        homeBy: null,
+        past: const [],
+        departure: null,
+      );
+      expect((screen.hush, screen.toName?.stop), (null, anyShop(Category.cafe)));
+      expect((screen.noShop().hush, screen.noShop().next?.to), (Hush.noShop, screen.next?.to));
+
+      final id = await store.addSuggestion(withShop, now);
+      final r = (await store.suggestions()).single;
+      expect(r.stop, anyShop(Category.cafe));
+      expect(
+        (r.shop!.poi.id, r.shop!.poi.name, r.shop!.poi.category, r.shop!.alongM),
+        (withShop.shop!.poi.id, withShop.shop!.poi.name, Category.cafe, withShop.shop!.alongM),
+      );
+
+      await store.respondSuggestion(id, SuggestionResponse.never);
+      expect((await store.learnData()).kindsOff, {anyShop(Category.cafe)});
+      expect((await store.learnData()).places.any((p) => p.noSuggest), isFalse);
+      await db.delete('suggestions');
+      expect((await said() as Quiet).reason, QuietReason.turnedOff);
+
+      await store.allowSuggestions(anyShop(Category.cafe));
+      expect(await said(), isA<Speak>());
+
+      await store.respondSuggestion(
+        await store.addSuggestion(withShop, now),
+        SuggestionResponse.never,
+      );
+      await store.deleteAll();
+      expect((await store.learnData()).kindsOff, isEmpty);
+    });
+
+    test('a new list is noticed, a broken one is left out', () async {
+      final db = await openCurrent(p.join(tmp.path, 'lists.db'));
+      addTearDown(db.close);
+      final store = TripStore.forDatabase(db);
+      expect(await store.shops(), isEmpty);
+      await store.savePack('pois/cafe', list, at: at(8, 9));
+      expect((await store.shops())[Category.cafe], hasLength(3));
+      expect(await store.shops(), same(await store.shops()), reason: 'read once');
+      // Saved by the app while the recording service has its own store.
+      final service = TripStore.forDatabase(db);
+      expect((await service.shops())[Category.cafe], hasLength(3));
+      await store.savePack('pois/cafe', '{"pois":[]}', at: at(9, 9));
+      await store.savePack('pois/fuel', 'not a list', at: at(9, 9));
+      expect((await service.shops())[Category.cafe], isEmpty);
+      expect((await service.shops()).containsKey(Category.fuel), isFalse);
+    });
+
+    test('version 11 suggestions survive the upgrade', () async {
+      final path = p.join(tmp.path, 'v11.db');
+      final v11 = await databaseFactoryFfiNoIsolate.openDatabase(
+        path,
+        options: OpenDatabaseOptions(version: 11, onCreate: TripStore.onCreate),
+      );
+      final t = at(18, 15).millisecondsSinceEpoch;
+      await v11.insert('places', {'lat': home.$1, 'lng': home.$2, 'visits': 4, 'no_suggest': 1});
+      await v11.insert('suggestions', {
+        'made_at': t,
+        'at_place': 1,
+        'stop_place': 2,
+        'dest_place': 3,
+        'depart_at': t,
+        'arrive_at': t,
+        'promised_at': t,
+        'dwell_s': 480,
+        'weekdays': '5',
+        'need': 0.7,
+      });
+      await v11.close();
+      final db = await openCurrent(path);
+      addTearDown(db.close);
+      final store = TripStore.forDatabase(db);
+      final s = (await store.suggestions()).single;
+      expect((s.stop, s.need, s.shop), (2, 0.7, null));
+      final data = await store.learnData();
+      expect(data.places.single.noSuggest, isTrue);
+      expect(data.kindsOff, isEmpty);
+      expect(data.shops, isEmpty);
+    });
   });
 
   test('the SawAI server: what is sent is logged, and lists are cached', () async {

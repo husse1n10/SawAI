@@ -7,6 +7,7 @@ import '../l10n/strings.dart';
 import '../learn/learned.dart';
 import '../learn/places.dart';
 import '../learn/routines.dart';
+import '../learn/shop_habits.dart';
 import '../stops/corridor.dart';
 import '../stops/offers.dart';
 import '../stops/poi.dart';
@@ -108,7 +109,12 @@ class _Answerer {
   DateTime get now => c.now;
   DateTime get today => DateTime(now.year, now.month, now.day);
   DateTime at(int minutes) => today.add(Duration(minutes: minutes));
-  Bi name(int? id) => c.learned.label(id);
+
+  /// "a café" for a kind of shop.
+  Bi name(int? id) {
+    final shop = id == null ? null : kindOfShop(id);
+    return shop == null ? c.learned.label(id) : S.aCategory(shop);
+  }
 
   int? kind(PlaceKind k) {
     for (final e in c.learned.kinds.entries) {
@@ -134,7 +140,11 @@ class _Answerer {
   Answer get nowhere => Answer(c.home.activity == Activity.unsure ? S.askUnsure : S.askWhereAreYou);
 
   /// Where to: the place asked about, else the next usual drive, else home.
-  int? get dest => q.to ?? c.home.next?.to ?? kind(PlaceKind.home);
+  int? get dest {
+    final next = c.home.next?.to;
+    // A café on the way isn't where they are heading.
+    return q.to ?? (next == null || kindOfShop(next) != null ? null : next) ?? kind(PlaceKind.home);
+  }
 
   /// The usual departure if it is still to come and heads to [to] (or to
   /// [via], a stop on the way), else now.
@@ -371,8 +381,8 @@ class _Answerer {
     if (from == null) return nowhere;
     final weekday = q.weekday ?? now.weekday;
     final days = S.days({weekday});
-    final drives =
-        c.learned.routines
+    List<Routine> drivesIn(List<Routine> routines) =>
+        routines
             .where(
               (r) =>
                   r.type == RoutineType.trip &&
@@ -382,6 +392,8 @@ class _Answerer {
             )
             .toList()
           ..sort((a, b) => a.minuteOfDay.compareTo(b.minuteOfDay));
+    var drives = drivesIn(c.learned.routines);
+    if (drives.isEmpty) drives = drivesIn(c.learned.shopRoutines);
     if (drives.isEmpty) return Answer(S.askNoUsual(name(from), days));
     // Today: the next one still to come. Another day: the first.
     final nowMin = minuteOf(now);
@@ -389,7 +401,8 @@ class _Answerer {
         ? drives.where((r) => r.minuteOfDay >= nowMin - 30).firstOrNull ?? drives.first
         : drives.first;
     var text = S.askUsual(days, name(from), clockBi(r.minuteOfDay), name(r.place), r.typical);
-    for (final s in c.learned.routines) {
+    // A habit at one place says more than one at a kind of shop.
+    for (final s in c.learned.routines.followedBy(c.learned.shopHabits)) {
       if (s.type == RoutineType.stop &&
           s.weekdays.contains(weekday) &&
           s.nextPlace == r.place &&
@@ -471,6 +484,19 @@ Bi poiName(Poi p) {
 Bi stopName(StopChoice c) => c.poi.name == null && c.poi.nameAr == null && c.offer != null
     ? c.offer!.business
     : poiName(c.poi);
+
+/// What a suggestion calls its stop: the shop it names, for a kind of shop.
+Bi suggestedStop(int stop, ShopStop? shop, Learned l) =>
+    shop == null ? l.label(stop) : poiName(shop.poi);
+
+/// "Pharmacy on your way", or for a kind of shop the need first: "Café on your
+/// way: Stories".
+Bi suggestionTitle(int stop, ShopStop? shop, Learned l) {
+  final kind = kindOfShop(stop);
+  return kind == null || shop == null
+      ? S.suggestTitle(l.label(stop))
+      : S.suggestKindTitle(S.category(kind), poiName(shop.poi));
+}
 
 /// "4:35 PM" / "4:35 م".
 Bi clockOf(DateTime t) => clockBi(minuteOf(t));

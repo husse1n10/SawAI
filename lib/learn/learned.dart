@@ -2,6 +2,7 @@ import '../l10n/strings.dart';
 import '../trips/store.dart';
 import 'places.dart';
 import 'routines.dart';
+import 'shop_habits.dart';
 
 /// What SawAI has learned so far, ready to show.
 class Learned {
@@ -10,6 +11,7 @@ class Learned {
     required this.kinds,
     required this.routines,
     required this.daysRecorded,
+    this.shopRoutines = const [],
   }) : places = {for (final p in places) p.id: p},
        // "Place 3" keeps its number: places are numbered in the order they
        // were first visited.
@@ -24,6 +26,13 @@ class Learned {
       places: d.places,
       kinds: kinds,
       routines: findRoutines(trips: d.trips, visits: d.visits, kinds: kinds, now: now),
+      shopRoutines: findShopRoutines(
+        trips: d.trips,
+        visits: d.visits,
+        shops: d.shops,
+        kinds: kinds,
+        now: now,
+      ),
       daysRecorded: d.daysRecorded,
     );
   }
@@ -38,6 +47,13 @@ class Learned {
   final Map<int, Place> places;
   final Map<int, PlaceKind> kinds;
   final List<Routine> routines;
+
+  /// Habits of stopping at a kind of shop, and the drives they are on
+  /// ([findShopRoutines]).
+  final List<Routine> shopRoutines;
+
+  /// Only the stops of [shopRoutines].
+  Iterable<Routine> get shopHabits => shopRoutines.where((r) => r.type == RoutineType.stop);
   final int daysRecorded;
   final Map<int, int> _numbers;
 
@@ -46,9 +62,11 @@ class Learned {
   /// The number in "Place 3".
   int numberOf(int id) => _numbers[id] ?? id;
 
-  /// The user's name, else Home / Campus, else "Place 3".
+  /// The user's name, else Home / Campus, else "Place 3". "Café" for a kind of
+  /// shop.
   Bi label(int? placeId) {
     if (placeId == null) return S.stop;
+    if (kindOfShop(placeId) case final shop?) return S.category(shop);
     final name = places[placeId]?.name;
     if (name != null) return Bi.same(name);
     return switch (kindOf(placeId)) {

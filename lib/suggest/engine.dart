@@ -7,6 +7,7 @@ import '../learn/places.dart';
 import '../learn/routines.dart';
 import '../learn/schedule.dart';
 import '../stops/corridor.dart';
+import '../stops/poi.dart';
 import 'leaving.dart';
 import 'need.dart';
 import 'plan.dart';
@@ -81,12 +82,13 @@ class Suggestion {
     required this.weekdays,
     this.extra,
     this.need,
+    this.shop,
   });
 
   /// Where the driver is parked now.
   final int at;
 
-  /// The errand on the way.
+  /// The errand on the way: a place, or a kind of shop (`anyShop`).
   final int stop;
 
   /// Where they are heading after it.
@@ -114,6 +116,23 @@ class Suggestion {
 
   /// The need score, 0 to 1; null under [SuggestRule.fixed].
   final double? need;
+
+  /// The shop to stop at, when [stop] is a kind of shop.
+  final ShopStop? shop;
+
+  Suggestion withShop(ShopStop shop, {required DateTime promised}) => Suggestion(
+    at: at,
+    stop: stop,
+    dest: dest,
+    departAt: departAt,
+    arriveAt: arriveAt,
+    promised: promised,
+    dwell: dwell,
+    weekdays: weekdays,
+    extra: extra,
+    need: need,
+    shop: shop,
+  );
 }
 
 /// Why SawAI said nothing. In the order the checks run.
@@ -403,6 +422,24 @@ Decision decide(SuggestInput i) {
   }
   return Quiet(why ?? QuietReason.noErrand, late: late);
 }
+
+/// When they need to be at [place] for a drive leaving at [depart]: their goal
+/// for home, the next class for campus. Null without either.
+DateTime? goalFor(
+  int place,
+  DateTime depart, {
+  required Map<int, PlaceKind> kinds,
+  required int? homeBy,
+  required Schedule schedule,
+}) => switch (kinds[place]) {
+  PlaceKind.home when homeBy != null => DateTime(
+    depart.year,
+    depart.month,
+    depart.day,
+  ).add(Duration(minutes: homeBy)),
+  PlaceKind.campus => schedule.classFor(depart),
+  _ => null,
+};
 
 /// When they would arrive with a stop at [w], on a drive that takes
 /// [direct] without it: the time SawAI says, margin included.

@@ -1,8 +1,10 @@
 import '../drive/compare.dart';
 import '../learn/places.dart';
 import '../learn/routines.dart';
+import '../learn/shop_habits.dart';
 import '../trips/store.dart';
 import 'engine.dart';
+import 'kinds.dart';
 import 'need.dart';
 import 'plan.dart';
 import 'record.dart';
@@ -173,6 +175,21 @@ ReplayReport replay(
     final schedule = data.schedule.knownBy(day);
     final kinds = schedule.applyTo(soFar.kinds(), pastVisits);
     final routines = findRoutines(trips: pastTrips, visits: pastVisits, kinds: kinds, now: day);
+    final shops = shopKinds(data.nearShops, pastVisits);
+    // For what happened after a suggestion about a kind of shop.
+    late final tripsByKind = asShopKinds(
+      trips: data.trips,
+      visits: data.visits,
+      shops: shops,
+      kinds: kinds,
+    ).trips;
+    final shopRoutines = findShopRoutines(
+      trips: pastTrips,
+      visits: pastVisits,
+      shops: shops,
+      kinds: kinds,
+      now: day,
+    );
     final comparison = DriveComparison.from(pastTrips, pastEstimates);
     final pastSuggestions = [
       for (final s in answered)
@@ -190,29 +207,30 @@ ReplayReport replay(
       final until = stay.leave == null || stay.leave!.isAfter(next) ? next : stay.leave!;
       // The only times worth checking: around an expected departure from here.
       final windows = [
-        for (final p in plannedDrives(
-          from: stay.placeId,
-          midnight: day,
-          routines: routines,
-          trips: pastTrips,
-          schedule: schedule,
-          kinds: kinds,
-          longestTo: (campus, depart) => legTime(
-            stay.placeId,
-            campus,
-            depart,
+        for (final habits in [routines, shopRoutines])
+          for (final p in plannedDrives(
+            from: stay.placeId,
+            midnight: day,
+            routines: habits,
             trips: pastTrips,
-            estimates: pastEstimates,
-            comparison: comparison,
-          )?.longest,
-        ))
-          (p.opens, p.closes),
+            schedule: schedule,
+            kinds: kinds,
+            longestTo: (campus, depart) => legTime(
+              stay.placeId,
+              campus,
+              depart,
+              trips: pastTrips,
+              estimates: pastEstimates,
+              comparison: comparison,
+            )?.longest,
+          ))
+            (p.opens, p.closes),
       ];
       if (windows.isEmpty) continue;
       QuietReason? last;
       for (var t = from; t.isBefore(until); t = t.add(step)) {
         if (!windows.any((w) => !t.isBefore(w.$1) && !t.isAfter(w.$2))) continue;
-        final decision = decide(
+        final decision = decideBoth(
           SuggestInput(
             at: stay.placeId,
             now: t,
@@ -234,16 +252,23 @@ ReplayReport replay(
             comparison: comparison,
             schedule: schedule,
             homeBy: homeBy,
-            suggestedToday: suggested,
+            suggestedToday: withKinds(suggested, shops),
             past: pastSuggestions,
             rule: rule,
             settings: settings,
           ),
+          shopRoutines: shopRoutines,
+          shops: shops,
         );
         switch (decision) {
           case Speak(:final suggestion) || Defer(:final suggestion):
             final deferred = decision is Defer;
-            final c = outcomeOf(suggestion, t, stay, data.trips);
+            final c = outcomeOf(
+              suggestion,
+              t,
+              stay,
+              kindOfShop(suggestion.stop) == null ? data.trips : tripsByKind,
+            );
             suggested.add(suggestion.stop);
             (deferred ? held : cases).add(c);
             if (respond != null) {

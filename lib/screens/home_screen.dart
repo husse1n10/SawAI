@@ -6,6 +6,7 @@ import '../home/other_stop.dart';
 import '../home/views.dart';
 import '../l10n/strings.dart';
 import '../learn/learned.dart';
+import '../learn/shop_habits.dart';
 import '../suggest/record.dart';
 import '../theme/app_theme.dart';
 import '../trips/logger_repo.dart';
@@ -88,7 +89,8 @@ class _HomeScreenState extends State<HomeScreen> {
       case SuggestionResponse.add:
         showAppSnack(context, context.tr(S.stopAdded(clockAt(s.promised))));
       case SuggestionResponse.never:
-        showAppSnack(context, context.tr(S.wontSuggest));
+        final kind = kindOfShop(s.stop);
+        showAppSnack(context, context.tr(kind == null ? S.wontSuggest : S.wontSuggestKind(kind)));
       case SuggestionResponse.straight:
         break;
     }
@@ -317,7 +319,9 @@ class _TripCard extends StatelessWidget {
     } else if (next != null) {
       final leg = next.leg;
       head = context.tr(leg == null ? S.driveTimeUnknown : S.duration(leg.duration));
-      final to = learned.label(next.to), usual = clockAt(next.usual);
+      final shop = kindOfShop(next.to);
+      final to = shop == null ? learned.label(next.to) : S.aCategory(shop);
+      final usual = clockAt(next.usual);
       if (next.due case final due?) {
         line(context.tr(S.toClassAt(to, clockAt(due))));
         final latest = next.latest;

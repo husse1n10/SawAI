@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../ask/answer.dart' show suggestedStop;
 import '../l10n/strings.dart';
+import '../learn/shop_habits.dart';
 import '../suggest/engine.dart';
 import '../suggest/record.dart';
 import '../suggest/views.dart';
@@ -49,8 +51,9 @@ class _SuggestionsScreenState extends State<SuggestionsScreen> {
     await _load();
   }
 
-  Future<void> _allow(int placeId) async {
-    await widget.repo.allowSuggestions(placeId);
+  /// [stop]: a place, or a kind of shop.
+  Future<void> _allow(int stop) async {
+    await widget.repo.allowSuggestions(stop);
     await _load();
   }
 
@@ -98,11 +101,19 @@ class _SuggestionsScreenState extends State<SuggestionsScreen> {
                             ],
                           ),
                         ],
-                        if (v.learned.places.values.any((p) => p.noSuggest)) ...[
+                        if (v.kindsOff.isNotEmpty ||
+                            v.learned.places.values.any((p) => p.noSuggest)) ...[
                           const SizedBox(height: Gap.xxl),
                           SectionLabel(context.tr(S.notSuggested)),
                           ListGroup(
                             children: [
+                              for (final kind in v.kindsOff)
+                                ListRow(
+                                  title: context.tr(S.category(kind)),
+                                  subtitle: context.tr(S.allowAgain),
+                                  onTap: () => _allow(anyShop(kind)),
+                                  chevron: false,
+                                ),
                               for (final p in v.learned.placesByVisits)
                                 if (p.noSuggest)
                                   ListRow(
@@ -227,7 +238,7 @@ class _RecentRow extends StatelessWidget {
       if (s.useful case final u?) context.tr(u ? S.useful : S.notUseful),
     ];
     return ListRow(
-      title: '${context.tr(view.learned.label(s.stop))} · $when',
+      title: '${context.tr(suggestedStop(s.stop, s.shop, view.learned))} · $when',
       subtitle: facts.join(' · '),
     );
   }

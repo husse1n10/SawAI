@@ -36,11 +36,13 @@ class Routine {
     required this.lastSeen,
     this.fromPlace,
     this.nextPlace,
+    this.shops = 1,
   });
 
   final RoutineType type;
 
-  /// Trip: the destination. Stop: the place stopped at.
+  /// Trip: the destination. Stop: the place stopped at. Either may stand for
+  /// a kind of shop (`anyShop`).
   final int place;
 
   /// Trip only: where it starts.
@@ -61,6 +63,9 @@ class Routine {
   /// Number of different days it happened on.
   final int count;
   final DateTime lastSeen;
+
+  /// Stop only: at how many different places. More than one for a kind of shop.
+  final int shops;
 }
 
 /// Finds routines in the last [lookback] of data.
@@ -132,6 +137,7 @@ List<Routine> findRoutines({
           typical: _median(g.map((v) => v.leave!.difference(v.arrive)).toList()),
           count: days.length,
           lastSeen: g.map((v) => v.arrive).reduce(_later),
+          shops: {for (final v in g) v.shopPlace ?? v.placeId}.length,
         ),
       );
     }

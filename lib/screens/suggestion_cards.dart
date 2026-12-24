@@ -1,10 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../ask/answer.dart' show clockOf, stopName;
+import '../ask/answer.dart' show clockOf, stopName, suggestedStop, suggestionTitle;
 import '../home/other_stop.dart';
 import '../l10n/strings.dart';
 import '../learn/learned.dart';
 import '../learn/places.dart';
+import '../learn/shop_habits.dart';
 import '../suggest/record.dart';
 import '../theme/app_theme.dart';
 import '../widgets/buttons.dart';
@@ -37,8 +38,8 @@ class SuggestionCard extends StatelessWidget {
   /// What [SuggestionCard] says, for reading aloud.
   static Bi spokenText(SuggestionRecord s, Learned learned) {
     final home = learned.kindOf(s.dest) == PlaceKind.home;
-    final stop = learned.label(s.stop);
-    final title = S.suggestTitle(stop);
+    final stop = suggestedStop(s.stop, s.shop, learned);
+    final title = suggestionTitle(s.stop, s.shop, learned);
     final message = S.suggestMessage(
       stop,
       home ? null : learned.label(s.dest),
@@ -51,7 +52,8 @@ class SuggestionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = suggestion;
     final home = learned.kindOf(s.dest) == PlaceKind.home;
-    final stop = learned.label(s.stop);
+    final stop = suggestedStop(s.stop, s.shop, learned);
+    final kind = kindOfShop(s.stop);
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -59,7 +61,12 @@ class SuggestionCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(child: Text(context.tr(S.suggestTitle(stop)), style: context.tH2)),
+              Expanded(
+                child: Text(
+                  context.tr(suggestionTitle(s.stop, s.shop, learned)),
+                  style: context.tH2,
+                ),
+              ),
               if (onSpeak != null)
                 SpeakButton(onPressed: () => onSpeak!(context.tr(spokenText(s, learned)))),
             ],
@@ -77,7 +84,15 @@ class SuggestionCard extends StatelessWidget {
           ),
           const SizedBox(height: Gap.xs),
           Text(
-            context.tr(S.suggestWhy(S.days(s.weekdays), s.extra, clockBi(_minutes(s.departAt)))),
+            context.tr(
+              S.suggestWhy(
+                S.days(s.weekdays),
+                s.extra,
+                clockBi(_minutes(s.departAt)),
+                kind: kind,
+                awayM: s.shop?.alongM,
+              ),
+            ),
             style: context.tSmall,
           ),
           if (other case OtherStop(choice: final c, :final dest, :final same)?
@@ -114,7 +129,7 @@ class SuggestionCard extends StatelessWidget {
           const SizedBox(height: Gap.xs),
           Center(
             child: LinkButton(
-              label: context.tr(S.dontSuggest),
+              label: context.tr(kind == null ? S.dontSuggest : S.dontSuggestKind(kind)),
               color: AppColors.ink2,
               onPressed: () => onAnswer(SuggestionResponse.never),
             ),
@@ -145,7 +160,7 @@ class FeedbackCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            context.tr(S.usefulQuestion(learned.label(suggestion.stop))),
+            context.tr(S.usefulQuestion(suggestedStop(suggestion.stop, suggestion.shop, learned))),
             style: AppText.of(context, 16, height: 1.4),
           ),
           const SizedBox(height: Gap.m),

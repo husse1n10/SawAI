@@ -17,7 +17,9 @@ own past drives, OpenStreetMap, and Google with and without traffic.
 When you're parked and about to leave, it can suggest a usual stop, such as
 "You can stop at the pharmacy and still be home by 5:55", and stays quiet when
 it isn't sure of the time. Recent weeks count more: a habit you're dropping gets a
-card on Home without a notification, then nothing.
+card on Home without a notification, then nothing. The usual stop can also be a
+kind of shop, such as a café before class, whichever café it is: SawAI then names
+one on that day's road.
 
 If you type in your class schedule (optional, in Settings), SawAI stays quiet in
 class, expects you to leave when the last one ends, and tells you when to leave
@@ -134,6 +136,10 @@ stop background apps to save battery, so it is a good first test.
   spent) and routines (the same drive or a short stop at about the same time on
   3+ days), and the optional class schedule
   ([docs/schedule.md](docs/schedule.md)). Pure Dart, unit-tested.
+- `lib/learn/shop_habits.dart`, `lib/suggest/kinds.dart` and
+  `lib/stops/pick.dart`: habits of stopping at a kind of shop, whichever shop it
+  is, and which one to name today ([docs/kind-needs.md](docs/kind-needs.md)).
+  Pure Dart, unit-tested.
 - `lib/drive/`: drive-time estimates (past drives, OSRM, Google Routes) and
   the comparison with real drives. Pure Dart apart from the HTTP calls,
   unit-tested with canned responses.
@@ -179,7 +185,7 @@ stop background apps to save battery, so it is a good first test.
   `privacy_screen.dart`, `settings_screen.dart`, `onboarding_screen.dart`:
   the tabs, Settings and the first-run guide.
 - `lib/screens/suggestions_screen.dart`: the "be home by" goal, the rules, the
-  replay results, recent suggestions and places turned off.
+  replay results, recent suggestions, and places and kinds of shop turned off.
 - `lib/screens/schedule_screen.dart`: adding and changing weekly classes.
 - `lib/screens/learned_screen.dart`: routines and places, with renaming.
 - `lib/screens/drive_times_screen.dart`: accuracy per source, recent drives,
@@ -211,6 +217,10 @@ stop background apps to save battery, so it is a good first test.
   `evaluation/baselines/`. Not part of `flutter test` either (two minutes).
 - `tool/ranking_test.dart`: whether the best shop on the way comes first, on
   simulated drivers and the real shop lists ([docs/ranking.md](docs/ranking.md)).
+- `tool/kind_needs_test.dart`: what learning a kind of stop adds, and what it
+  costs, on simulated drivers and the real shop lists
+  ([docs/kind-needs.md](docs/kind-needs.md)), output in
+  `evaluation/kind-needs/` (two minutes).
 - `tool/schedule_test.dart`: how often the expected departure is right with and
   without a class schedule, on simulated students
   ([docs/schedule.md](docs/schedule.md)), output in `evaluation/schedule/`.

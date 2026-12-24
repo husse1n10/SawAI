@@ -2,6 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sawai/learn/learned.dart';
 import 'package:sawai/learn/places.dart';
+import 'package:sawai/learn/shop_habits.dart';
+import 'package:sawai/stops/poi.dart';
 import 'package:sawai/suggest/engine.dart';
 import 'package:sawai/suggest/record.dart';
 import 'package:sawai/trips/suggestion_notice.dart';
@@ -52,6 +54,34 @@ void main() {
     expect(a['text'], 'You can stop and still be home by 5:30 PM.');
     expect(a['add'], 'Add stop');
     expect(a['straight'], 'Go straight home');
+  });
+
+  test('for a kind of shop, names the one to stop at', () async {
+    final base = s();
+    final cafe = Suggestion(
+      at: base.at,
+      stop: anyShop(Category.cafe),
+      dest: base.dest,
+      departAt: base.departAt,
+      arriveAt: base.arriveAt,
+      promised: base.promised,
+      dwell: base.dwell,
+      weekdays: base.weekdays,
+      shop: const ShopStop(
+        Poi(id: 1, category: Category.cafe, lat: 0, lng: 0, name: 'Café Younes'),
+        alongM: 900,
+      ),
+    );
+    await showSuggestionNotice(
+      7,
+      cafe,
+      learned,
+      now: DateTime(2026, 12, 18, 15, 40),
+      arabic: false,
+    );
+    final a = calls.single.arguments as Map;
+    expect(a['title'], 'Café on your way: Café Younes');
+    expect(a['text'], 'You can stop and still be home by 5:30 PM.');
   });
 
   test('in Arabic, and to somewhere else than home', () async {

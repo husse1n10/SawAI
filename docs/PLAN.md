@@ -101,6 +101,10 @@ Dates are targets, to be confirmed against the faculty's FYP calendar.
   - The stop must be a usual short stop on that weekday on the way to the
     usual next place. Not today if it was already suggested, already visited,
     or turned off by the user.
+  - The usual stop can be one place, or one kind of shop: "a café, weekdays
+    around 7:45", whichever café it is. The same rules decide, and then the
+    ranking names the café on today's road. It needs the downloaded shop
+    lists. Rules, simulation and limits in [kind-needs.md](kind-needs.md).
   - A need score decides whether the stop is wanted: the share of similar past
     drives with the stop, counted from the first time it was made, where a
     drive counts half as much after 28 days and each dismissal counts as one more drive without it. 60% or more speaks,
@@ -117,7 +121,8 @@ Dates are targets, to be confirmed against the faculty's FYP calendar.
   - The promised time is departure + both legs + the usual stop length +
     the combined margin, rounded up to 5 min. It must not pass the user's
     "be home by" goal.
-  - Answers ("Add stop", "Go straight home", "Don't suggest this place")
+  - Answers ("Add stop", "Go straight home", "Don't suggest this place" or
+    "Don't suggest cafés")
     and the one "was it useful?" question are stored for the evaluation.
   - A replay runs the same rules over every recorded day, using only what
     was known before each moment. It reports how often the stop was made and

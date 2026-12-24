@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
@@ -22,8 +21,8 @@ import '../learn/learned.dart';
 import '../learn/places.dart';
 import '../learn/routines.dart';
 import '../learn/schedule.dart';
+import '../learn/shop_habits.dart';
 import '../privacy/gate.dart';
-import '../stops/corridor.dart';
 import '../stops/offers.dart';
 import '../stops/poi.dart';
 import '../study/battery.dart';
@@ -79,7 +78,7 @@ class LoggerRepo {
     DateTime now,
   ) async {
     if (active == null && homeNow.late == null) return null;
-    final pois = await _pois(store);
+    final pois = await store.shops();
     if (pois.isEmpty) return null;
     return otherStop(
       active: active,
@@ -88,8 +87,14 @@ class LoggerRepo {
       learned: learned,
       estimates: await store.estimates(),
       pois: pois,
-      paths: await _paths(store, data, learned, active?.at ?? homeNow.place),
-      offers: await _offers(store),
+      paths: await _paths(
+        store,
+        data,
+        learned,
+        active?.at ?? homeNow.place,
+        to: active?.dest ?? homeNow.late?.dest,
+      ),
+      offers: await store.offers(),
       now: now,
       student: await student(),
     );
@@ -102,18 +107,31 @@ class LoggerRepo {
     List<SuggestionRecord> past,
     DateTime now,
   ) async {
-    return home.homeNow(
+    final estimates = await store.estimates(), goal = await homeBy();
+    final homeNow = home.homeNow(
       now: now,
       running: await isRunning(),
       data: data,
       learned: learned,
-      estimates: await store.estimates(),
-      homeBy: await homeBy(),
+      estimates: estimates,
+      homeBy: goal,
       past: past,
       departure: await store.departure(),
       suggestionsOn: await suggestionsOn(),
       unsure: await store.locationUnsure(),
     );
+    final toName = homeNow.toName;
+    if (toName == null) return homeNow;
+    final named = await store.nameShop(
+      toName,
+      data: data,
+      learned: learned,
+      estimates: estimates,
+      now: now,
+      homeBy: goal,
+      student: await student(),
+    );
+    return named == null ? homeNow.noShop() : homeNow;
   }
 
   /// Answers a question from the data on the phone. With online
@@ -156,9 +174,9 @@ class LoggerRepo {
         timeline: await store.timeline(midnight),
         sentToday: await store.sentCount(since: midnight),
         sentTotal: await store.sentCount(),
-        pois: await _pois(store),
+        pois: await store.shops(),
         paths: await _paths(store, data, learned, here),
-        offers: await _offers(store),
+        offers: await store.offers(),
         downloads: await downloadsOn(),
         privateMode: private,
         position: homeNow.activity == home.Activity.moving ? await store.lastPosition() : null,
@@ -256,7 +274,7 @@ class LoggerRepo {
     final store = await TripStore.open();
     final data = await store.learnData();
     final learned = Learned.from(data, now);
-    final offers = await _offers(store);
+    final offers = await store.offers();
     final today = DateTime(now.year, now.month, now.day);
     final valid = offers.where((o) => o.until == null || !o.until!.isBefore(today)).length;
     final matches = matchOffers(
@@ -271,14 +289,11 @@ class LoggerRepo {
       learned: learned,
       matches: matches,
       elsewhere: valid - matches.length,
-      loaded: await store.pack(_offersPack) != null,
+      loaded: await store.pack(TripStore.offersPack) != null,
       privateMode: await privateMode(),
       sample: offers.any((o) => o.sample),
     );
   }
-
-  static const _offersPack = 'offers';
-  static String _poiPack(Category c) => 'pois/${c.name}';
 
   bool get hasServer => serverUrl.isNotEmpty;
 
@@ -330,7 +345,10 @@ class LoggerRepo {
     final store = await TripStore.open();
     final now = DateTime.now();
     var changed = 0;
-    for (final name in [_offersPack, for (final c in Category.values) _poiPack(c)]) {
+    for (final name in [
+      TripStore.offersPack,
+      for (final c in Category.values) TripStore.shopPack(c),
+    ]) {
       final old = await store.pack(name);
       if (old != null && now.difference(old.fetched) < const Duration(days: 1)) continue;
       final got = await server.download(name, etag: old?.etag);
@@ -345,51 +363,26 @@ class LoggerRepo {
     return changed;
   }
 
-  Future<List<Offer>> _offers(TripStore store) async {
-    final p = await store.pack(_offersPack);
-    if (p == null) return const [];
-    try {
-      final list = (jsonDecode(p.body) as Map<String, Object?>)['offers']! as List<Object?>;
-      return [for (final o in list) Offer.fromJson(o! as Map<String, Object?>)];
-    } catch (_) {
-      return const [];
-    }
-  }
-
-  /// The downloaded shop lists. A category that isn't there is left out.
-  Future<Map<Category, List<Poi>>> _pois(TripStore store) async {
-    final out = <Category, List<Poi>>{};
-    for (final c in Category.values) {
-      final p = await store.pack(_poiPack(c));
-      if (p == null) continue;
-      try {
-        final list = (jsonDecode(p.body) as Map<String, Object?>)['pois']! as List<Object?>;
-        out[c] = [for (final j in list) Poi.fromJson(c, j! as Map<String, Object?>)];
-      } catch (_) {}
-    }
-    return out;
-  }
-
-  /// The latest recorded path of each usual drive, and of each drive ever
-  /// made from [here]. Read from the phone's own fixes.
+  /// The latest recorded path of each usual drive, of each drive ever made from
+  /// [here], and from there to [to]. Read from the phone's own fixes.
   Future<Map<(int, int), List<LatLng>>> _paths(
     TripStore store,
     LearnData data,
     Learned learned,
-    int? here,
-  ) async {
+    int? here, {
+    int? to,
+  }) async {
     final pairs = <(int, int)>{
       for (final r in learned.routines)
         if (r.type == RoutineType.trip && r.fromPlace != null) (r.fromPlace!, r.place),
       if (here != null)
         for (final t in data.trips)
           if (t.fromPlace == here) (here, t.toPlace),
+      if (here != null && to != null) (here, to),
     };
     final out = <(int, int), List<LatLng>>{};
     for (final (from, to) in pairs) {
-      final t = latestTrip(data.trips, from, to);
-      if (t == null) continue;
-      final path = thinPath(await store.fixesBetween(t.start, t.end));
+      final path = await store.roadBetween(data.trips, from, to);
       if (path.length >= 2) out[(from, to)] = path;
     }
     return out;
@@ -545,8 +538,8 @@ class LoggerRepo {
   Future<void> rateSuggestion(int id, {required bool useful}) async =>
       (await TripStore.open()).rateSuggestion(id, useful: useful);
 
-  Future<void> allowSuggestions(int placeId) async =>
-      (await TripStore.open()).allowSuggestions(placeId);
+  /// [stop]: a place, or a kind of shop.
+  Future<void> allowSuggestions(int stop) async => (await TripStore.open()).allowSuggestions(stop);
 
   /// The goal, the last month of suggestions, and a replay of every
   /// recorded day.
@@ -566,6 +559,7 @@ class LoggerRepo {
           if (!s.madeAt.isBefore(monthAgo)) s,
       ],
       replay: replay(data, estimates, homeBy: goal, past: suggestions),
+      kindsOff: [for (final id in data.kindsOff) ?kindOfShop(id)],
     );
   }
 
