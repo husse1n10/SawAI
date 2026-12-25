@@ -152,6 +152,7 @@ class _OffersScreenState extends State<OffersScreen> {
               OfferRow(
                 match: m,
                 learned: v.learned,
+                budget: v.budget,
                 onDirections: (shop) => openDirectionsToShop(context, widget.repo, shop),
               ),
           ],

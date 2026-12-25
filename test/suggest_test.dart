@@ -29,7 +29,7 @@ final pastTrips = [
   ],
 ];
 
-final routines = [
+List<Routine> routinesWith({Duration varies = Duration.zero}) => [
   Routine(
     type: RoutineType.trip,
     fromPlace: campusId,
@@ -47,10 +47,13 @@ final routines = [
     weekdays: const {DateTime.friday},
     minuteOfDay: 16 * 60 + 35,
     typical: const Duration(minutes: 8),
+    varies: varies,
     count: 3,
     lastSeen: DateTime(2026, 12, 18),
   ),
 ];
+
+final routines = routinesWith();
 
 SuggestInput friday(
   DateTime now, {
@@ -59,12 +62,13 @@ SuggestInput friday(
   List<Estimate> estimates = const [],
   int? homeBy,
   Set<int> turnedOff = const {},
+  List<Routine>? habits,
 }) {
   final t = trips ?? pastTrips;
   return SuggestInput(
     at: campusId,
     now: now,
-    routines: routines,
+    routines: habits ?? routines,
     kinds: const {homeId: PlaceKind.home, campusId: PlaceKind.campus},
     trips: t,
     visits: visits,
@@ -91,6 +95,20 @@ void main() {
       // drive: about 4 minutes, rounded up to 17:10.
       expect(s.promised, DateTime(2026, 12, 25, 17, 10));
       expect(s.extra, const Duration(minutes: 16));
+    });
+
+    test('a stop whose length varies a lot moves the promise, and can miss the goal', () {
+      final now = DateTime(2026, 12, 25, 15, 10);
+      final habits = routinesWith(varies: const Duration(minutes: 25));
+      final s = (decide(friday(now, habits: habits)) as Speak).suggestion;
+      expect(s.arriveAt, DateTime(2026, 12, 25, 17, 1), reason: 'the usual case is the same');
+      // √(3² + 3² + 25²) is just over 25 minutes after 17:01.
+      expect(s.promised, DateTime(2026, 12, 25, 17, 30));
+      expect(decide(friday(now, homeBy: 17 * 60 + 15)), isA<Speak>());
+      expect(
+        quietReason(decide(friday(now, homeBy: 17 * 60 + 15, habits: habits))),
+        QuietReason.wouldBeLate,
+      );
     });
 
     test('leaving late moves the promise with it', () {

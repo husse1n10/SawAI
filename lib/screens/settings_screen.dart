@@ -2,14 +2,16 @@ import 'package:material_ui/material_ui.dart';
 
 import '../home/views.dart';
 import '../l10n/strings.dart';
+import '../stops/money.dart';
 import '../theme/app_theme.dart';
 import '../trips/logger_repo.dart';
 import '../widgets/common.dart';
 import 'schedule_screen.dart';
+import 'stop_prefs_screens.dart';
 import 'study_screen.dart';
 
-/// Language, suggestions and the goal, and each permission with why it's
-/// needed.
+/// Language, suggestions and the goal, what counts for stops, and each
+/// permission with why it's needed.
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({
     super.key,
@@ -69,6 +71,12 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
     await _change(() => widget.repo.setHomeBy(picked.hour * 60 + picked.minute));
   }
 
+  Future<void> _pickBudget(double? current) async {
+    final picked = await BudgetScreen.open(context, current);
+    if (picked == null) return;
+    await _change(() => widget.repo.setBudget(picked.dollars));
+  }
+
   @override
   Widget build(BuildContext context) {
     final v = _v;
@@ -121,16 +129,6 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
                               chevron: false,
                             ),
                             ListRow(
-                              title: context.tr(S.student),
-                              subtitle: context.tr(S.studentSub),
-                              trailing: AppSwitch(
-                                value: v.student,
-                                onChanged: (on) => _change(() => widget.repo.setStudent(on)),
-                                semanticLabel: context.tr(S.student),
-                              ),
-                              chevron: false,
-                            ),
-                            ListRow(
                               title: context.tr(S.homeBy),
                               subtitle: context.tr(S.homeByHelp),
                               trailing: _Value(
@@ -160,6 +158,49 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
                                 );
                                 await _change(() async {});
                               },
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: Gap.xxl),
+                        SectionLabel(context.tr(S.stopsSection)),
+                        ListGroup(
+                          children: [
+                            ListRow(
+                              title: context.tr(S.student),
+                              subtitle: context.tr(S.studentSub),
+                              trailing: AppSwitch(
+                                value: v.prefs.student,
+                                onChanged: (on) => _change(() => widget.repo.setStudent(on)),
+                                semanticLabel: context.tr(S.student),
+                              ),
+                              chevron: false,
+                            ),
+                            ListRow(
+                              title: context.tr(S.budget),
+                              subtitle: context.tr(S.budgetSub),
+                              trailing: _Value(switch (v.prefs.budget) {
+                                final d? => dollars(d),
+                                null => context.tr(S.noLimit),
+                              }),
+                              onTap: () => _pickBudget(v.prefs.budget),
+                            ),
+                            ListRow(
+                              title: context.tr(S.foods),
+                              subtitle: context.tr(S.foodsSub),
+                              trailing: _Value(
+                                context.tr(switch (v.prefs.foods.length) {
+                                  0 => S.anyFood,
+                                  final n => S.foodCount(n),
+                                }),
+                              ),
+                              onTap: () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => FoodsScreen(
+                                    foods: v.prefs.foods,
+                                    onChanged: (f) => _change(() => widget.repo.setFoods(f)),
+                                  ),
+                                ),
+                              ),
                             ),
                           ],
                         ),
@@ -216,8 +257,11 @@ class _Value extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) =>
-      Text(text, style: AppText.of(context, 16, color: AppColors.ink2));
+  Widget build(BuildContext context) => Text(
+    text,
+    textAlign: TextAlign.end,
+    style: AppText.of(context, 16, color: AppColors.ink2),
+  );
 }
 
 class _PermRow extends StatelessWidget {
@@ -242,6 +286,7 @@ class _PermRow extends StatelessWidget {
       subtitle: context.tr(why),
       trailing: Text(
         context.tr(state),
+        textAlign: TextAlign.end,
         style: AppText.of(context, 15, color: granted ? AppColors.ink2 : AppColors.amberInk),
       ),
       onTap: granted ? null : onAsk,

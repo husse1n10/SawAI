@@ -6,12 +6,12 @@ export const ASKS = [
   'onTime', 'whenLeave', 'driveTime', 'canStop', 'findStop',
   'usual', 'today', 'whyQuiet', 'offers', 'sent', 'help',
 ];
-export const CATEGORIES = ['pharmacy', 'fuel', 'bakery', 'cafe', 'atm', 'supermarket'];
+export const CATEGORIES = ['pharmacy', 'fuel', 'bakery', 'cafe', 'atm', 'supermarket', 'food'];
 
 const SYSTEM = `You turn a driver's question into JSON for a road assistant in Lebanon.
 The question may be in English, Arabic, Lebanese Arabic or Arabizi (Arabic in Latin letters,
 with 2, 3, 7 for ء, ع, ح). The driver's place names were replaced with P1, P2…, and clock
-times with T1, T2…. "home" and "campus" mean the driver's home and university; going to a class
+times with T1, T2…, and amounts of money with M1, M2…. "home" and "campus" mean the driver's home and university; going to a class
 or a lecture means going to campus.
 
 Reply with one JSON object and nothing else:
@@ -33,7 +33,8 @@ place: for canStop the stop; for driveTime and usual, where from. "P1".."P9", "h
   "campus" or null.
 to: where to. Same values as place.
 by: a time token "T1".."T9" or null.
-category: pharmacy, fuel, bakery, cafe, atm, supermarket, or null.
+category: pharmacy, fuel, bakery, cafe, atm, supermarket, food (a place to eat: a restaurant,
+  a meal, lunch, pizza, a burger, shawarma), or null.
 weekday: 1 (Monday) to 7 (Sunday), or null.
 Only use tokens that appear in the question. If unsure, use "help".`;
 
@@ -46,6 +47,8 @@ const EXAMPLES = [
     { ask: 'whenLeave', place: null, to: 'campus', by: 'T1', category: null, weekday: null }],
   ['adesh bta3mol men P1 la P2?',
     { ask: 'driveTime', place: 'P1', to: 'P2', by: null, category: null, weekday: null }],
+  ['jou3an, fi shi ta7et M1 3al tari2?',
+    { ask: 'findStop', place: null, to: null, by: null, category: 'food', weekday: null }],
   ['what time do i normally head home on fridays',
     { ask: 'usual', place: null, to: 'home', by: null, category: null, weekday: 5 }],
 ];

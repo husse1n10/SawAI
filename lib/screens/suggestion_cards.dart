@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../ask/answer.dart' show clockOf, stopName, suggestedStop, suggestionTitle;
+import '../ask/answer.dart' show clockOf, offerLine, stopName, suggestedStop, suggestionTitle;
 import '../home/other_stop.dart';
 import '../l10n/strings.dart';
 import '../learn/learned.dart';
@@ -102,10 +102,10 @@ class SuggestionCard extends StatelessWidget {
             Text(
               context.tr(
                 same
-                    ? S.offerThere(c.offer!.headline)
+                    ? S.offerThere(offerLine(c.offer!))
                     : S.otherWithOffer(
                         stopName(c),
-                        c.offer!.headline,
+                        offerLine(c.offer!),
                         learned.label(dest),
                         clockOf(c.arriveBy!),
                       ),

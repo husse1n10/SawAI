@@ -779,7 +779,7 @@
    "nearest": {
     "notified": 24,
     "wanted": 13,
-    "kept": 12,
+    "kept": 13,
     "cards": 14,
     "cardsWanted": 11,
     "aboutAKind": 23,
@@ -788,7 +788,7 @@
    "kinds": {
     "notified": 24,
     "wanted": 13,
-    "kept": 12,
+    "kept": 13,
     "cards": 14,
     "cardsWanted": 11,
     "aboutAKind": 23,
@@ -1859,7 +1859,7 @@
    "places": {
     "notified": 38,
     "wanted": 31,
-    "kept": 30,
+    "kept": 31,
     "cards": 0,
     "cardsWanted": 0,
     "aboutAKind": 0,
@@ -1868,7 +1868,7 @@
    "nearest": {
     "notified": 38,
     "wanted": 31,
-    "kept": 30,
+    "kept": 31,
     "cards": 0,
     "cardsWanted": 0,
     "aboutAKind": 0,
@@ -1877,7 +1877,7 @@
    "kinds": {
     "notified": 38,
     "wanted": 31,
-    "kept": 30,
+    "kept": 31,
     "cards": 0,
     "cardsWanted": 0,
     "aboutAKind": 0,
@@ -4805,7 +4805,7 @@
    "nearest": {
     "notified": 5,
     "wanted": 2,
-    "kept": 0,
+    "kept": 2,
     "cards": 8,
     "cardsWanted": 0,
     "aboutAKind": 4,
@@ -4814,7 +4814,7 @@
    "kinds": {
     "notified": 5,
     "wanted": 2,
-    "kept": 0,
+    "kept": 2,
     "cards": 8,
     "cardsWanted": 0,
     "aboutAKind": 4,

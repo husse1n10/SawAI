@@ -17,6 +17,7 @@ import 'package:sawai/learn/shop_habits.dart';
 import 'package:sawai/stops/corridor.dart';
 import 'package:sawai/stops/offers.dart';
 import 'package:sawai/stops/poi.dart';
+import 'package:sawai/stops/prefs.dart';
 import 'package:sawai/suggest/record.dart';
 import 'package:sawai/trips/geo.dart';
 import 'package:sawai/trips/store.dart';
@@ -221,6 +222,16 @@ void main() {
       expectAsk('Any offers on my way?', Ask.offers);
       expectAsk('What did you send?', Ask.sent);
       expectAsk('hello', Ask.help);
+      expectAsk('Where can I eat?', Ask.findStop, cat: Category.food);
+      expectAsk(
+        'Can I grab a burger on the way home?',
+        Ask.canStop,
+        to: homeId,
+        cat: Category.food,
+      );
+      final q = parse(r'Burgers under $10 on the way?', friday);
+      expect((q.ask, q.food, q.budget, q.by), (Ask.findStop, Food.burgers, 10.0, null));
+      expect(parse('A bakery under 3?', friday).food, isNull);
     });
 
     test('Arabic', () {
@@ -245,6 +256,7 @@ void main() {
     });
 
     test('Lebanese Arabizi, the common cases', () {
+      expectAsk('jou3an, fi mat3am 3al tari2?', Ask.findStop, cat: Category.food);
       expectAsk('fi benzine 3al tari2?', Ask.findStop, cat: Category.fuel);
       expectAsk('emta lezem fell 3al beit?', Ask.whenLeave, to: homeId);
       expectAsk('adesh bad 3al jem3a?', Ask.driveTime, to: campusId);
@@ -381,6 +393,112 @@ void main() {
         'I don’t have the list of pharmacies, and private mode is on, so I can’t download it.',
       );
       expect(ask('Any offers?', c).text, S.askNoOffersPrivate);
+    });
+
+    group('a price or a kind of food', () {
+      Poi place(int id, String name, {double off = 0, Set<Food> foods = const {}}) => Poi(
+        id: id,
+        category: Category.food,
+        lat: mid.lat + off,
+        lng: mid.lng,
+        name: name,
+        foods: foods,
+      );
+      final grill = place(1, 'Grill'), pizza = place(2, 'Pizza', off: 0.002, foods: {Food.pizza});
+      Offer meal(Poi at, double price) => Offer(
+        id: 'm${at.id}',
+        business: Bi.same(at.name!),
+        headline: const Bi.same('Student meal'),
+        lat: at.lat,
+        lng: at.lng,
+        category: Category.food,
+        price: price,
+        verified: true,
+      );
+      AskContext c({List<Offer> offers = const [], int? homeBy}) => ctx(
+        thursday,
+        pois: {
+          Category.food: [grill, pizza],
+        },
+        offers: offers,
+        homeBy: homeBy,
+      );
+
+      test('with a time in the question, the answer is yes or no', () {
+        for (final (q, yes) in [
+          ('Can I eat and be home by 6?', 'Yes'),
+          ('Can I eat and be home by 4:30?', 'No'),
+          ('Food on the way and home by 6?', 'Yes'),
+          ('فيني آكل وكون بالبيت قبل ٦؟', 'Yes'),
+          ('Food on the way?', '2 places'),
+        ]) {
+          expect(ask(q, c()).text.en, startsWith(yes), reason: q);
+        }
+      });
+      List<String?> names(Answer a) => [for (final w in a.ways) w.poi.name];
+
+      test('somewhere to eat', () {
+        for (final q in ['Somewhere to eat on the way?', 'I’m hungry', 'في مطعم عالطريق؟']) {
+          final a = ask(q, c());
+          expect(names(a), ['Grill', 'Pizza'], reason: q);
+          expect(a.priceAsked, isFalse);
+        }
+        expect(
+          ask('Somewhere to eat on the way?', c()).text.en,
+          startsWith('2 places to eat on your usual road to Home.'),
+        );
+      });
+
+      test('under a price: what is known to fit comes first', () {
+        final a = ask(r'Lunch under $5 on the way?', c(offers: [meal(pizza, 4), meal(grill, 7)]));
+        expect(names(a), ['Pizza', 'Grill']);
+        expect(a.priceAsked, isTrue);
+        expect(
+          a.text.en,
+          startsWith(r'One place to eat with something for $5 or less on your usual road to Home.'),
+        );
+        expect([for (final w in a.ways) (w.price, w.overBudget)], [(4.0, false), (null, true)]);
+      });
+
+      test('no known price: says so, and shows what there is', () {
+        final a = ask(r'Lunch under $5 on the way?', c());
+        expect(names(a), ['Grill', 'Pizza']);
+        expect(a.text.en, startsWith('2 places to eat on your usual road to Home.'));
+        expect(a.text.en, endsWith(r'I don’t know of one with something for $5 or less.'));
+        expect(ask('في اكل تحت 5 دولار؟', c()).text.ar, contains('لا أعرف إن كان أيٌّ منها'));
+      });
+
+      test('a kind of food, with a price too', () {
+        final a = ask('Pizza on the way?', c());
+        expect(names(a).first, 'Pizza');
+        expect(a.text.en, startsWith('One place to eat with pizza on your usual road to Home.'));
+        expect(
+          ask(r'Pizza under $8?', c(offers: [meal(pizza, 6)])).text.en,
+          startsWith(r'One place to eat with pizza for $8 or less on your usual road'),
+        );
+        expect(
+          ask('Sushi on the way?', c()).text.en,
+          endsWith('I don’t know of one with Asian food.'),
+        );
+      });
+
+      test('and still home in time', () {
+        final a = ask(r'Can I grab pizza under $8 and still be home by 7?', c());
+        expect(a.text.en, startsWith('Yes. Pizza is on your way, and'));
+        expect(a.text.en, endsWith(r'I don’t know of one with pizza for $8 or less.'));
+        final late = ask(r'Can I grab pizza and still be home by 5?', c());
+        expect(late.text.en, startsWith('Not by 5:00 PM.'));
+        expect(late.text.en, isNot(contains('I don’t know')));
+      });
+
+      test('offers under a price', () {
+        final two = [meal(pizza, 4), meal(grill, 7)];
+        final a = ask(r'Any offers under $5?', c(offers: two));
+        expect(a.offers.single.offer.price, 4);
+        expect(a.text.en, r'One offer for $5 or less near your usual places and drives.');
+        expect(ask(r'Any offers under $3?', c(offers: two)).offers, isEmpty);
+        expect(ask('Any offers?', c(offers: two)).offers, hasLength(2));
+      });
     });
 
     test('every shop on the way is checked against the goal, not just the first three', () {
@@ -530,7 +648,7 @@ void main() {
       SuggestionRecord? active,
       List<Offer> offers = const [],
       Map<Category, List<Poi>>? pois,
-      bool student = false,
+      StopPrefs prefs = StopPrefs.none,
     }) => otherStop(
       active: active,
       home: c.home,
@@ -541,7 +659,7 @@ void main() {
       paths: c.paths,
       offers: offers,
       now: c.now,
-      student: student,
+      prefs: prefs,
     );
     SuggestionRecord suggested(AskContext c) => SuggestionRecord(
       id: 1,
@@ -614,7 +732,12 @@ void main() {
       expect((o.choice.poi, o.same), (onRoad, false));
       expect(other(c, active: active, offers: [deal(onRoad, students: true)]), isNull);
       expect(
-        other(c, active: active, offers: [deal(onRoad, students: true)], student: true),
+        other(
+          c,
+          active: active,
+          offers: [deal(onRoad, students: true)],
+          prefs: const StopPrefs(student: true),
+        ),
         isNotNull,
       );
       final here = other(c, active: active, offers: [deal(onRoad), deal(usual)])!;

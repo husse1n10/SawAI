@@ -29,6 +29,7 @@ import 'package:sawai/screens/suggestions_screen.dart';
 import 'package:sawai/stops/corridor.dart';
 import 'package:sawai/stops/offers.dart';
 import 'package:sawai/stops/poi.dart';
+import 'package:sawai/stops/prefs.dart';
 import 'package:sawai/stops/rank.dart';
 import 'package:sawai/study/recording.dart';
 import 'package:sawai/study/records.dart';
@@ -197,6 +198,14 @@ class FakeRepo extends LoggerRepo {
   /// Another shop on the way, on Home.
   OtherStop? other;
   bool studentFlag = false;
+  double? budgetSet;
+  Set<Food> foodsSet = {};
+
+  @override
+  Future<void> setBudget(double? dollars) async => budgetSet = dollars;
+
+  @override
+  Future<void> setFoods(Set<Food> foods) async => foodsSet = foods;
 
   @override
   Future<void> setStudent(bool on) async => studentFlag = on;
@@ -248,7 +257,7 @@ class FakeRepo extends LoggerRepo {
     readAloud: readAloudFlag,
     studyCode: study,
     classes: classes.length,
-    student: studentFlag,
+    prefs: StopPrefs(student: studentFlag, budget: budgetSet, foods: foodsSet),
   );
 
   // Voice.
@@ -355,6 +364,7 @@ class FakeRepo extends LoggerRepo {
     elsewhere: downloads && downloadsRun > 0 ? 3 : 0,
     sample: true,
     privateMode: privateFlag,
+    budget: budgetSet,
   );
 
   @override
@@ -1176,10 +1186,39 @@ void main() {
     await tester.tap(find.byType(AppSwitch).at(1));
     await tester.pumpAndSettle();
     expect(repo.readAloudFlag, isTrue);
+    final student = find.text('I’m a student');
+    await tester.ensureVisible(student);
+    await tester.pumpAndSettle();
     await tester.tap(find.byType(AppSwitch).at(2));
     await tester.pumpAndSettle();
     expect(repo.studentFlag, isTrue);
-    expect(find.text('I’m a student'), findsOneWidget);
+
+    final budget = find.text('Most to spend at a stop');
+    await tester.ensureVisible(budget);
+    await tester.pumpAndSettle();
+    expect(find.text('No limit'), findsOneWidget);
+    await tester.tap(budget);
+    await tester.pumpAndSettle();
+    expect(find.text('about 450,000 L.L.'), findsOneWidget);
+    await tester.tap(find.text(r'$5'));
+    await tester.pumpAndSettle();
+    expect(repo.budgetSet, 5);
+    expect(find.text(r'$5'), findsOneWidget);
+
+    final foods = find.text('Food I like');
+    await tester.ensureVisible(foods);
+    await tester.pumpAndSettle();
+    expect(find.text('Any'), findsOneWidget);
+    await tester.tap(foods);
+    await tester.pumpAndSettle();
+    for (final f in ['Pizza', 'Burgers', 'Seafood', 'Seafood']) {
+      await tester.tap(find.text(f));
+      await tester.pumpAndSettle();
+    }
+    expect(repo.foodsSet, {Food.pizza, Food.burgers});
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('2 kinds'), findsOneWidget);
 
     final notifications = find.text('Notifications');
     await tester.ensureVisible(notifications);
@@ -1254,7 +1293,7 @@ void main() {
                 'One fuel station on your usual road to Home.',
                 'على طريقك المعتاد إلى البيت، عدد محطات الوقود: 1.',
               ),
-              detail: S.askCatDetail,
+              detail: S.askCatDetail(const Duration(minutes: 5)),
               to: 1,
               ways: [
                 onRoad('Total', arriveBy: DateTime(2026, 12, 18, 17, 25), times: 4),
@@ -1358,6 +1397,72 @@ void main() {
     expect(find.text('Students · until 30/6'), findsOneWidget);
     expect(find.text('3 more elsewhere in Lebanon.'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Prices: what fits, what is too much, and what isn’t known', (tester) async {
+    Offer meal(double price, String headline) => Offer(
+      id: headline,
+      business: const Bi.same('Zahle Fresh'),
+      headline: Bi.same(headline),
+      lat: 0,
+      lng: 0,
+      category: Category.food,
+      price: price,
+      verified: true,
+    );
+    final repo = FakeRepo(items: day)
+      ..downloads = true
+      ..budgetSet = 5
+      ..offerMatches = [
+        OfferMatch(meal(3, 'Student combo'), atPlace: 2),
+        OfferMatch(meal(8, r'Mixed grill for $8'), atPlace: 2),
+      ]
+      ..answerFor = (_) => Answer(
+        const Bi.same('Two places.'),
+        priceAsked: true,
+        ways: [
+          onRoad('Zahle Fresh', offer: meal(3, 'Student combo')),
+          onRoad('Grill'),
+        ],
+      );
+    await pump(tester, 'en', repo);
+    await tab(tester, 'Offers');
+    expect(find.text(r'Student combo, $3'), findsOneWidget);
+    expect(find.text(r'Mixed grill for $8'), findsOneWidget, reason: 'the price once');
+    expect(find.text(r'Everyone · over your $5 budget'), findsOneWidget);
+    expect(find.text('Everyone'), findsOneWidget);
+
+    await tab(tester, 'Ask');
+    await tester.enterText(find.byType(TextField), r'Lunch under $5?');
+    await tester.testTextInput.receiveAction(TextInputAction.send);
+    await tester.pumpAndSettle();
+    expect(find.text('adds about 6\u00A0min\nStudent combo, \$3'), findsOneWidget);
+    expect(find.text('adds about 6\u00A0min · price not known'), findsOneWidget);
+  });
+
+  testWidgets('Budget and food in Arabic, with text at twice the size', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final repo = FakeRepo(items: day);
+    await pump(tester, 'ar', repo);
+    await tester.tap(find.byTooltip('الإعدادات'));
+    await tester.pumpAndSettle();
+    for (final (row, inside) in [
+      ('أقصى ما تنفقه في توقف', 'بلا حد'),
+      ('الطعام الذي أفضّله', 'طعام لبناني'),
+    ]) {
+      await tester.scrollUntilVisible(find.text(row), 200);
+      await tester.ensureVisible(find.text(row));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull, reason: 'Settings, down to $row');
+      await tester.tap(find.text(row));
+      await tester.pumpAndSettle();
+      expect(find.text(inside), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.byTooltip('رجوع'));
+      await tester.pumpAndSettle();
+    }
+    expect(repo.budgetSet, isNull);
   });
 
   testWidgets('Private mode overrides the other switches, which come back after', (tester) async {

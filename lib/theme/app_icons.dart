@@ -138,6 +138,7 @@ abstract final class AppIcons {
     fontFamily: 'PhosphorFill',
     fontPackage: 'phosphor_flutter',
   );
+  static const food = IconData(0xe262, fontFamily: 'PhosphorFill', fontPackage: 'phosphor_flutter');
   static const juice = IconData(
     0xed36,
     fontFamily: 'PhosphorFill',

@@ -25,6 +25,7 @@ import 'package:sawai/stops/corridor.dart';
 import 'package:sawai/study/battery.dart';
 import 'package:sawai/study/records.dart';
 import 'package:sawai/stops/poi.dart';
+import 'package:sawai/stops/prefs.dart';
 import 'package:sawai/suggest/context.dart';
 import 'package:sawai/suggest/engine.dart';
 import 'package:sawai/suggest/record.dart';
@@ -676,7 +677,7 @@ void main() {
           estimates: const [],
           now: now,
           homeBy: null,
-          student: false,
+          prefs: StopPrefs.none,
         );
       }
 

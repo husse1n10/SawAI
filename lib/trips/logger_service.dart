@@ -11,6 +11,8 @@ import '../learn/learned.dart';
 import '../privacy/gate.dart';
 import '../privacy/log.dart';
 import '../privacy/shared_files.dart';
+import '../stops/poi.dart';
+import '../stops/prefs.dart';
 import '../study/battery.dart';
 import '../suggest/context.dart';
 import '../suggest/engine.dart';
@@ -66,6 +68,10 @@ abstract final class LoggerMsg {
   /// Saved setting: true when student offers count for this driver.
   static const studentKey = 'student';
 
+  /// Saved settings: the most to spend at a stop in dollars, absent for no
+  /// limit, and the kinds of food they like ("pizza,burgers").
+  static const budgetKey = 'budget', foodsKey = 'foods';
+
   /// Saved setting: true when opening a map while parked may count as leaving.
   static const phoneUseKey = 'phone_use';
 
@@ -81,6 +87,15 @@ abstract final class LoggerMsg {
   /// UI → service: the suggestion was answered in the app.
   static const suggestionHandled = 'suggestion_handled';
 }
+
+/// What the driver set about their stops, for the app and the recording service.
+Future<StopPrefs> readStopPrefs() async => StopPrefs(
+  student: await FlutterForegroundTask.getData<bool>(key: LoggerMsg.studentKey) ?? false,
+  budget: await FlutterForegroundTask.getData<double>(key: LoggerMsg.budgetKey),
+  foods: foodsFrom(
+    (await FlutterForegroundTask.getData<String>(key: LoggerMsg.foodsKey))?.split(','),
+  ),
+);
 
 /// Starts and stops the recording service from the UI.
 abstract final class LoggerControl {
@@ -473,7 +488,7 @@ class LoggerTaskHandler extends TaskHandler {
             estimates: estimates,
             now: now,
             homeBy: homeBy,
-            student: await FlutterForegroundTask.getData<bool>(key: LoggerMsg.studentKey) ?? false,
+            prefs: await readStopPrefs(),
           );
     if (s == null) return;
     // Left while this was being worked out: too late to say it.

@@ -119,8 +119,9 @@ Dates are targets, to be confirmed against the faculty's FYP calendar.
     corrected by its measured bias, only once 3 drives have been compared.
     A margin over 15 min means unsure, and SawAI stays quiet.
   - The promised time is departure + both legs + the usual stop length +
-    the combined margin, rounded up to 5 min. It must not pass the user's
-    "be home by" goal.
+    the combined margin, rounded up to 5 min. When their stops there aren't
+    always as long (a meal), the margin also covers nine in ten of them. It
+    must not pass the user's "be home by" goal.
   - Answers ("Add stop", "Go straight home", "Don't suggest this place" or
     "Don't suggest cafés")
     and the one "was it useful?" question are stored for the evaluation.
@@ -133,10 +134,10 @@ Dates are targets, to be confirmed against the faculty's FYP calendar.
     the answer from its own data with the same rules as the suggestions. This
     is stricter than sending a redacted summary: no place, time or drive
     leaves the phone.
-  - Before a question leaves, place names become P1, P2, clock times T1, and
-    other numbers #. A name counts in any Arabic spelling, and so does one
-    word of it ("Nour" for "Nour Pharmacy"). The server refuses anything that still looks like
-    coordinates. What was sent is shown under the question and in Privacy.
+  - Before a question leaves, place names become P1, P2, clock times T1,
+    amounts of money M1, and other numbers #. A name counts in any Arabic
+    spelling, and so does one word of it ("Nour" for "Nour Pharmacy"). The
+    server refuses anything that still looks like coordinates. What was sent is shown under the question and in Privacy.
   - A built-in parser reads English, Arabic and Lebanese Arabizi questions
     offline. Online parsing is off until the user turns it on. Comparing the
     two on real questions is part of the evaluation.
@@ -148,10 +149,13 @@ Dates are targets, to be confirmed against the faculty's FYP calendar.
     where the driver goes. Downloads are off until the user turns them on.
   - A shop is on the way if it is within 300 m of the road last driven between
     the two places, away from the first and last 200 m. The extra time is the
-    detour at 25 km/h plus a usual stop for that kind of shop.
-  - Shops are ranked by extra time, the driver's own habit and verified
-    offers they can use (O3). Those that miss the goal go last. When there is
-    no time for the usual stop, Home names one of its kind that still fits.
+    detour at 25 km/h plus a usual stop for that kind of shop. For someone who
+    always stops on the way, the two halves of the drive are joined, for the
+    road and for the time it takes.
+  - Shops are ranked by extra time, the driver's own habit, verified offers
+    they can use within their budget, and the food they like (O3). Those that
+    miss the goal go last. When there is no time for the usual stop, Home names
+    one of its kind that still fits.
     Rules and a simulated comparison in [ranking.md](ranking.md).
   - The offers are samples for now, and the app says so.
 - **Voice:**

@@ -3,6 +3,7 @@ import '../learn/learned.dart';
 import '../learn/schedule.dart';
 import '../privacy/sent.dart';
 import '../stops/offers.dart';
+import '../stops/prefs.dart';
 import '../suggest/added.dart';
 import '../suggest/views.dart';
 import '../trips/phone_use.dart';
@@ -128,6 +129,7 @@ class OffersView {
     this.loaded = false,
     this.sample = false,
     this.privateMode = false,
+    this.budget,
   });
 
   static final empty = OffersView(on: false, hasServer: false, learned: Learned.empty);
@@ -151,6 +153,9 @@ class OffersView {
 
   /// Private mode is on: the list can't be downloaded.
   final bool privateMode;
+
+  /// The most they want to spend at a stop, in dollars.
+  final double? budget;
 }
 
 /// The weekly classes, and whether SawAI knows where they are.
@@ -172,7 +177,7 @@ class SettingsView {
     this.readAloud = false,
     this.studyCode,
     this.classes = 0,
-    this.student = false,
+    this.prefs = StopPrefs.none,
   });
 
   /// Minutes after midnight, or null for no goal.
@@ -186,8 +191,8 @@ class SettingsView {
   /// How many classes the schedule has.
   final int classes;
 
-  /// Student offers count for this driver.
-  final bool student;
+  /// A student or not, their budget and the food they like.
+  final StopPrefs prefs;
 
   /// Which permissions are granted (battery: not restricted).
   final Set<Perm> granted;

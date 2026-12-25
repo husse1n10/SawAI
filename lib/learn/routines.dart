@@ -37,6 +37,7 @@ class Routine {
     this.fromPlace,
     this.nextPlace,
     this.shops = 1,
+    this.varies = Duration.zero,
   });
 
   final RoutineType type;
@@ -66,7 +67,15 @@ class Routine {
 
   /// Stop only: at how many different places. More than one for a kind of shop.
   final int shops;
+
+  /// Stop only: how much longer than [typical] it can take, so that nine in ten
+  /// of their stops are covered. Zero when that is within [steadyStop].
+  final Duration varies;
 }
+
+/// A stop that varies by this much is as good as always the same: the rounding
+/// of the promised time covers it.
+const steadyStop = Duration(minutes: 5);
 
 /// Finds routines in the last [lookback] of data.
 ///
@@ -134,7 +143,8 @@ List<Routine> findRoutines({
           nextPlace: _usualNext(place, g, trips),
           weekdays: _weekdayPattern(days),
           minuteOfDay: _medianMinute(g.map((v) => v.arrive).toList()),
-          typical: _median(g.map((v) => v.leave!.difference(v.arrive)).toList()),
+          typical: _median([for (final v in g) v.leave!.difference(v.arrive)]),
+          varies: _varies([for (final v in g) v.leave!.difference(v.arrive)]),
           count: days.length,
           lastSeen: g.map((v) => v.arrive).reduce(_later),
           shops: {for (final v in g) v.shopPlace ?? v.placeId}.length,
@@ -224,6 +234,13 @@ int _medianMinute(List<DateTime> times) {
 Duration _median(List<Duration> values) {
   final sorted = [...values]..sort();
   return sorted[sorted.length ~/ 2];
+}
+
+/// See [Routine.varies].
+Duration _varies(List<Duration> stops) {
+  final sorted = [...stops]..sort();
+  final long = sorted[(sorted.length * 0.9).ceil() - 1] - _median(stops);
+  return long > steadyStop ? long : Duration.zero;
 }
 
 /// The place most often driven to right after these stops.

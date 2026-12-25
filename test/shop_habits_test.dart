@@ -168,6 +168,24 @@ void main() {
       expect(kind([stop(1), stop(2, byCar: false)]), Category.pharmacy);
     });
 
+    test('an hour at a table is a meal, not a coffee', () {
+      final place = Place(id: 1, lat: 33.8, lng: 35.5);
+      const food = Poi(id: 8, category: Category.food, lat: 33.8003, lng: 35.5);
+      Visit stop(int minutes) =>
+          Visit(placeId: 1, arrive: at(0, 13), leave: at(0, 13, minutes), byCar: true);
+      Category? kind(int minutes) =>
+          shopKinds(kindsNear([place], [shop, food]), [stop(minutes)])[1];
+      expect(kind(10), Category.cafe, reason: 'could be either: the nearest');
+      expect(kind(60), Category.food);
+      final byKind = asShopKinds(
+        trips: const [],
+        visits: [stop(60)],
+        shops: const {1: Category.food},
+        kinds: const {},
+      );
+      expect(byKind.visits.single.placeId, anyShop(Category.food));
+    });
+
     test('a kind has its own id, and gives it back', () {
       for (final c in Category.values) {
         expect(anyShop(c), isNegative);

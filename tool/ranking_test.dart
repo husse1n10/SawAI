@@ -18,6 +18,7 @@ import 'package:sawai/learn/places.dart';
 import 'package:sawai/stops/corridor.dart';
 import 'package:sawai/stops/offers.dart';
 import 'package:sawai/stops/poi.dart';
+import 'package:sawai/stops/prefs.dart';
 import 'package:sawai/stops/rank.dart';
 import 'package:sawai/trips/geo.dart';
 
@@ -27,8 +28,16 @@ const drivers = 400, firstDriver = 1;
 const seen = [0, 1, 3, 10];
 final now = DateTime(2027, 2, 1, 16);
 
-final lists = {
+/// The kinds of shop there were when this was run. Places to eat came later:
+/// with them, every driver here would be another one, and docs/ranking.md would
+/// no longer describe this run.
+final simulatedKinds = [
   for (final c in Category.values)
+    if (c != Category.food) c,
+];
+
+final lists = {
+  for (final c in simulatedKinds)
     c: [
       for (final p
           in (jsonDecode(File('server/data/pois/${c.name}.json').readAsStringSync())
@@ -42,7 +51,7 @@ class Driver {
   Driver(int seed) : _r = math.Random(seed) {
     final fuel = lists[Category.fuel]!;
     do {
-      kind = Category.values[_r.nextInt(Category.values.length)];
+      kind = simulatedKinds[_r.nextInt(simulatedKinds.length)];
       final a = fuel[_r.nextInt(fuel.length)], b = fuel[_r.nextInt(fuel.length)];
       path = [LatLng(a.lat, a.lng), LatLng(b.lat, b.lng)];
       final m = distanceM(a.lat, a.lng, b.lat, b.lng);
@@ -121,7 +130,7 @@ class Driver {
       kinds: const {},
       visits: visits.take(stops).toList(),
       now: now,
-      student: student,
+      prefs: StopPrefs(student: student),
       weights: weights,
     ))
       c.poi,

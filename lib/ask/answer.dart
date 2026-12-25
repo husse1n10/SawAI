@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import '../drive/compare.dart';
 import '../drive/route_time.dart';
 import '../home/now.dart';
@@ -9,8 +7,10 @@ import '../learn/places.dart';
 import '../learn/routines.dart';
 import '../learn/shop_habits.dart';
 import '../stops/corridor.dart';
+import '../stops/money.dart';
 import '../stops/offers.dart';
 import '../stops/poi.dart';
+import '../stops/prefs.dart';
 import '../stops/rank.dart';
 import '../suggest/engine.dart';
 import '../trips/segmenter.dart' show TripMode;
@@ -35,7 +35,7 @@ class AskContext {
     this.downloads = false,
     this.privateMode = false,
     this.position,
-    this.student = false,
+    this.prefs = StopPrefs.none,
   });
 
   final DateTime now;
@@ -66,8 +66,8 @@ class AskContext {
   /// The phone's last location, while driving.
   final LatLng? position;
 
-  /// The driver said they are a student, so student offers count.
-  final bool student;
+  /// A student or not, their budget and the food they like.
+  final StopPrefs prefs;
 }
 
 /// What SawAI says back. Every time and place in it comes from the phone.
@@ -77,6 +77,7 @@ class Answer {
     this.detail,
     this.ways = const [],
     this.to,
+    this.priceAsked = false,
     this.offers = const [],
     this.examples = const [],
   });
@@ -91,6 +92,9 @@ class Answer {
 
   /// Where [ways] lead.
   final int? to;
+
+  /// The question had a price in it, so a stop says when its price isn't known.
+  final bool priceAsked;
   final List<OfferMatch> offers;
   final List<Bi> examples;
 }
@@ -123,7 +127,7 @@ class _Answerer {
     return null;
   }
 
-  Leg? leg(int from, int to, DateTime depart) => legTime(
+  Leg? leg(int from, int to, DateTime depart) => driveLeg(
     from,
     to,
     depart,
@@ -182,7 +186,7 @@ class _Answerer {
     Ask.whenLeave => whenLeave(),
     Ask.driveTime => driveTime(),
     Ask.canStop => canStop(),
-    Ask.findStop => onTheWayFor(q.category!, checkGoal: false),
+    Ask.findStop => onTheWayFor(q.category!, checkGoal: q.by != null),
     Ask.usual => usual(),
     Ask.today => todaySoFar(),
     Ask.whyQuiet => whyQuiet(),
@@ -285,11 +289,7 @@ class _Answerer {
     final onward = leg(stop, to, depart.add(toStop.duration + dwell));
     if (onward == null) return unknown(stop, to);
     final total = toStop.duration + dwell + onward.duration;
-    final margin = Duration(
-      seconds: math
-          .sqrt(math.pow(toStop.margin.inSeconds, 2) + math.pow(onward.margin.inSeconds, 2))
-          .ceil(),
-    );
+    final margin = together([toStop.margin, onward.margin, usualStay?.varies ?? Duration.zero]);
     final promised = ceilTo5(depart.add(total + margin));
     final goal = goalFor(to);
     final direct = leg(from, to, depart);
@@ -348,7 +348,9 @@ class _Answerer {
       kinds: c.learned.kinds,
       visits: c.data.visits,
       now: now,
-      student: c.student,
+      prefs: c.prefs,
+      maxPrice: q.budget,
+      food: q.food,
       arriveBy: (w) => direct == null ? null : arriveWith(w, depart, direct),
       goal: goal == null ? null : at(goal),
     );
@@ -358,22 +360,41 @@ class _Answerer {
       );
     }
 
+    // Asked for a price or a kind of food: say first whether SawAI knows any.
+    final wish = q.budget == null && q.food == null ? null : S.wish(q.food, q.budget);
+    final known = [
+      for (final c in found)
+        if (c.unmet == 0) c,
+    ];
+    Bi withWish(Bi text) =>
+        wish == null || known.isNotEmpty ? text : _join(text, S.askNoneWith(wish));
+
     final first = found.first;
-    final best = found.take(3).toList();
-    final detail = found.length == 1 ? S.askCatDetail : _join(S.askCatDetail, S.askCatOrder);
-    if (checkGoal && goal != null && direct != null) {
-      final text = first.late
-          ? S.askCatNo(cat, name(to), clockBi(goal))
-          : S.askCatYes(stopName(first), name(to), clockOf(first.arriveBy!));
-      return Answer(text, detail: detail, ways: best, to: to);
-    }
-    final quickest = found.map((c) => c.way.added).reduce((a, b) => a < b ? a : b);
-    return Answer(
-      S.askCatFound(found.length, cat, name(to), quickest),
+    final detail = found.length == 1
+        ? S.askCatDetail(usualStop(cat))
+        : _join(S.askCatDetail(usualStop(cat)), S.askCatOrder(cat));
+    Answer reply(Bi text) => Answer(
+      text,
       detail: detail,
-      ways: best,
+      ways: found.take(3).toList(),
       to: to,
+      priceAsked: q.budget != null,
     );
+    if (checkGoal && goal != null && direct != null) {
+      if (first.late) return reply(S.askCatNo(cat, name(to), clockBi(goal)));
+      final yes = S.askCatYes(stopName(first), name(to), clockOf(first.arriveBy!));
+      return reply(
+        known.isNotEmpty && first.unmet > 0
+            ? _join(S.askWishLate(cat, wish!, name(to), clockBi(goal)), yes)
+            : withWish(yes),
+      );
+    }
+    Duration quickest(List<StopChoice> of) =>
+        of.map((c) => c.way.added).reduce((a, b) => a < b ? a : b);
+    if (wish != null && known.isNotEmpty) {
+      return reply(S.askWithFound(known.length, cat, wish, name(to), quickest(known)));
+    }
+    return reply(withWish(S.askCatFound(found.length, cat, name(to), quickest(found))));
   }
 
   Answer usual() {
@@ -465,6 +486,15 @@ class _Answerer {
       now: now,
     );
     if (found.isEmpty) return const Answer(S.askNoOffersNear);
+    if (q.budget case final max?) {
+      final within = [
+        for (final m in found)
+          if (m.offer.price case final price? when price <= max) m,
+      ];
+      return within.isEmpty
+          ? Answer(S.askNoOffersWithin(dollars(max)))
+          : Answer(S.askOffersWithin(within.length, dollars(max)), offers: within.take(3).toList());
+    }
     return Answer(S.askOffers(found.length), offers: found.take(3).toList());
   }
 
@@ -484,6 +514,14 @@ Bi poiName(Poi p) {
 Bi stopName(StopChoice c) => c.poi.name == null && c.poi.nameAr == null && c.offer != null
     ? c.offer!.business
     : poiName(c.poi);
+
+/// An offer in a line: "Student combo", with its price if the text leaves it out.
+Bi offerLine(Offer o) {
+  final price = o.price == null ? null : dollars(o.price!);
+  String line(String text) =>
+      price == null || RegExp(r'\d').hasMatch(text) ? text : '$text, $price';
+  return Bi(line(o.headline.en), line(o.headline.ar));
+}
 
 /// What a suggestion calls its stop: the shop it names, for a kind of shop.
 Bi suggestedStop(int stop, ShopStop? shop, Learned l) =>

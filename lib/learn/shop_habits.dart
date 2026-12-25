@@ -27,15 +27,15 @@ Map<int, List<Category>> kindsNear(Iterable<Place> places, Iterable<Poi> shops) 
 /// when that doesn't tell.
 Map<int, Category> shopKinds(Map<int, List<Category>> near, Iterable<Visit> visits) {
   if (near.isEmpty) return const {};
-  final stopped = {
+  // At which places they stopped long or short enough for each kind.
+  final stopped = <(int, Category)>{
     for (final v in visits)
-      if (_couldBeShop(v)) v.placeId,
+      for (final kind in near[v.placeId] ?? const <Category>[])
+        if (_couldBeShop(v, kind)) (v.placeId, kind),
   };
   final count = <Category, int>{};
-  for (final id in stopped) {
-    for (final kind in near[id] ?? const <Category>[]) {
-      count[kind] = (count[kind] ?? 0) + 1;
-    }
+  for (final (_, kind) in stopped) {
+    count[kind] = (count[kind] ?? 0) + 1;
   }
   return {
     // The nearest comes first, so on a tie it stays.
@@ -45,16 +45,16 @@ Map<int, Category> shopKinds(Map<int, List<Category>> near, Iterable<Visit> visi
 }
 
 /// A stop reached by car, and not too long to be one at a shop.
-bool _couldBeShop(Visit v) {
+bool _couldBeShop(Visit v, Category kind) {
   final leave = v.leave;
-  return v.byCar && leave != null && leave.difference(v.arrive) <= longestShopStop;
+  return v.byCar && leave != null && leave.difference(v.arrive) <= longestStop(kind);
 }
 
 /// The same drives and visits, with every stop at a shop as a stop at [anyShop]
 /// of its kind. [shops]: which places are one.
 ///
 /// Only a stop that can be a visit to that shop counts: reached by car, not
-/// longer than [longestShopStop], and not at home or campus.
+/// longer than [longestStop], and not at home or campus.
 ({List<TripRecord> trips, List<Visit> visits}) asShopKinds({
   required List<TripRecord> trips,
   required List<Visit> visits,
@@ -66,7 +66,7 @@ bool _couldBeShop(Visit v) {
   for (final v in visits) {
     final kind = shops[v.placeId];
     if (kind == null ||
-        !_couldBeShop(v) ||
+        !_couldBeShop(v, kind) ||
         (kinds[v.placeId] ?? PlaceKind.other) != PlaceKind.other) {
       outVisits.add(v);
       continue;
@@ -124,6 +124,8 @@ List<Routine> findShopRoutines({
       visits: byKind.visits,
       kinds: kinds,
       now: now,
+      // A stop at a shop is already no longer than that kind can take.
+      maxStop: longestStop(Category.food),
     ))
       if (r.type == RoutineType.trip || kindOfShop(r.place) != null && r.shops >= 2) r,
   ];

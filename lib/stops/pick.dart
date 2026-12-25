@@ -4,6 +4,7 @@ import '../learn/shop_habits.dart';
 import '../suggest/engine.dart';
 import 'offers.dart';
 import 'poi.dart';
+import 'prefs.dart';
 import 'rank.dart';
 
 /// Names the shop for [s], a suggestion to stop at some shop of a kind: the
@@ -11,8 +12,8 @@ import 'rank.dart';
 /// heading.
 ///
 /// Null when there is none to name: no shop on the road, none with a name the
-/// driver could look for, only ones they asked not to hear about, or none
-/// that still makes [goal].
+/// driver could look for, only ones they asked not to hear about or that cost
+/// more than their budget, or none that still makes [goal].
 ///
 /// [direct] is the drive without a stop. A shop that takes longer than their
 /// usual stop of this kind moves the promised time.
@@ -27,7 +28,7 @@ Suggestion? pickShop(
   required DateTime now,
   required Leg? direct,
   DateTime? goal,
-  bool student = false,
+  StopPrefs prefs = StopPrefs.none,
   bool samples = sampleOffersCount,
 }) {
   final kind = kindOfShop(s.stop);
@@ -41,7 +42,7 @@ Suggestion? pickShop(
     kinds: kinds,
     visits: visits,
     now: now,
-    student: student,
+    prefs: prefs,
     samples: samples,
     goal: goal,
     arriveBy: (w) {
@@ -50,7 +51,7 @@ Suggestion? pickShop(
     },
   );
   for (final c in ranked) {
-    if (c.late || c.avoided) continue;
+    if (c.late || c.avoided || c.overBudget) continue;
     final poi = c.poi, business = c.offer?.business;
     if (poi.name == null && poi.nameAr == null && business == null) continue;
     return s.withShop(

@@ -98,7 +98,7 @@ Roni on an iPhone.
 | Who | Area | Next |
 |---|---|---|
 | Roni | iOS, maps, security, server model | Send Google requests through the server so the key isn't in the app; run the model with llama.cpp; check every request with a network inspector; iOS, or agree with the supervisor to drop it. |
-| Georges | Interface, voice, offers, usability | Voice input on the phone (sherpa-onnx); a signed offer catalog; budget and opening hours in the stop ranking, where [docs/ranking.md](docs/ranking.md) says; the user trials. |
+| Georges | Interface, voice, offers, usability | Voice input on the phone (sherpa-onnx); a signed offer catalog; real offers with their prices; the user trials. |
 | Hussein | Android, routines, need estimation | Tune the need score ([docs/need-score.md](docs/need-score.md)) on real drives. Map-only, fixed rule and SawAI are compared on simulated journeys ([docs/baselines.md](docs/baselines.md)); satisfaction needs the user trials. Battery use and response times are measured in study mode ([docs/performance.md](docs/performance.md)) and need real drives (O5). |
 
 Before any of that: a week or two of real drives on the Samsung, to catch
@@ -163,8 +163,8 @@ stop background apps to save battery, so it is a good first test.
   mode; `sent.dart` is the log of every request that left; `log.dart` is the only
   way into Android's log, without personal data; `shared_files.dart` deletes
   exports once they are shared. Checked in [docs/privacy.md](docs/privacy.md).
-- `lib/ask/`: Ask SawAI. `redact.dart` swaps place names and times for tokens
-  (P1, T1), `local_parser.dart` reads English, Arabic and Arabizi questions
+- `lib/ask/`: Ask SawAI. `redact.dart` swaps place names, times and amounts for
+  tokens (P1, T1, M1), `local_parser.dart` reads English, Arabic and Arabizi questions
   offline, `question.dart` checks what came back, `answer.dart` works out the
   answer from the driver's own data, and `server.dart` talks to the SawAI
   server. Pure Dart apart from the HTTP calls, unit-tested.
@@ -232,6 +232,8 @@ stop background apps to save battery, so it is a good first test.
   costs, on simulated drivers and the real shop lists
   ([docs/kind-needs.md](docs/kind-needs.md)), output in
   `evaluation/kind-needs/` (two minutes).
+- `tool/food_needs_test.dart`: the same drivers with every restaurant on the map,
+  and drivers who stop to eat (a minute).
 - `tool/schedule_test.dart`: how often the expected departure is right with and
   without a class schedule, on simulated students
   ([docs/schedule.md](docs/schedule.md)), output in `evaluation/schedule/`.

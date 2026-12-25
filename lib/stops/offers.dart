@@ -21,6 +21,8 @@ class Offer {
     this.until,
     this.verified = false,
     this.sample = false,
+    this.price,
+    this.foods = const {},
   });
 
   final String id;
@@ -40,6 +42,13 @@ class Offer {
   /// Test data, not a real offer. Shown as such.
   final bool sample;
 
+  /// What one person pays with it, in dollars. Null when it isn't a price
+  /// ("15% off").
+  final double? price;
+
+  /// For a place to eat, what it serves.
+  final Set<Food> foods;
+
   factory Offer.fromJson(Map<String, Object?> j) {
     Bi bi(String key) => Bi(j[key]! as String, (j['${key}_ar'] ?? j[key])! as String);
     final until = j['until'] as String?;
@@ -54,6 +63,8 @@ class Offer {
       until: until == null ? null : DateTime.parse(until),
       verified: j['verified'] == true,
       sample: j['sample'] == true,
+      price: (j['price'] as num?)?.toDouble(),
+      foods: foodsFrom(j['foods']),
     );
   }
 
@@ -65,6 +76,7 @@ class Offer {
     lng: lng,
     name: business.en,
     nameAr: business.ar,
+    foods: foods,
   );
 }
 
