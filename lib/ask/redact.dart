@@ -1,15 +1,17 @@
 import '../l10n/strings.dart';
 import '../learn/learned.dart';
 import '../learn/places.dart';
+import '../stops/money.dart';
 import 'local_parser.dart' show isQuestionWord, normalize;
 
-/// A question with the driver's place names and times taken out.
+/// A question with the driver's place names, times and amounts of money taken
+/// out.
 ///
 /// "Can I stop at Nour Pharmacy and still be home by 6?" becomes
 /// "Can I stop at P1 and still be home by T1?". Only [text] may leave the
 /// phone; the tokens are turned back into places and times here.
 class Redacted {
-  const Redacted(this.text, {this.places = const {}, this.times = const {}});
+  const Redacted(this.text, {this.places = const {}, this.times = const {}, this.money = const {}});
 
   final String text;
 
@@ -18,10 +20,14 @@ class Redacted {
 
   /// "T1" → minutes after midnight.
   final Map<String, int> times;
+
+  /// "M1" → dollars.
+  final Map<String, double> money;
 }
 
 /// Replaces the driver's own place names ("Nour Pharmacy", "Place 3") with
-/// P1, P2…, clock times with T1, T2…, and any other run of 3+ digits with #.
+/// P1, P2…, amounts of money with M1, M2…, clock times with T1, T2…, and any
+/// other run of 3+ digits with #.
 /// "Home" and "campus" stay: every driver has them, so they say nothing.
 ///
 /// A name also counts without its Arabic marks ("دكان" for "دكّان"), and so does
@@ -83,7 +89,17 @@ Redacted redact(String question, Learned learned, DateTime now) {
     });
   }
 
-  // 2. Clock times.
+  // 2. Money, before times: "under 5" isn't five o'clock.
+  final money = <String, double>{};
+  text = text.replaceAllMapped(moneyPattern, (m) {
+    final amount = dollarsIn(m as RegExpMatch);
+    if (amount == null || amount == 0) return m[0]!;
+    final token = 'M${money.length + 1}';
+    money[token] = amount;
+    return '${m[1]}$token';
+  });
+
+  // 3. Clock times.
   final times = <String, int>{};
   text = text.replaceAllMapped(_time, (m) {
     final rest = m.input.substring(m.end);
@@ -95,10 +111,10 @@ Redacted redact(String question, Learned learned, DateTime now) {
     return '${m[1]}$token';
   });
 
-  // 3. Anything else that looks like a number worth hiding: a phone number,
+  // 4. Anything else that looks like a number worth hiding: a phone number,
   // a building number, coordinates.
   text = text.replaceAll(RegExp(r'\d[\d.,:]{2,}'), '#');
-  return Redacted(text, places: places, times: times);
+  return Redacted(text, places: places, times: times, money: money);
 }
 
 /// Matches [name] however its Arabic letters are written: with or without

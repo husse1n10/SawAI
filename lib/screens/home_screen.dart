@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../ask/answer.dart' show clockOf, stopName;
+import '../ask/answer.dart' show clockOf, offerLine, stopName;
 import '../home/now.dart';
 import '../home/other_stop.dart';
 import '../home/views.dart';
@@ -402,7 +402,7 @@ class _QuietCard extends StatelessWidget {
             Text(
               [
                 S.otherFits(stopName(choice), learned.label(dest), clockOf(choice.arriveBy!)),
-                if (choice.offer case final offer?) S.offerThere(offer.headline),
+                if (choice.offer case final offer?) S.offerThere(offerLine(offer)),
               ].map(context.tr).join(' '),
               style: AppText.of(context, 16, height: 1.4),
             ),

@@ -27,7 +27,7 @@
       "id": "sample-zahle-fresh",
       "business": "Zahle Fresh", "business_ar": "زحلة فريش",
       "headline": "Student combo for $3", "headline_ar": "وجبة طلابية بـ3$",
-      "category": "cafe", "lat": 33.8470, "lng": 35.9010,
+      "price": 3, "foods": ["sandwiches"], "category": "food", "lat": 33.8470, "lng": 35.9010,
       "eligibility": "students", "verified": true, "sample": true
     },
     {

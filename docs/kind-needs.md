@@ -125,7 +125,7 @@ drivers that led to it (`evaluation/kind-needs/results.json`):
 
 The first four skip the stop one morning in five, so relevance can't go much above 80%. When a stop
 was notified and made, the promised time held at least 98% of the time in the app's version, except
-for "visits": 3 times out of 6.
+for "visits": 5 times out of 6 (3 before the change under "Places to eat").
 
 Against what was expected:
 
@@ -148,6 +148,58 @@ from 6.0 to 9.7 for "visits".
 An earlier version of this second run let the replay use later days to tell which kind of shop a stop
 was. That is corrected here, and it moved no figure in the table by more than one driver, one point or 0.1.
 
+## Places to eat
+
+The restaurant list came later: 1,947 places to eat, more than any other kind. A meal also takes
+longer, so a stop counts for one up to 90 minutes instead of 45. Both make it easier to take another
+stop for a meal.
+
+**Written before the first run.** The same 150 drivers (51 to 75), who never go to eat, with the
+restaurants added to SawAI's map. And 25 new ones, "meals": 8 mornings in 10, 15 to 70 minutes at a
+different place to eat each time. `flutter test tool/food_needs_test.dart` (a minute).
+
+**Expected:**
+1. "Different" loses at most 5 points of coverage: the kind their stops have in common still wins.
+2. "Visits" goes over the limit of 2 unwanted per driver, since a visit to a friend now looks like a
+   meal more often. If so, the rule for places to eat has to be stricter.
+3. "Meals" gets a notification for more than half of its stops.
+
+**The first run, and one change.** "Meals" got a notification for 62% of its stops, but the promised
+time held for only 376 of 618 (61%). The promise used the usual length of the stop, and only added a
+margin for the driving. That is fine for a pharmacy, and wrong for a meal that takes 15 minutes one
+day and 70 the next. So the margin now also covers nine in ten of the driver's own stops there. A
+stop that is always about as long (within 5 minutes) changes nothing. Meals of 60 to 90 minutes were
+also left out when learning the habit, and now count.
+
+**The result**, with 25 more drivers (76 to 100) that the change wasn't made for
+(`evaluation/kind-needs/food.json`):
+
+| Driver | Restaurants on the map | Coverage | Relevance | Unwanted | Kept promise | Wrong kind |
+|---|---|--:|--:|--:|--:|--:|
+| different | no | 63% | 75% | 8.3 | 98% | 0 of 25 |
+| | yes | 63% | 75% | 8.3 | 98% | 0 of 25 |
+| favourite | no | 63% | 71% | 10.4 | 99% | 0 of 25 |
+| | yes | 62% | 70% | 10.4 | 99% | 0 of 25 |
+| one shop | no | 72% | 79% | 7.6 | 99% | 0 of 25 |
+| | yes | 72% | 79% | 7.6 | 99% | 0 of 25 |
+| unmapped | no | 22% | 60% | 6.0 | 99% | 2 of 25 |
+| | yes | 22% | 60% | 5.9 | 99% | 5 of 25 |
+| errands | no | 1% | 8% | 1.4 | 3 of 3 | – |
+| | yes | 1% | 13% | 1.4 | 5 of 5 | – |
+| visits | no | 1% | 11% | 1.9 | 5 of 6 | 14 of 25 |
+| | yes | 2% | 14% | 2.0 | 7 of 8 | 14 of 25 |
+| meals | yes | 67% | 77% | 8.2 | 93% | 0 of 25 |
+| **meals, new drivers** | **yes** | **62%** | **75%** | **8.5** | **95%** | **1 of 25** |
+
+1. **Met.** "Different" loses nothing.
+2. **Wrong, but only just.** "Visits" goes from 47 to 49 unwanted notifications for 25 drivers: 1.96
+   each, against a limit of 2. The rule stays as it is.
+3. **Met.** 62% for the new drivers.
+
+What the restaurants do cost is in "unmapped", where the driver's real shops are often missing: 14
+notifications named the wrong kind of shop, up from 2, for 5 drivers instead of 2. A restaurant next
+door is then the only thing SawAI sees. "Don't suggest places to eat" ends it.
+
 ## Limits
 
 - Simulated drivers, on straight roads. Real drives decide.
@@ -155,7 +207,6 @@ was. That is corrected here, and it moved no figure in the table by more than on
   stays quiet if not, so real coverage is a little lower.
 - A stop shorter than about four minutes isn't seen as a stop at all, so a quick ATM or fuel stop is
   often missed.
-- Only the six kinds of the shop lists. A restaurant or snack, the proposal's own example, needs one
-  more list from OpenStreetMap.
+- Only the seven kinds of the shop lists.
 - SawAI names the shop and says how far down the road it is, but doesn't guide the driver there.
 - While driving, Home guesses where they are heading from places only, not from kinds of shop.

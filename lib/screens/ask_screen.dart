@@ -285,6 +285,7 @@ class _Reply extends StatelessWidget {
                         to: a.to,
                         learned: reply.learned,
                         onDirections: onDirections,
+                        priceAsked: a.priceAsked,
                       ),
                   ],
                 ),

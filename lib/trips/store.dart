@@ -25,6 +25,7 @@ import '../stops/corridor.dart';
 import '../stops/offers.dart';
 import '../stops/pick.dart';
 import '../stops/poi.dart';
+import '../stops/prefs.dart';
 import '../study/battery.dart';
 import '../study/records.dart';
 import '../suggest/engine.dart';
@@ -901,7 +902,7 @@ class TripStore {
     required List<Estimate> estimates,
     required DateTime now,
     required int? homeBy,
-    required bool student,
+    required StopPrefs prefs,
   }) async {
     final kind = kindOfShop(s.stop);
     if (kind == null) return s;
@@ -914,8 +915,8 @@ class TripStore {
       kinds: learned.kinds,
       visits: data.visits,
       now: now,
-      student: student,
-      direct: legTime(
+      prefs: prefs,
+      direct: driveLeg(
         s.at,
         s.dest,
         s.departAt,

@@ -21,7 +21,6 @@ import '../home/other_stop.dart';
 import '../home/views.dart';
 import '../learn/learned.dart';
 import '../learn/places.dart';
-import '../learn/routines.dart';
 import '../learn/schedule.dart';
 import '../learn/shop_habits.dart';
 import '../privacy/gate.dart';
@@ -29,6 +28,8 @@ import '../privacy/sent.dart';
 import '../privacy/shared_files.dart';
 import '../stops/offers.dart';
 import '../stops/poi.dart';
+import '../stops/prefs.dart';
+import '../stops/roads.dart';
 import '../study/battery.dart';
 import '../study/recording.dart';
 import '../study/records.dart';
@@ -125,7 +126,7 @@ class LoggerRepo {
       ),
       offers: await store.offers(),
       now: now,
-      student: await student(),
+      prefs: await stopPrefs(),
     );
   }
 
@@ -158,7 +159,7 @@ class LoggerRepo {
       estimates: estimates,
       now: now,
       homeBy: goal,
-      student: await student(),
+      prefs: await stopPrefs(),
     );
     return named == null ? homeNow.noShop() : homeNow;
   }
@@ -204,12 +205,12 @@ class LoggerRepo {
         sentToday: await store.sentCount(since: midnight),
         sentTotal: await store.sentCount(),
         pois: await store.shops(),
-        paths: await _paths(store, data, learned, here),
+        paths: await _paths(store, data, learned, here ?? homeNow.drive?.from, to: question.to),
         offers: await store.offers(),
         downloads: await downloadsOn(),
         privateMode: private,
         position: homeNow.activity == home.Activity.moving ? await store.lastPosition() : null,
-        student: await student(),
+        prefs: await stopPrefs(),
       ),
     );
     watch.stop();
@@ -280,6 +281,8 @@ class LoggerRepo {
         'privateMode': await privateMode(),
         'phoneUse': await phoneUse() && await phoneUseAccess() == PhoneUseAccess.allowed,
         'readAloud': await readAloud(),
+        'budget': (await stopPrefs()).budget != null,
+        'foods': (await stopPrefs()).foods.isNotEmpty,
       },
     );
   }
@@ -322,6 +325,7 @@ class LoggerRepo {
       loaded: await store.pack(TripStore.offersPack) != null,
       privateMode: await privateMode(),
       sample: offers.any((o) => o.sample),
+      budget: (await stopPrefs()).budget,
     );
   }
 
@@ -394,8 +398,8 @@ class LoggerRepo {
     return changed;
   }
 
-  /// The latest recorded path of each usual drive, of each drive ever made from
-  /// [here], and from there to [to]. Read from the phone's own fixes.
+  /// The latest recorded path of each drive that [roadsFor] names. Read from the
+  /// phone's own fixes.
   Future<Map<(int, int), List<LatLng>>> _paths(
     TripStore store,
     LearnData data,
@@ -403,16 +407,8 @@ class LoggerRepo {
     int? here, {
     int? to,
   }) async {
-    final pairs = <(int, int)>{
-      for (final r in learned.routines)
-        if (r.type == RoutineType.trip && r.fromPlace != null) (r.fromPlace!, r.place),
-      if (here != null)
-        for (final t in data.trips)
-          if (t.fromPlace == here) (here, t.toPlace),
-      if (here != null && to != null) (here, to),
-    };
     final out = <(int, int), List<LatLng>>{};
-    for (final (from, to) in pairs) {
+    for (final (from, to) in roadsFor(learned, data.trips, here: here, to: to)) {
       final path = await store.roadBetween(data.trips, from, to);
       if (path.length >= 2) out[(from, to)] = path;
     }
@@ -445,7 +441,7 @@ class LoggerRepo {
       readAloud: await readAloud(),
       studyCode: await studyCode(),
       classes: (await (await TripStore.open()).schedule()).classes.length,
-      student: await student(),
+      prefs: await stopPrefs(),
       granted: {
         if (location == LocationPermission.whileInUse || location == LocationPermission.always)
           Perm.location,
@@ -496,12 +492,21 @@ class LoggerRepo {
   Future<void> setReadAloud(bool on) =>
       FlutterForegroundTask.saveData(key: LoggerMsg.readAloudKey, value: on);
 
-  /// Off until the user turns it on.
-  Future<bool> student() async =>
-      await FlutterForegroundTask.getData<bool>(key: LoggerMsg.studentKey) ?? false;
+  /// A student or not, the most to spend at a stop, and the food they like.
+  Future<StopPrefs> stopPrefs() => readStopPrefs();
 
   Future<void> setStudent(bool on) =>
       FlutterForegroundTask.saveData(key: LoggerMsg.studentKey, value: on);
+
+  /// [dollars]: null for no limit.
+  Future<void> setBudget(double? dollars) => dollars == null
+      ? FlutterForegroundTask.removeData(key: LoggerMsg.budgetKey)
+      : FlutterForegroundTask.saveData(key: LoggerMsg.budgetKey, value: dollars);
+
+  Future<void> setFoods(Set<Food> foods) => FlutterForegroundTask.saveData(
+    key: LoggerMsg.foodsKey,
+    value: [for (final f in foods) f.name].join(','),
+  );
 
   /// Reads [text] aloud on the phone. False when there's no voice for it.
   Future<bool> speak(String text, {required bool arabic}) =>

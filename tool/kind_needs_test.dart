@@ -34,10 +34,18 @@ const firstDriver = 51;
 /// A Monday; ten weeks from here stay clear of the clock change.
 const year = 2027, month = 1, monday = 4;
 
-enum Type { different, favourite, oneShop, unmapped, errands, visits }
+enum Type { different, favourite, oneShop, unmapped, errands, visits, meals }
+
+/// The kinds of shop there were when this was run. Places to eat came later:
+/// with them, every driver here would be another one, and docs/kind-needs.md would
+/// no longer describe this run.
+final simulatedKinds = [
+  for (final c in Category.values)
+    if (c != Category.food) c,
+];
 
 Map<Category, List<Poi>> readLists() => {
-  for (final c in Category.values)
+  for (final c in simulatedKinds)
     c: [
       for (final p
           in (jsonDecode(File('server/data/pois/${c.name}.json').readAsStringSync())
@@ -52,14 +60,15 @@ const versions = ['places', 'nearest', 'kinds'];
 
 /// One driver's ten weeks.
 class Driver {
-  Driver(this.type, int n, Map<Category, List<Poi>> lists)
+  /// [only]: the kind of shop, for the drivers of tool/food_needs_test.dart.
+  Driver(this.type, int n, Map<Category, List<Poi>> lists, {Category? only})
     : _r = math.Random(type.index * 1000 + n) {
     final all = [for (final l in lists.values) ...l];
     final fuel = lists[Category.fuel]!;
     late List<LatLng> path;
     late List<Poi> kindOnRoad, onRoad;
     do {
-      kind = Category.values[_r.nextInt(Category.values.length)];
+      kind = only ?? simulatedKinds[_r.nextInt(simulatedKinds.length)];
       final a = fuel[_r.nextInt(fuel.length)], b = fuel[_r.nextInt(fuel.length)];
       path = [LatLng(a.lat, a.lng), LatLng(b.lat, b.lng)];
       metres = distanceM(a.lat, a.lng, b.lat, b.lng);
@@ -95,6 +104,7 @@ class Driver {
       Type.oneShop => (0.8, () => parkAt([favourite]), (4, 8)),
       Type.errands => (0.4, () => parkAt(onRoad), (4, 8)),
       Type.visits => (0.4, () => _phone(friends[_r.nextInt(friends.length)]), (10, 31)),
+      Type.meals => (0.8, () => parkAt(kindOnRoad), (15, 56)),
     };
 
     final drive = metres * 1.4 / (30 / 3.6) / 60; // 30 km/h, and roads bend.
@@ -174,7 +184,9 @@ class Driver {
     _byCar = true;
   }
 
-  Map<String, int> replayed(String version) {
+  /// [also]: more shops on SawAI's map.
+  Map<String, int> replayed(String version, {List<Poi> also = const []}) {
+    final map = [...this.map, ...also];
     final near = switch (version) {
       'nearest' => {
         for (final p in places)
@@ -244,7 +256,8 @@ void main() {
     final cores = math.max(1, math.min(6, Platform.numberOfProcessors - 2));
     final jobs = [
       for (final t in Type.values)
-        for (var n = firstDriver; n < firstDriver + driversPerType; n++) (t, n),
+        if (t != Type.meals)
+          for (var n = firstDriver; n < firstDriver + driversPerType; n++) (t, n),
     ];
     final parts = await Future.wait([
       for (var c = 0; c < cores; c++) Isolate.run(() => runDrivers(jobs, c, cores)),
@@ -255,7 +268,7 @@ void main() {
     void say(String s) => print(s);
     say('| Driver | Version | Coverage | Relevance | Unwanted | Kept promise | Wrong kind |');
     say('|---|---|--:|--:|--:|--:|--:|');
-    for (final t in Type.values) {
+    for (final t in Type.values.where((t) => t != Type.meals)) {
       final mine = [
         for (final r in rows)
           if (r['type'] == t.name) r,

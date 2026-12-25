@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 
 import { createApp } from '../src/app.js';
+import { foodsOf } from '../src/foods.js';
 import { parseWithGroq, validate } from '../src/parse.js';
 
 /// Starts the app on a free port with a fake parser, and returns a fetch
@@ -133,5 +134,21 @@ describe('Groq call', () => {
   it('throws when Groq fails, so the app falls back to the phone', async () => {
     const fetch = async () => ({ ok: false, status: 500 });
     await assert.rejects(parseWithGroq('hi', { key: 'k', model: 'm', fetch }));
+  });
+});
+
+describe('what a place to eat serves', () => {
+  it('reads the map’s tag, and says nothing it doesn’t know', () => {
+    assert.deepEqual(foodsOf('burger;pizza'), ['burgers', 'pizza']);
+    assert.deepEqual(foodsOf('Lebanese, sushi'), ['lebanese', 'asian']);
+    assert.deepEqual(foodsOf('fish_and_chips'), ['seafood']);
+    assert.deepEqual(foodsOf('regional;coffee_shop'), []);
+    assert.deepEqual(foodsOf(undefined), []);
+    // The name often says it when the map doesn't.
+    assert.deepEqual(foodsOf(undefined, 'Obi Urban Sushi'), ['asian']);
+    assert.deepEqual(foodsOf('lebanese', 'Malak Al Tawouk', 'ملك الطاووق'), ['lebanese', 'chicken']);
+    assert.deepEqual(foodsOf(undefined, null, 'برغر وفلافل الخضر'), ['sandwiches', 'burgers']);
+    assert.deepEqual(foodsOf(undefined, 'Tom Grill', 'أبو أحمد'), []);
+    assert.deepEqual(foodsOf(undefined, 'Kingfisher'), []);
   });
 });

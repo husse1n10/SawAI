@@ -46,7 +46,7 @@ TripRecord? latestTrip(List<TripRecord> trips, int from, int to) {
 }
 
 /// The most recent way from [from] to [to]: straight there, or if they never
-/// drove that, with one short stop.
+/// drove that, with one stop no longer than a meal.
 ({DateTime start, DateTime end})? latestWay(List<TripRecord> trips, int from, int to) {
   final direct = latestTrip(trips, from, to);
   if (direct != null) return (start: direct.start, end: direct.end);
@@ -54,13 +54,33 @@ TripRecord? latestTrip(List<TripRecord> trips, int from, int to) {
   for (final a in trips) {
     if (a.fromPlace != from || first != null && !a.start.isAfter(first.start)) continue;
     for (final b in trips) {
-      if (b.fromPlace != a.toPlace || b.toPlace != to) continue;
-      final stop = b.start.difference(a.end);
-      if (stop.isNegative || stop > const Duration(hours: 1)) continue;
+      if (b.fromPlace != a.toPlace || b.toPlace != to || !_soonAfter(a, b)) continue;
       (first, second) = (a, b);
     }
   }
   return first == null ? null : (start: first.start, end: second!.end);
+}
+
+/// The drives from [from] to [to] with one stop on the way, each as one drive
+/// without the time at the stop. For someone who always stops there, it is the
+/// only way to know how long that road takes.
+List<TripRecord> joinedTrips(List<TripRecord> trips, int from, int to) => [
+  for (final a in trips)
+    if (a.fromPlace == from && a.toPlace != to)
+      for (final b in trips)
+        if (b.fromPlace == a.toPlace && b.toPlace == to && _soonAfter(a, b))
+          TripRecord(
+            fromPlace: from,
+            toPlace: to,
+            start: a.start,
+            end: a.end.add(b.end.difference(b.start)),
+          ),
+];
+
+/// Whether [b] sets off after [a], with no more than a meal in between.
+bool _soonAfter(TripRecord a, TripRecord b) {
+  final stop = b.start.difference(a.end);
+  return !stop.isNegative && stop <= longestStop(Category.food);
 }
 
 /// A recorded drive's fixes, one point every [everyM] or so, so a long drive

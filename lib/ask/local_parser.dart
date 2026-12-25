@@ -98,6 +98,15 @@ List<RegExp> _w(List<String> words) => [
 
 bool _isHome(String w) => _home.any((r) => r.hasMatch(' $w '));
 
+/// The kind of food a question names, or null.
+Food? foodIn(String text) {
+  final t = ' ${normalize(text)} ';
+  for (final MapEntry(key: food, value: words) in _foods.entries) {
+    if (words.any((w) => w.hasMatch(t))) return food;
+  }
+  return null;
+}
+
 /// Whether a question needs [word]: it names a kind of shop, home, campus or a
 /// day, which every driver has, or it is another word the parser looks for.
 bool isQuestionWord(String word) {
@@ -139,6 +148,31 @@ final _categories = {
   Category.supermarket: _w([
     'supermarket', 'grocery', 'groceries', 'market', 'dekkene', //
     'سوبرماركت', 'سوبر ماركت', 'ماركت', 'دكان', 'بقاله',
+  ]),
+  // The last one: "coffee and something to eat" is a café.
+  Category.food: [
+    ..._w([
+      'food', 'eat', 'eating', 'lunch', 'dinner', 'meal', 'meals', 'restaurant', 'restaurants', //
+      'hungry', 'snack', 'takeaway', 'mat3am', 'akel', 'ekol', 'ekel', 'je3an', 'jou3an', 'ghada',
+      '3asha', 'مطعم', 'مطاعم', ' اكل', 'الاكل', 'ناكل', 'لاكل', 'باكل', 'جوعان', 'جائع', 'غداء',
+      'عشاء', 'وجبه',
+    ]),
+    for (final words in _foods.values) ...words,
+  ],
+};
+
+final _foods = {
+  Food.pizza: _w(['pizza', 'pizzas', 'pizzeria', 'بيتزا']),
+  Food.burgers: _w(['burger', 'burgers', 'hamburger', 'برغر', 'همبرغر', 'برجر']),
+  Food.sandwiches: _w([
+    'sandwich', 'sandwiches', 'shawarma', 'shawerma', 'falafel', 'wrap', 'wraps', //
+    'شاورما', 'فلافل', 'سندويش', 'ساندويش',
+  ]),
+  Food.chicken: _w(['chicken', 'djej', 'دجاج', 'فروج']),
+  Food.seafood: _w(['seafood', 'fish', 'samak', 'سمك']),
+  Food.asian: _w(['asian', 'sushi', 'chinese', 'japanese', 'noodles', 'سوشي', 'صيني', 'ياباني']),
+  Food.lebanese: _w([
+    'lebanese', 'mezze', 'mezza', 'mashewe', 'grill', 'مشاوي', 'مازه', 'لبناني', //
   ]),
 };
 

@@ -4,6 +4,7 @@ import '../learn/learned.dart';
 import '../learn/shop_habits.dart';
 import '../stops/offers.dart';
 import '../stops/poi.dart';
+import '../stops/prefs.dart';
 import '../stops/rank.dart';
 import '../suggest/engine.dart';
 import '../suggest/record.dart';
@@ -42,7 +43,7 @@ OtherStop? otherStop({
   required Map<(int, int), List<LatLng>> paths,
   required List<Offer> offers,
   required DateTime now,
-  bool student = false,
+  StopPrefs prefs = StopPrefs.none,
   bool samples = sampleOffersCount,
 }) {
   final late = active == null ? home.late : null;
@@ -66,7 +67,7 @@ OtherStop? otherStop({
   final kind = kindOfShop(stop) ?? usual?.category;
   if (kind == null) return null;
   bool isUsual(StopChoice c) => c.poi.category == usual?.category && c.poi.id == usual?.id;
-  final direct = legTime(
+  final direct = driveLeg(
     at,
     dest,
     departAt,
@@ -85,7 +86,7 @@ OtherStop? otherStop({
     kinds: learned.kinds,
     visits: data.visits,
     now: now,
-    student: student,
+    prefs: prefs,
     samples: samples,
     arriveBy: (w) => arriveWith(w, departAt, direct),
     goal: home.goalAt(dest, departAt),
@@ -95,7 +96,7 @@ OtherStop? otherStop({
     if (here != null) return OtherStop(here, dest: dest, same: true);
   }
   for (final c in ranked) {
-    if (c.late || c.avoided || isUsual(c)) continue;
+    if (c.late || c.avoided || c.overBudget || isUsual(c)) continue;
     if (late == null && c.offer == null) continue;
     return OtherStop(c, dest: dest);
   }

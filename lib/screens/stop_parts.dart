@@ -16,6 +16,7 @@ IconData categoryIcon(Category? c) => switch (c) {
   Category.bakery => AppIcons.bakery,
   Category.cafe => AppIcons.coffee,
   Category.atm => AppIcons.bank,
+  Category.food => AppIcons.food,
   Category.supermarket || null => AppIcons.store,
 };
 
@@ -28,9 +29,13 @@ class WayRow extends StatelessWidget {
     required this.to,
     required this.learned,
     this.onDirections,
+    this.priceAsked = false,
   });
 
   final StopChoice option;
+
+  /// They asked for a price: say so when SawAI doesn't know this one's.
+  final bool priceAsked;
 
   /// Opens the way there in the driver's map app.
   final ValueChanged<Poi>? onDirections;
@@ -43,13 +48,15 @@ class WayRow extends StatelessWidget {
       context.tr(S.askAdds(option.way.added)),
       if (option.arriveBy case final t?) context.tr(S.askReachBy(learned.label(to), clockOf(t))),
       if (option.late) context.tr(S.laterThanGoal),
+      if (priceAsked && option.price == null) context.tr(S.priceUnknown),
     ];
     final reasons = [
+      for (final f in option.poi.foods) context.tr(S.food(f)),
       if (option.times > 0) context.tr(S.stoppedHere(option.times)),
       if (option.offer case final o?)
         o.eligibility == Eligibility.students
-            ? '${context.tr(o.headline)} (${context.tr(S.forStudents)})'
-            : context.tr(o.headline),
+            ? '${context.tr(offerLine(o))} (${context.tr(S.forStudents)})'
+            : context.tr(offerLine(o)),
     ];
     return ListRow(
       leading: RowIcon(categoryIcon(option.way.poi.category)),
@@ -64,10 +71,19 @@ class WayRow extends StatelessWidget {
 
 /// An offer: who, what, where it is for this driver, and for whom.
 class OfferRow extends StatelessWidget {
-  const OfferRow({super.key, required this.match, required this.learned, this.onDirections});
+  const OfferRow({
+    super.key,
+    required this.match,
+    required this.learned,
+    this.onDirections,
+    this.budget,
+  });
 
   final OfferMatch match;
   final Learned learned;
+
+  /// The most they want to spend at a stop, in dollars.
+  final double? budget;
 
   /// Opens the way there in the driver's map app. Not for the samples: those
   /// businesses don't exist.
@@ -83,6 +99,7 @@ class OfferRow extends StatelessWidget {
     final facts = [
       context.tr(o.eligibility == Eligibility.students ? S.forStudents : S.forEveryone),
       if (o.until case final u?) context.tr(S.until('${u.day}/${u.month}')),
+      if (overBudget(o, budget)) context.tr(S.overBudget(budget!)),
     ];
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(Gap.l, 10, Gap.m, 10),
@@ -97,7 +114,7 @@ class OfferRow extends StatelessWidget {
               children: [
                 Text(context.tr(o.business), style: context.tTitle),
                 const SizedBox(height: 2),
-                Text(context.tr(o.headline), style: context.tBody),
+                Text(context.tr(offerLine(o)), style: context.tBody),
                 const SizedBox(height: 2),
                 Text(context.tr(where), style: context.tSmall),
                 Text(facts.join(' · '), style: context.tSmall),

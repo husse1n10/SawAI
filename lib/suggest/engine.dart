@@ -69,6 +69,26 @@ Leg? legTime(
   return best;
 }
 
+/// [legTime], and for someone who never drives there without a stop on the way,
+/// the time of the two halves together.
+Leg? driveLeg(
+  int from,
+  int to,
+  DateTime depart, {
+  required List<TripRecord> trips,
+  required List<Estimate> estimates,
+  required DriveComparison comparison,
+}) =>
+    legTime(from, to, depart, trips: trips, estimates: estimates, comparison: comparison) ??
+    legTime(
+      from,
+      to,
+      depart,
+      trips: joinedTrips(trips, from, to),
+      estimates: const [],
+      comparison: comparison,
+    );
+
 /// "You can stop at [stop] and still be home by [promised]."
 class Suggestion {
   const Suggestion({
@@ -379,12 +399,7 @@ Decision decide(SuggestInput i) {
     }
     final total = toStop.duration + s.typical + onward.duration;
     final arriveAt = departAt.add(total);
-    // Independent errors add up as a root sum of squares.
-    final margin = Duration(
-      seconds: math
-          .sqrt(math.pow(toStop.margin.inSeconds, 2) + math.pow(onward.margin.inSeconds, 2))
-          .ceil(),
-    );
+    final margin = together([toStop.margin, onward.margin, s.varies]);
     final promised = ceilTo5(arriveAt.add(margin));
 
     // 6. The goal, and the class.
@@ -422,6 +437,11 @@ Decision decide(SuggestInput i) {
   }
   return Quiet(why ?? QuietReason.noErrand, late: late);
 }
+
+/// Independent errors add up as a root sum of squares.
+Duration together(List<Duration> margins) => Duration(
+  seconds: math.sqrt(margins.fold<num>(0, (a, m) => a + math.pow(m.inSeconds, 2))).ceil(),
+);
 
 /// When they need to be at [place] for a drive leaving at [depart]: their goal
 /// for home, the next class for campus. Null without either.

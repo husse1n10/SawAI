@@ -1,3 +1,4 @@
+import '../stops/money.dart';
 import '../stops/poi.dart';
 import 'bi.dart';
 
@@ -348,6 +349,23 @@ abstract final class S {
     '${shop.en} is on your way too. With a stop there you’d reach ${place.en} by ${time.en}.',
     '${shop.ar} على طريقك أيضًا. مع التوقف هناك تصل إلى ${place.ar} قبل ${time.ar}.',
   );
+
+  // Settings: what counts when stops are ranked.
+  static const stopsSection = Bi('Stops', 'التوقفات');
+  static const budget = Bi('Most to spend at a stop', 'أقصى ما تنفقه في توقف');
+  static const budgetSub = Bi(
+    'Offers that cost more don’t count. This stays on your phone.',
+    'لا تُحتسب العروض الأغلى. يبقى هذا على هاتفك.',
+  );
+  static const noLimit = Bi('No limit', 'بلا حد');
+  static Bi aboutPounds(String pounds) => Bi('about $pounds L.L.', 'نحو ${iso(pounds)} ل.ل.');
+  static const foods = Bi('Food I like', 'الطعام الذي أفضّله');
+  static const foodsSub = Bi(
+    'Places known to serve it move up. Most places on the map don’t say what they serve.',
+    'تتقدّم الأماكن المعروف أنها تقدّمه. معظم الأماكن على الخريطة لا تذكر ما تقدّمه.',
+  );
+  static const anyFood = Bi('Any', 'أي نوع');
+  static Bi foodCount(int n) => Bi(_en(n, 'kind'), _ar(n, 'نوع واحد', 'نوعان', 'أنواع', 'نوعًا'));
   static const student = Bi('I’m a student', 'أنا طالب أو طالبة');
   static const studentSub = Bi(
     'Student offers count when SawAI ranks stops. This stays on your phone.',
@@ -710,9 +728,9 @@ abstract final class S {
     'متوقفة ما دام الوضع الخاص مفعّلًا. يمكنك تغيير ذلك في الخصوصية.',
   );
   static const serviceMapApp = Bi('Your map app', 'تطبيق الخرائط لديك');
-  static Bi gaveWhat(String payload) => Bi('got ${_iso(payload)}', 'حصل على ${_iso(payload)}');
+  static Bi gaveWhat(String payload) => Bi('got ${iso(payload)}', 'حصل على ${iso(payload)}');
   static const nothingLeft = Bi('Nothing has left your phone.', 'لم يخرج شيء من هاتفك.');
-  static Bi sentWhat(String payload) => Bi('sent ${_iso(payload)}', 'أُرسل ${_iso(payload)}');
+  static Bi sentWhat(String payload) => Bi('sent ${iso(payload)}', 'أُرسل ${iso(payload)}');
   static const failed = Bi('failed', 'فشل');
   static Bi sentTotal(int n) => Bi(
     '${_en(n, 'request')} in all. Each row shows everything it carried; no name, account or '
@@ -862,9 +880,9 @@ abstract final class S {
   /// "P03 · 35 days · …". The code is isolated so that in Arabic the number
   /// after it doesn't join it ("35 P03").
   static Bi reportSummary(String code, int days, int drives, int suggestions, int questions) => Bi(
-    '${_iso(code)} · ${_en(days, 'day')} · ${_en(drives, 'drive')} · '
+    '${iso(code)} · ${_en(days, 'day')} · ${_en(drives, 'drive')} · '
         '${_en(suggestions, 'suggestion')} · ${_en(questions, 'question')}',
-    '${_iso(code)} · ${_ar(days, 'يوم واحد', 'يومان', 'أيام', 'يومًا')} · '
+    '${iso(code)} · ${_ar(days, 'يوم واحد', 'يومان', 'أيام', 'يومًا')} · '
         '${_ar(drives, 'رحلة واحدة', 'رحلتان', 'رحلات', 'رحلة')} · '
         '${_ar(suggestions, 'اقتراح واحد', 'اقتراحان', 'اقتراحات', 'اقتراحًا')} · '
         '${_ar(questions, 'سؤال واحد', 'سؤالان', 'أسئلة', 'سؤالًا')}',
@@ -899,7 +917,7 @@ abstract final class S {
   );
   static const askThinking = Bi('Working it out…', 'أحسب الإجابة…');
   static const understoodHere = Bi('Understood on this phone', 'فُهم على هذا الهاتف');
-  static Bi sentAs(String text) => Bi('Sent as: ${_iso(text)}', 'أُرسل هكذا: ${_iso(text)}');
+  static Bi sentAs(String text) => Bi('Sent as: ${iso(text)}', 'أُرسل هكذا: ${iso(text)}');
   static const askQuick = [
     Bi('Will I be home on time?', 'هل سأصل إلى البيت في الموعد؟'),
     Bi('When should I leave?', 'متى يجب أن أنطلق؟'),
@@ -1042,14 +1060,52 @@ abstract final class S {
     'ليس قبل ${goal.ar}. التوقف عند أيٍّ من ${categories(c).ar} على طريقك يؤخّر وصولك إلى '
         '${place.ar}.',
   );
-  static const askCatDetail = Bi(
-    'Within 300 m of the road you drove last time. Times include a usual stop.',
-    'على بُعد 300 م أو أقل من الطريق الذي سلكته آخر مرة. الأوقات تشمل توقفًا عاديًا.',
+
+  /// "pizza", "something for $5 or less", "pizza for $5 or less": what a
+  /// question asked for, inside a sentence.
+  static Bi wish(Food? f, double? budget) {
+    final what = switch (f) {
+      null => const Bi('something', 'شيئًا'),
+      Food.lebanese || Food.asian => food(f),
+      _ => Bi(food(f).en.toLowerCase(), food(f).ar),
+    };
+    if (budget == null) return what;
+    final most = dollars(budget);
+    return Bi('${what.en} for $most or less', '${what.ar} بسعر ${iso(most)} أو أقل');
+  }
+
+  static Bi askWithFound(int n, Category c, Bi wish, Bi place, Duration quickest) => Bi(
+    n == 1
+        ? 'One ${category(c).en.toLowerCase()} with ${wish.en} on your usual road to '
+              '${place.en}. A stop there adds about ${duration(quickest).en}.'
+        : '$n ${categories(c).en} with ${wish.en} on your usual road to ${place.en}. The '
+              'quickest stop adds about ${duration(quickest).en}.',
+    'على طريقك المعتاد إلى ${place.ar}، عدد ${categories(c).ar} التي تقدّم ${wish.ar}: $n. '
+    '${n == 1 ? 'يضيف التوقف' : 'أسرع توقف يضيف'} نحو ${duration(quickest).ar}.',
   );
-  static const askCatOrder = Bi(
-    'Ordered by extra time, where you usually stop, and verified offers you can use.',
-    'مرتّبة حسب الوقت الإضافي، والمكان الذي تتوقف فيه عادةً، والعروض الموثّقة التي تناسبك.',
+  static Bi askNoneWith(Bi wish) =>
+      Bi('I don’t know of one with ${wish.en}.', 'لا أعرف إن كان أيٌّ منها يقدّم ${wish.ar}.');
+  static Bi askWishLate(Category c, Bi wish, Bi place, Bi goal) => Bi(
+    'The ${categories(c).en} with ${wish.en} would get you to ${place.en} after ${goal.en}.',
+    '${categories(c).ar} التي تقدّم ${wish.ar} توصلك إلى ${place.ar} بعد ${goal.ar}.',
   );
+  static Bi askCatDetail(Duration stop) => Bi(
+    'Within 300 m of the road you drove last time. Times include a stop of '
+        '${duration(stop).en}.',
+    'على بُعد 300 م أو أقل من الطريق الذي سلكته آخر مرة. الأوقات تشمل توقفًا مدته '
+        '${duration(stop).ar}.',
+  );
+  static Bi askCatOrder(Category c) => c == Category.food
+      ? const Bi(
+          'Ordered by extra time, where you usually stop, the food you like, and verified offers '
+              'you can use.',
+          'مرتّبة حسب الوقت الإضافي، والمكان الذي تتوقف فيه عادةً، والطعام الذي تحبه، والعروض '
+              'الموثّقة التي تناسبك.',
+        )
+      : const Bi(
+          'Ordered by extra time, where you usually stop, and verified offers you can use.',
+          'مرتّبة حسب الوقت الإضافي، والمكان الذي تتوقف فيه عادةً، والعروض الموثّقة التي تناسبك.',
+        );
   static Bi askNoneAhead(Category c, Bi place) => Bi(
     'No more ${categories(c).en} ahead on your usual road to ${place.en}.',
     'لم يبقَ أيٌّ من ${categories(c).ar} أمامك على طريقك المعتاد إلى ${place.ar}.',
@@ -1066,6 +1122,9 @@ abstract final class S {
         ? 'توقفت هنا مرتين'
         : 'عدد توقفاتك هنا: $n',
   );
+  static const priceUnknown = Bi('price not known', 'السعر غير معروف');
+  static Bi overBudget(double budget) =>
+      Bi('over your ${dollars(budget)} budget', 'أعلى من ميزانيتك ${iso(dollars(budget))}');
   static const laterThanGoal = Bi('too late for your plan', 'متأخر عن خطتك');
   static Bi askNoUsual(Bi from, Bi days) => Bi(
     'I haven’t seen a usual drive from ${from.en} on ${days.en} yet.',
@@ -1132,6 +1191,16 @@ abstract final class S {
         : '$n offers near your usual places and drives.',
     'عدد العروض قرب أماكنك ورحلاتك المعتادة: $n.',
   );
+  static Bi askOffersWithin(int n, String price) => Bi(
+    n == 1
+        ? 'One offer for $price or less near your usual places and drives.'
+        : '$n offers for $price or less near your usual places and drives.',
+    'عدد العروض بسعر ${iso(price)} أو أقل قرب أماكنك ورحلاتك المعتادة: $n.',
+  );
+  static Bi askNoOffersWithin(String price) => Bi(
+    'No offer with a price of $price or less near your usual places or drives.',
+    'لا عروض بسعر ${iso(price)} أو أقل قرب أماكنك أو رحلاتك المعتادة.',
+  );
   static const askNothingSent = Bi(
     'Nothing has left your phone. Questions are understood here unless you turn on online '
         'understanding in Privacy.',
@@ -1166,6 +1235,7 @@ abstract final class S {
     Category.cafe => const Bi('Café', 'مقهى'),
     Category.atm => const Bi('ATM', 'صرّاف آلي'),
     Category.supermarket => const Bi('Supermarket', 'سوبرماركت'),
+    Category.food => const Bi('Place to eat', 'مطعم'),
   };
 
   /// "a pharmacy", inside a sentence.
@@ -1185,6 +1255,17 @@ abstract final class S {
     Category.cafe => const Bi('cafés', 'المقاهي'),
     Category.atm => const Bi('ATMs', 'الصرّافات الآلية'),
     Category.supermarket => const Bi('supermarkets', 'محلات السوبرماركت'),
+    Category.food => const Bi('places to eat', 'المطاعم'),
+  };
+
+  static Bi food(Food f) => switch (f) {
+    Food.lebanese => const Bi('Lebanese food', 'طعام لبناني'),
+    Food.sandwiches => const Bi('Sandwiches and shawarma', 'سندويش وشاورما'),
+    Food.burgers => const Bi('Burgers', 'برغر'),
+    Food.pizza => const Bi('Pizza', 'بيتزا'),
+    Food.chicken => const Bi('Chicken', 'دجاج'),
+    Food.seafood => const Bi('Seafood', 'سمك وثمار البحر'),
+    Food.asian => const Bi('Asian food', 'طعام آسيوي'),
   };
 
   // ── Offers ──────────────────────────────────────────────────────────
@@ -1223,9 +1304,9 @@ abstract final class S {
   // ── Privacy: the SawAI server ───────────────────────────────────────
   static const askOnlineTitle = Bi('Understand questions online', 'فهم الأسئلة عبر الإنترنت');
   static const askOnlineSub = Bi(
-    'Sends your question with place names and times taken out. The answer is still worked '
+    'Sends your question with place names, times and amounts taken out. The answer is still worked '
         'out on this phone.',
-    'يُرسل سؤالك بعد حذف أسماء الأماكن والأوقات منه. وتبقى الإجابة محسوبة على هذا الهاتف.',
+    'يُرسل سؤالك بعد حذف أسماء الأماكن والأوقات والمبالغ منه. وتبقى الإجابة محسوبة على هذا الهاتف.',
   );
   static const downloadsTitle = Bi('Download offers and places', 'تنزيل العروض والأماكن');
   static const downloadsSub = Bi(
@@ -1247,7 +1328,7 @@ abstract final class S {
   /// "1 visit", "3 visits".
   /// Keeps text of the other direction (an English question in an Arabic
   /// line, coordinates) in one piece and in its own order.
-  static String _iso(String s) => '\u2068$s\u2069';
+  static String iso(String s) => '\u2068$s\u2069';
 
   static String _en(int n, String noun) => n == 1 ? '1 $noun' : '$n ${noun}s';
 

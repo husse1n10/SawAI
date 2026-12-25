@@ -536,7 +536,14 @@ class ListRow extends StatelessWidget {
                 ],
               ),
             ),
-            if (trailing != null) ...[const SizedBox(width: Gap.s), trailing!],
+            if (trailing != null) ...[
+              const SizedBox(width: Gap.s),
+              // With large text a long value wraps, and leaves room for the title.
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.4),
+                child: trailing,
+              ),
+            ],
             if (showChevron) ...[
               const SizedBox(width: 4),
               const Icon(AppIcons.chevron, color: AppColors.ink3, size: 22),

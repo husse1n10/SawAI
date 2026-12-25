@@ -8,6 +8,7 @@ import 'package:sawai/learn/places.dart';
 import 'package:sawai/stops/corridor.dart';
 import 'package:sawai/stops/offers.dart';
 import 'package:sawai/stops/poi.dart';
+import 'package:sawai/stops/prefs.dart';
 import 'package:sawai/stops/rank.dart';
 
 /// A straight road east, about 18.5 km. 0.001° of latitude is 111 m off it.
@@ -30,6 +31,7 @@ Offer offer(
   bool students = false,
   DateTime? until,
   Category kind = Category.pharmacy,
+  double? price,
 }) => Offer(
   id: 'o${at.id}',
   business: Bi.same(name ?? at.name ?? 'Shop'),
@@ -41,6 +43,7 @@ Offer offer(
   verified: verified,
   sample: sample,
   until: until,
+  price: price,
 );
 
 /// The place the phone made where the driver parks for [p].
@@ -64,13 +67,16 @@ List<StopChoice> rank(
   List<Place> places = const [],
   Map<int, PlaceKind> kinds = const {},
   List<Visit> visits = const [],
-  bool student = false,
+  StopPrefs prefs = StopPrefs.none,
+  double? maxPrice,
+  Food? food,
+  Category kind = Category.pharmacy,
   bool samples = false,
   LatLng? position,
   DateTime? Function(OnTheWay)? arriveBy,
   DateTime? goal,
 }) => rankStops(
-  Category.pharmacy,
+  kind,
   path: road,
   position: position,
   pois: pois,
@@ -79,7 +85,9 @@ List<StopChoice> rank(
   kinds: kinds,
   visits: visits,
   now: now,
-  student: student,
+  prefs: prefs,
+  maxPrice: maxPrice,
+  food: food,
   samples: samples,
   arriveBy: arriveBy,
   goal: goal,
@@ -92,6 +100,104 @@ void main() {
 
   test('with nothing else to go by, the least extra time comes first', () {
     expect(ids(rank([far, near])), [1, 2]);
+  });
+
+  group('budget and food', () {
+    const five = StopPrefs(budget: 5);
+
+    test('an offer over the budget doesn’t count, and its shop goes last', () {
+      final dear = offer(near, price: 9), fine = offer(near, price: 4);
+      expect(offerCounts(dear, now: now, prefs: five), isFalse);
+      expect(offerCounts(dear, now: now, prefs: StopPrefs.none), isTrue);
+      expect(offerCounts(fine, now: now, prefs: five), isTrue);
+      expect(
+        offerCounts(offer(near), now: now, prefs: five),
+        isTrue,
+        reason: 'no price',
+      );
+
+      final ranked = rank([near, far], offers: [dear], prefs: five);
+      expect(ids(ranked), [2, 1]);
+      expect(ranked.last.overBudget, isTrue);
+      expect((ranked.last.offer, ranked.last.price), (null, null));
+      expect(ids(rank([near, far], offers: [dear])), [1, 2], reason: 'no budget set');
+    });
+
+    test('a student price they can’t have says nothing about their budget', () {
+      final ranked = rank(
+        [near, far],
+        offers: [offer(near, price: 9, students: true)],
+        prefs: five,
+      );
+      expect(ids(ranked), [1, 2]);
+      expect(ranked.first.overBudget, isFalse);
+    });
+
+    test('of two offers at a shop, the cheaper one that fits is shown', () {
+      final two = [
+        offer(near, price: 9),
+        offer(near),
+        offer(near, price: 4),
+        offer(near, price: 3),
+      ];
+      expect(rank([near], offers: two, prefs: five).single.price, 3);
+      expect(rank([near], offers: two.take(2).toList(), prefs: five).single.overBudget, isFalse);
+    });
+
+    test('asked for a price: known ones first, and it replaces the budget', () {
+      final offers = [offer(far, price: 8)];
+      expect(ids(rank([near, far], offers: offers, maxPrice: 8, prefs: five)), [2, 1]);
+      final ranked = rank([near, far], offers: offers, maxPrice: 8);
+      expect([for (final c in ranked) c.unmet], [0, 1]);
+      expect(rank([near, far], offers: offers, maxPrice: 7).map((c) => c.unmet), [1, 1]);
+    });
+
+    test('“Pizza under \$5?”: pizza at an unknown price goes before a cheap burger', () {
+      const grill = Poi(
+        id: 7,
+        category: Category.food,
+        lat: 33.8005,
+        lng: 35.55,
+        foods: {Food.burgers},
+      );
+      const pizza = Poi(
+        id: 8,
+        category: Category.food,
+        lat: 33.8005,
+        lng: 35.65,
+        foods: {Food.pizza},
+      );
+      final ranked = rank(
+        [grill, pizza],
+        kind: Category.food,
+        offers: [offer(grill, price: 4, kind: Category.food)],
+        maxPrice: 5,
+        food: Food.pizza,
+      );
+      expect(ids(ranked), [8, 7]);
+      expect(ranked.every((c) => c.unmet > 0), isTrue);
+    });
+
+    test('food they like is worth three minutes, food they ask for goes first', () {
+      Poi place(int id, double lng, {double off = 0.0005, Set<Food> foods = const {}}) =>
+          Poi(id: id, category: Category.food, lat: 33.8 + off, lng: lng, foods: foods);
+      final close = place(1, 35.65), pizza = place(2, 35.55, off: 0.0025, foods: {Food.pizza});
+      final all = [close, pizza];
+      List<int> order({StopPrefs prefs = StopPrefs.none, Food? food}) =>
+          ids(rank(all, kind: Category.food, prefs: prefs, food: food));
+      expect(order(), [1, 2]);
+      expect(order(prefs: const StopPrefs(foods: {Food.pizza, Food.asian})), [2, 1]);
+      expect(order(prefs: const StopPrefs(foods: {Food.asian})), [1, 2]);
+      expect(order(food: Food.pizza), [2, 1]);
+      expect(order(food: Food.asian), [1, 2], reason: 'nobody is known to have it');
+    });
+
+    test('a meal of an hour is a stop there, an hour next to a pharmacy isn’t', () {
+      final food = Poi(id: 7, category: Category.food, lat: far.lat, lng: far.lng);
+      final here = [placeAt(10, far)], hour = stops(10, 3, minutes: 60);
+      expect(rank([food], kind: Category.food, places: here, visits: hour).single.times, 3);
+      expect(rank([far], places: here, visits: hour).single.times, 0);
+    });
   });
 
   test('the shop they usually stop at comes first', () {
@@ -158,12 +264,25 @@ void main() {
       (offer(far, until: yesterday), false, 'over'),
       (offer(far, students: true), false, 'for students'),
     ]) {
-      final ranked = rank([near, far], offers: [o], student: student);
+      final ranked = rank(
+        [near, far],
+        offers: [o],
+        prefs: StopPrefs(student: student),
+      );
       expect(ids(ranked), [1, 2], reason: why);
       expect(ranked.last.offer, isNull, reason: why);
     }
     expect(ids(rank([near, far], offers: [offer(far, until: today)])), [2, 1]);
-    expect(ids(rank([near, far], offers: [offer(far, students: true)], student: true)), [2, 1]);
+    expect(
+      ids(
+        rank(
+          [near, far],
+          offers: [offer(far, students: true)],
+          prefs: const StopPrefs(student: true),
+        ),
+      ),
+      [2, 1],
+    );
     expect(ids(rank([near, far], offers: [offer(far, sample: true)], samples: true)), [2, 1]);
   });
 
